@@ -1,2741 +1,2732 @@
 const REVISION_DATA = {
-  "version": 3,
-  "description": "Genie Tech Python 101 & 102 Revision - Easy Session Aligned Bank (150 Questions)",
+  "version": 4,
+  "description": "Genie Tech Python - While Loop Sequences Revision (150 Questions)",
   "essential_questions": [
     {
       "id": "Q01",
-      "concept_id": "c01_print_text",
+      "concept_id": "seq01_basic_0_to_5",
       "part_id": "part1",
-      "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-      "topic": "طباعة رسالة نصية بسيطة",
+      "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+      "topic": "طباعة متسلسلة من 0 إلى 5",
       "is_essential": true,
       "type": "mcq",
-      "question": "إيه النتيجة اللي هتظهر على الشاشة لما نشغل الكود ده؟",
-      "code": "print(\"Welcome kareem\")",
+      "question": "إيه الأرقام اللي هتتطبع على الشاشة لما نشغل المتسلسلة دي؟",
+      "code": "x = 0\nwhile x <= 5:\n    print(x)\n    x = x + 1",
       "options": [
-        "Welcome",
-        "kareem",
-        "Welcome kareem",
-        "error"
+        "0, 5",
+        "0, 1, 2, 3, 4",
+        "0, 1, 2, 3, 4, 5",
+        "1, 2, 3, 4, 5"
       ],
       "correct_index": 2,
-      "explanation": "دالة print بتطبع النص اللي بين علامات التنصيص بالظبط على الشاشة زي ما هو."
+      "explanation": "المتغير x بيبدأ من 0، والشرط <= 5 معناه يطبع لحد ما يوصل 5."
     },
     {
       "id": "Q02",
-      "concept_id": "c02_var_cup",
+      "concept_id": "seq02_lt_vs_le",
       "part_id": "part1",
-      "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-      "topic": "تخزين قيمة في متغير وطباعته",
+      "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+      "topic": "الفرق بين < و <=",
       "is_essential": true,
       "type": "mcq",
-      "question": "إيه اللي هيتطبع على الشاشة لما نشغل الكود ده؟",
-      "code": "cup = \"tea\"\nprint(cup)",
+      "question": "ركز في علامة < (أصغر من فقط): إيه آخر رقم هيتطبع هنا؟",
+      "code": "x = 1\nwhile x < 5:\n    print(x)\n    x = x + 1",
       "options": [
-        "Error",
-        "cup",
-        "\"tea\"",
-        "tea"
+        "4",
+        "3",
+        "5",
+        "6"
       ],
-      "correct_index": 3,
-      "explanation": "المتغير cup شايل جواه كلمة tea، ولما كتبنا print(cup) بدون علامات تنصيص طبع محتوى المتغير."
+      "correct_index": 0,
+      "explanation": "الشرط x < 5 معناه أصغر من 5 فقط، يعني 5 مش هتدخل اللوب وآخر رقم يتطبع هو 4."
     },
     {
       "id": "Q03",
-      "concept_id": "c03_print_quotes_vs_var",
+      "concept_id": "seq03_even_seq",
       "part_id": "part1",
-      "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-      "topic": "الفرق بين طباعة المتغير وطباعة الحرف بعلامات تنصيص",
+      "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+      "topic": "متسلسلة الأعداد الزوجية",
       "is_essential": true,
       "type": "mcq",
-      "question": "ركز في الكود ده كويس: إيه اللي هيتطبع بالظبط؟",
-      "code": "x = 5\nprint(\"x\")",
+      "question": "إيه المتسلسلة اللي هتتطبع من الكود ده؟",
+      "code": "x = 0\nwhile x <= 8:\n    print(x)\n    x = x + 2",
       "options": [
-        "\"5\"",
-        "x",
-        "5",
-        "Error"
+        "0, 4, 8",
+        "0, 1, 2, 3, 4",
+        "2, 4, 6, 8, 10",
+        "0, 2, 4, 6, 8"
       ],
-      "correct_index": 1,
-      "explanation": "طالما x محطوطة بين علامات تنصيص \"x\"، بايثون بيعتبرها حرف نصي ويطبع الحرف x مش الرقم 5."
+      "correct_index": 3,
+      "explanation": "البداية 0 وفي كل لفة بنزود 2، فبنطبع الأعداد الزوجية لحد 8."
     },
     {
       "id": "Q04",
-      "concept_id": "c04_update_var",
+      "concept_id": "seq04_odd_seq",
       "part_id": "part1",
-      "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-      "topic": "تحديث وتغيير قيمة المتغير",
+      "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+      "topic": "متسلسلة الأعداد الفردية",
       "is_essential": true,
       "type": "mcq",
-      "question": "إيه القيمة اللي هتتطبع في النهاية؟",
-      "code": "x = 5\nx = 12\nprint(x)",
+      "question": "إيه الأرقام اللي هتتطبع من المتسلسلة دي؟",
+      "code": "x = 1\nwhile x <= 7:\n    print(x)\n    x = x + 2",
       "options": [
-        "12",
-        "Error",
-        "5 12",
-        "5"
+        "2, 4, 6",
+        "1, 3, 5",
+        "1, 3, 5, 7",
+        "1, 2, 3, 4, 5, 6, 7"
       ],
-      "correct_index": 0,
-      "explanation": "المتغير بيشيل قيمة واحدة في المرة، لما كتبنا x = 12، القيمة القديمة 5 اتبدلت بـ 12."
+      "correct_index": 2,
+      "explanation": "x بيبدأ بـ 1 وبيزيد 2 في كل مرة: 1 ثم 3 ثم 5 ثم 7."
     },
     {
       "id": "Q05",
-      "concept_id": "c05_multi_vars",
+      "concept_id": "seq05_step_5",
       "part_id": "part1",
-      "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-      "topic": "التعامل مع أكثر من متغير",
+      "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+      "topic": "متسلسلة القفز بمقدار 5",
       "is_essential": true,
       "type": "mcq",
-      "question": "إيه اللي هيتطبع في السطر الأخير؟",
-      "code": "name = \"ali\"\nage = 12\nprint(age)",
+      "question": "كام مرة جملة print(x) هتتنفذ في الكود ده؟",
+      "code": "x = 5\nwhile x <= 25:\n    print(x)\n    x = x + 5",
       "options": [
-        "age",
-        "ali",
-        "ali 12",
-        "12"
+        "25 مرة",
+        "5 مرات (5, 10, 15, 20, 25)",
+        "4 مرات",
+        "6 مرات"
       ],
-      "correct_index": 3,
-      "explanation": "طلبنا طباعة age فقط، وقيمة age هي 12."
+      "correct_index": 1,
+      "explanation": "القيم هي 5, 10, 15, 20, 25، يعني 5 مرات بالظبط."
     },
     {
       "id": "Q06",
-      "concept_id": "c06_fstring",
+      "concept_id": "seq06_after_loop_val",
       "part_id": "part1",
-      "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-      "topic": "الطباعة باستخدام الـ f-string",
+      "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+      "topic": "قيمة المتغير بعد انتهاء اللوب (مثل s3p3.py)",
       "is_essential": true,
       "type": "mcq",
-      "question": "إيه النتيجة اللي هتظهر على الشاشة من تشغيل السطر ده؟",
-      "code": "name = \"ali\"\nprint(f\"my name is {name}\")",
+      "question": "لاحظ أن print(x) الأخيرة بره اللوب! هتطبع كام؟",
+      "code": "x = 10\nwhile x <= 30:\n    x = x + 10\nprint(x)",
       "options": [
-        "my name is ali",
-        "my name is name",
-        "Error",
-        "my name is {name}"
+        "10",
+        "40",
+        "30",
+        "20"
       ],
-      "correct_index": 0,
-      "explanation": "الـ f-string بتستبدل القوسين {name} بالقيمة المتخزنة جواه وهي ali."
+      "correct_index": 1,
+      "explanation": "عندما تكون x = 30 الشرط (30 <= 30) صحيح فتزيد 10 وتصبح 40، ثم تقف اللوب وتُطبع 40."
     },
     {
       "id": "Q07",
-      "concept_id": "c07_data_types",
+      "concept_id": "seq07_step_3",
       "part_id": "part1",
-      "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-      "topic": "أنواع البيانات في بايثون (الخزان)",
+      "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+      "topic": "متسلسلة القفز بمقدار 3",
       "is_essential": true,
       "type": "mcq",
-      "question": "الرقم 12 في بايثون نوعه إيه؟",
-      "code": "age = 12",
+      "question": "إيه الأرقام اللي هتتطبع من المتسلسلة دي؟",
+      "code": "x = 3\nwhile x <= 12:\n    print(x)\n    x = x + 3",
       "options": [
-        "float (رقم عشري)",
-        "int (رقم صحيح)",
-        "boolean",
-        "string (نص)"
+        "3, 6, 9, 12",
+        "3, 6, 9",
+        "3, 4, 5, 6",
+        "0, 3, 6, 9, 12"
       ],
-      "correct_index": 1,
-      "explanation": "الأرقام الصحيحة بدون فاصلة عشرية مثل 12 و 0 و -5 هي أرقام من نوع int."
+      "correct_index": 0,
+      "explanation": "بنبدأ بـ 3 ونزود 3 في كل لفة حتى نصل إلى 12."
     },
     {
       "id": "Q08",
-      "concept_id": "c08_input_text",
+      "concept_id": "seq08_order_inc_print",
       "part_id": "part1",
-      "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-      "topic": "استقبال المدخلات من المستخدم بالأمر input",
+      "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+      "topic": "ترتيب الزيادة قبل الطباعة",
       "is_essential": true,
       "type": "mcq",
-      "question": "دالة input() وظيفتها إيه في البرنامج؟",
-      "code": "name = input(\"Enter your name : \")",
+      "question": "ركز في الترتيب هنا: الزيادة x = x + 1 قبل print(x)! إيه اللي هيتطبع؟",
+      "code": "x = 0\nwhile x < 3:\n    x = x + 1\n    print(x)",
       "options": [
-        "بتمسح المتغيرات",
-        "بتطبع كلام ومش بتوقف البرنامج",
-        "بتعمل عمليات حسابية",
-        "بتطلب من المستخدم يكتب حاجة من الكيبورد وتخزنها في المتغير"
+        "1, 2, 3",
+        "1, 2",
+        "0, 1, 2, 3",
+        "0, 1, 2"
       ],
-      "correct_index": 3,
-      "explanation": "أمر input بيوقف البرنامج ويسيب المستخدم يكتب اللي عايزه وبعدين يضغط Enter."
+      "correct_index": 0,
+      "explanation": "لما x=0 بتزيد أولاً لتصبح 1 ثم تتطبع، وعند x=2 بتزيد لتصبح 3 وتُطبع ثم تقف اللوب."
     },
     {
       "id": "Q09",
-      "concept_id": "c09_int_input",
+      "concept_id": "seq09_false_start",
       "part_id": "part1",
-      "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-      "topic": "تحويل المدخلات إلى أرقام باستخدام int()",
+      "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+      "topic": "شرط غير محقق من البداية",
       "is_essential": true,
       "type": "mcq",
-      "question": "ليه بنكتب int قبل أمر input لما نكون مستنيين رقم من المستخدم؟",
-      "code": "age = int(input(\"Enter your age : \"))",
+      "question": "إيه اللي هيحصل لما نشغل الكود ده؟",
+      "code": "x = 10\nwhile x <= 5:\n    print(x)\n    x = x + 1",
       "options": [
-        "عشان أمر input لوحده بيرجع نص، ودالة int بتحوله لرقم صحيح نقدر نحسب بيه",
-        "عشان يطبع الرقم",
-        "عشان البرنامج ميعملش خطأ",
-        "ملهاش لازمة"
+        "هيعمل لوب لا نهائية",
+        "هيطبع من 10 لـ 5",
+        "هيطبع 10",
+        "مش هيطبع حاجة خالص لأن الشرط غلط من البداية"
       ],
-      "correct_index": 0,
-      "explanation": "أي حاجة بتيجي من input بتكون نص (string)، ودالة int() بتحولها لرقم صحيح نقدر نعمل عليه حسابات."
+      "correct_index": 3,
+      "explanation": "هل 10 <= 5؟ لأ (False)، فالكود جوه اللوب مش هيتنفذ ولا مرة."
     },
     {
       "id": "Q10",
-      "concept_id": "c10_birth_calc",
+      "concept_id": "seq10_plus_equal",
       "part_id": "part1",
-      "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-      "topic": "حساب سنة الميلاد من العمر",
+      "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+      "topic": "الصيغة المختصرة للزيادة (+=)",
       "is_essential": true,
       "type": "mcq",
-      "question": "لو الطالب عمره 14 سنة وشغلنا الكود ده، النتيجة هتكون كام؟",
-      "code": "age = 14\nb = 2026 - age\nprint(b)",
+      "question": "السطر x += 2 في المتسلسلة معناه إيه؟",
+      "code": "x = 0\nwhile x <= 6:\n    print(x)\n    x += 2",
       "options": [
-        "2026",
-        "2040",
-        "2012",
-        "2014"
+        "بيساوي x بـ 2",
+        "بيضرب x في 2",
+        "بيطرح 2 من x",
+        "نفس معنى x = x + 2 (بيزود x بمقدار 2)"
       ],
-      "correct_index": 2,
-      "explanation": "البرنامج بيطرح العمر 14 من سنة 2026: 2026 - 14 = 2012."
+      "correct_index": 3,
+      "explanation": "العلامة += هي اختصار لإضافة قيمة على المتغير وتحديثه: x += 2 تعني x = x + 2."
     },
     {
       "id": "Q11",
-      "concept_id": "c11_add",
+      "concept_id": "seq11_countdown_1",
       "part_id": "part2",
-      "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-      "topic": "عملية الجمع (+)",
+      "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+      "topic": "متسلسلة العد التنازلي (- 1)",
       "is_essential": true,
       "type": "mcq",
-      "question": "ناتج تشغيل الكود ده هيكون كام؟",
-      "code": "x = 10\ny = 5\nprint(x + y)",
+      "question": "إيه الأرقام اللي هتتطبع من كود العد التنازلي ده؟",
+      "code": "x = 5\nwhile x >= 1:\n    print(x)\n    x = x - 1",
       "options": [
-        "50",
-        "5",
-        "15",
-        "105"
+        "5, 4, 3, 2",
+        "1, 2, 3, 4, 5",
+        "5, 4, 3, 2, 1",
+        "5, 0"
       ],
       "correct_index": 2,
-      "explanation": "علامة + بتجمع الرقمين: 10 + 5 = 15."
+      "explanation": "بنبدأ من 5 وبننقص 1 في كل لفة طالما x >= 1."
     },
     {
       "id": "Q12",
-      "concept_id": "c12_sub",
+      "concept_id": "seq12_countdown_2",
       "part_id": "part2",
-      "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-      "topic": "عملية الطرح (-)",
+      "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+      "topic": "عد تنازلي بالقفز 2",
       "is_essential": true,
       "type": "mcq",
-      "question": "الكود ده هيطبع كام على الشاشة؟",
-      "code": "x = 10\ny = 5\nprint(x - y)",
+      "question": "إيه آخر رقم هيتطبع من المتسلسلة التنازلية دي؟",
+      "code": "x = 10\nwhile x >= 2:\n    print(x)\n    x = x - 2",
       "options": [
-        "15",
-        "50",
         "2",
-        "5"
+        "0",
+        "10",
+        "4"
       ],
-      "correct_index": 3,
-      "explanation": "علامة - بتطرح: 10 - 5 = 5."
+      "correct_index": 0,
+      "explanation": "الأرقام هي 10, 8, 6, 4, 2، وبعد 2 بتنقص فتبقى 0 وتقف اللوب."
     },
     {
       "id": "Q13",
-      "concept_id": "c13_mul",
+      "concept_id": "seq13_mul_2",
       "part_id": "part2",
-      "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-      "topic": "عملية الضرب (*)",
+      "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+      "topic": "متسلسلة المضاعفة (x * 2)",
       "is_essential": true,
       "type": "mcq",
-      "question": "الكود ده بيحسب مساحة المستطيل، النتيجة هتكون كام؟",
-      "code": "length = 10\nwidth = 5\narea = length * width\nprint(area)",
+      "question": "إيه الأرقام اللي هتتطبع من المتسلسلة دي؟",
+      "code": "x = 1\nwhile x <= 16:\n    print(x)\n    x = x * 2",
       "options": [
-        "50",
-        "2",
-        "15",
-        "500"
+        "1, 2, 4, 8, 16",
+        "1, 4, 16",
+        "1, 2, 3, 4, 5",
+        "2, 4, 6, 8, 16"
       ],
       "correct_index": 0,
-      "explanation": "علامة النجمة (*) في بايثون هي عملية الضرب: 10 * 5 = 50."
+      "explanation": "بنبدأ بـ 1 وبنضرب في 2 كل لفة: 1 -> 2 -> 4 -> 8 -> 16."
     },
     {
       "id": "Q14",
-      "concept_id": "c14_normal_div",
+      "concept_id": "seq14_s3p4_128",
       "part_id": "part2",
-      "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-      "topic": "القسمة العادية (/)",
+      "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+      "topic": "متسلسلة الحصة (s3p4.py)",
       "is_essential": true,
       "type": "mcq",
-      "question": "لما بنقسم 10 على 5 بعلامة قسمة واحدة / في بايثون، الناتج بيطلع إيه؟",
-      "code": "print(10 / 5)",
+      "question": "في كود الحصة (s3p4.py)، إيه الرقم اللي هيتطبع بعد 32 مباشرة؟",
+      "code": "x = 1\nwhile x <= 128:\n    print(x)\n    x = x * 2",
       "options": [
-        "2",
-        "2.0",
-        "50",
-        "0.5"
+        "34",
+        "128",
+        "64",
+        "48"
       ],
-      "correct_index": 1,
-      "explanation": "القسمة العادية بشرطة مائلة واحدة / في بايثون بتطلع دائماً رقم عشري float (2.0)."
+      "correct_index": 2,
+      "explanation": "المتسلسلة بتضرب في 2 كل مرة: 32 * 2 = 64."
     },
     {
       "id": "Q15",
-      "concept_id": "c15_floor_div",
+      "concept_id": "seq15_mul_3",
       "part_id": "part2",
-      "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-      "topic": "القسمة الصحيحة بدون كسور (//)",
+      "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+      "topic": "متسلسلة الضرب في 3",
       "is_essential": true,
       "type": "mcq",
-      "question": "الكود ده من درس القسمة (s4p1.py)، هيطبع كام؟",
-      "code": "print(5 // 3)",
+      "question": "إيه الأرقام اللي هتتطبع من المتسلسلة دي؟",
+      "code": "x = 1\nwhile x <= 27:\n    print(x)\n    x = x * 3",
       "options": [
-        "1",
-        "0",
-        "2",
-        "1.666"
+        "1, 4, 7, 10",
+        "3, 6, 9, 27",
+        "1, 3, 9, 27",
+        "1, 3, 6, 12"
       ],
-      "correct_index": 0,
-      "explanation": "علامة // هي القسمة الصحيحة (Floor Division)، بتاخد الناتج الصحيح وتهمل أي كسور: 5 فيها 3 واحدة فقط."
+      "correct_index": 2,
+      "explanation": "1 * 3 = 3، 3 * 3 = 9، 9 * 3 = 27."
     },
     {
       "id": "Q16",
-      "concept_id": "c16_modulo",
+      "concept_id": "seq16_mul_10",
       "part_id": "part2",
-      "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-      "topic": "باقي القسمة (%)",
+      "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+      "topic": "متسلسلة مضاعفات قوى الـ 10",
       "is_essential": true,
       "type": "mcq",
-      "question": "الكود ده من ملف (s4p1.py)، هيطبع كام؟",
-      "code": "print(5 % 3)",
+      "question": "إيه اللي هيتطبع من الكود ده؟",
+      "code": "x = 1\nwhile x <= 1000:\n    print(x)\n    x = x * 10",
       "options": [
-        "1.66",
-        "2",
-        "1",
-        "0"
+        "1, 100, 1000",
+        "1, 11, 21",
+        "1, 10, 100, 1000",
+        "10, 20, 30"
       ],
-      "correct_index": 1,
-      "explanation": "علامة % بتحسب باقي القسمة (Modulo): 5 لما نقسمها على 3 يتبقى 2."
+      "correct_index": 2,
+      "explanation": "الضرب في 10 في كل لفة بيزود صفر: 1 ثم 10 ثم 100 ثم 1000."
     },
     {
       "id": "Q17",
-      "concept_id": "c17_str_concat",
+      "concept_id": "seq17_div_2",
       "part_id": "part2",
-      "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-      "topic": "دمج النصوص بعلامة الجمع (+)",
+      "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+      "topic": "متسلسلة القسمة على 2 (//)",
       "is_essential": true,
       "type": "mcq",
-      "question": "لما نجمع كلمتين بينهم علامة + بالشكل ده، الناتج إيه؟",
-      "code": "x = \"super\" + \"hero\"\nprint(x)",
+      "question": "إيه الأرقام اللي هتتطبع من المتسلسلة دي؟",
+      "code": "x = 16\nwhile x >= 1:\n    print(x)\n    x = x // 2",
       "options": [
-        "super hero",
-        "Error",
-        "super+hero",
-        "superhero"
+        "16, 8, 4, 2, 1",
+        "8, 4, 2, 1",
+        "16, 8, 4, 2",
+        "16, 14, 12, 10"
       ],
-      "correct_index": 3,
-      "explanation": "علامة + بين النصوص بتلزقهم في بعض وتعمل دمج (Concatenation)."
+      "correct_index": 0,
+      "explanation": "بنقسم صحيح على 2 في كل لفة: 16 -> 8 -> 4 -> 2 -> 1، وبعدها 1 // 2 = 0 فتقف اللوب."
     },
     {
       "id": "Q18",
-      "concept_id": "c18_str_repeat",
+      "concept_id": "seq18_countdown_5",
       "part_id": "part2",
-      "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-      "topic": "تكرار النصوص بعملية الضرب (*)",
+      "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+      "topic": "عد تنازلي بطرح 5",
       "is_essential": true,
       "type": "mcq",
-      "question": "إيه اللي هيتطبع لما نضرب نص في رقم؟",
-      "code": "print(\"ha\" * 3)",
+      "question": "إيه الأرقام اللي هتتطبع من الكود ده؟",
+      "code": "x = 20\nwhile x > 0:\n    print(x)\n    x = x - 5",
       "options": [
-        "ha3",
-        "ha ha ha",
-        "Error",
-        "hahaha"
+        "20, 15, 10, 5, 0",
+        "20, 15, 10, 5",
+        "15, 10, 5",
+        "20, 10"
       ],
-      "correct_index": 3,
-      "explanation": "ضرب النص في رقم في بايثون بيكرر النص بعدد مرات الرقم."
+      "correct_index": 1,
+      "explanation": "بنبدأ بـ 20 ونطرح 5 طالما x > 0، فالصفر مش هيدخل اللوب."
     },
     {
       "id": "Q19",
-      "concept_id": "c19_float_type",
+      "concept_id": "seq19_zero_mul_trap",
       "part_id": "part2",
-      "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-      "topic": "الأرقام العشرية (Float)",
+      "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+      "topic": "فخ الضرب مع البداية بصفر",
       "is_essential": true,
       "type": "mcq",
-      "question": "في ملف (review.py)، الأرقام 2.3 و -4.7 و 0.0 نوعها إيه؟",
-      "code": "z = -2.7\nv = 3.5",
+      "question": "ليه الكود ده خطر وهيعمل لوب لا نهائية (Infinite Loop)؟",
+      "code": "x = 0\nwhile x <= 10:\n    print(x)\n    x = x * 2",
       "options": [
-        "bool",
-        "int",
-        "string",
-        "float"
+        "لأن 10 كبيرة أوي",
+        "عشان <= غلط",
+        "عشان print جوه اللوب",
+        "لأن 0 * 2 هيفضل دايماً صفر، فـ x عمرها ما هتكبر عن 10"
       ],
       "correct_index": 3,
-      "explanation": "أي رقم يحتوي على علامة عشرية (بوينت) يسمى في بايثون float."
+      "explanation": "أي رقم بيتضرب في صفر بيفضل صفر! فـ x هتفضل 0 للأبد واللوب مش هتقف."
     },
     {
       "id": "Q20",
-      "concept_id": "c20_input_str_type",
+      "concept_id": "seq20_after_mul_loop",
       "part_id": "part2",
-      "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-      "topic": "نوع ناتج دالة input() العادية",
+      "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+      "topic": "قيمة المتغير بعد متسلسلة الضرب",
       "is_essential": true,
       "type": "mcq",
-      "question": "دالة input() بدون دالة int() بتطلع البيانات دائماً من نوع إيه؟",
-      "code": "x = input(\"Enter a number: \")",
+      "question": "print(x) هنا بره اللوب: هتطبع كام في الآخر؟",
+      "code": "x = 2\nwhile x < 20:\n    x = x * 2\nprint(x)",
       "options": [
-        "int (رقم صحيح)",
-        "قائمة",
-        "float (رقم عشري)",
-        "string (نص)"
+        "20",
+        "32",
+        "16",
+        "8"
       ],
-      "correct_index": 3,
-      "explanation": "دالة input() بمفردها تقرأ كل ما يكتبه المستخدم كنص String."
+      "correct_index": 1,
+      "explanation": "x بتبقى 2 -> 4 -> 8 -> 16 (لسه < 20) -> 32 (تكسر الشرط وتقف اللوب وتُطبع 32)."
     },
     {
       "id": "Q21",
-      "concept_id": "c21_equal_compare",
+      "concept_id": "seq21_sum_1_to_3",
       "part_id": "part3",
-      "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-      "topic": "المقارنة بـ == مقابل التخزين بـ =",
+      "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+      "topic": "مجموع الأرقام من 1 إلى 3",
       "is_essential": true,
       "type": "mcq",
-      "question": "ليه في جملة if بنكتب == بدلاً من = واحدة؟",
-      "code": "if chips == \"cheese\":\n    print(\"buy chips\")",
+      "question": "الكود ده بيجمع الأرقام من 1 لـ 3 في المتغير s. هيطبع كام في الآخر؟",
+      "code": "s = 0\nx = 1\nwhile x <= 3:\n    s = s + x\n    x = x + 1\nprint(s)",
       "options": [
-        "مفيش فرق بينهم",
-        "لأن بايثون بيشترط نكتب اتنين عشان السرعة",
-        "لأن == بتسأل وتقارن، بينما = بتخزن قيمة جديدة جوه المتغير",
-        "عشان نطبع"
+        "3",
+        "1",
+        "4",
+        "6"
       ],
-      "correct_index": 2,
-      "explanation": "علامة = للتخزين (Assignment)، بينما == هي للمقارنة والتأكد من التساوي (Equality Check)."
+      "correct_index": 3,
+      "explanation": "في اللفة الأولى s = 0+1 = 1، التانية s = 1+2 = 3، التالتة s = 3+3 = 6."
     },
     {
       "id": "Q22",
-      "concept_id": "c22_greater_than",
+      "concept_id": "seq22_sum_1_to_4",
       "part_id": "part3",
-      "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-      "topic": "المقارنة بـ أكبر من (>)",
+      "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+      "topic": "مجموع الأرقام من 1 إلى 4",
       "is_essential": true,
       "type": "mcq",
-      "question": "الكود ده من ملف (s5p1.py)، إيه اللي هيتطبع لما نشغله؟",
-      "code": "age = 20\nif age > 18:\n    print(\"allowed\")\nelse:\n    print(\"not allowed\")",
+      "question": "الكود ده هيطبع كام في النهاية؟",
+      "code": "s = 0\nx = 1\nwhile x <= 4:\n    s = s + x\n    x = x + 1\nprint(s)",
       "options": [
-        "allowed",
-        "not allowed",
-        "20",
-        "Error"
+        "10",
+        "15",
+        "6",
+        "4"
       ],
       "correct_index": 0,
-      "explanation": "قيمة age هي 20، و 20 أكبر من 18، فالشرط صحيح (True) وهيتم طباعة allowed."
+      "explanation": "هيجمع 1 + 2 + 3 + 4 = 10."
     },
     {
       "id": "Q23",
-      "concept_id": "c23_less_than",
+      "concept_id": "seq23_sum_even",
       "part_id": "part3",
-      "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-      "topic": "المقارنة بـ أصغر من أو يساوي (<=)",
+      "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+      "topic": "مجموع متسلسلة زوجية",
       "is_essential": true,
       "type": "mcq",
-      "question": "الكود ده من ملف (review.py)، لو سعر الشيبسي 10 جنيه، هيطبع إيه؟",
-      "code": "price_chips = 10\nif price_chips <= 10:\n    print(\"its small size\")\nelse:\n    print(\"its large size\")",
+      "question": "هنا بنجمع الأعداد الزوجية 2, 4, 6. الناتج النهائي لـ s كام؟",
+      "code": "s = 0\nx = 2\nwhile x <= 6:\n    s = s + x\n    x = x + 2\nprint(s)",
       "options": [
-        "its large size",
-        "Error",
-        "its small size",
+        "6",
+        "8",
+        "12",
         "10"
       ],
       "correct_index": 2,
-      "explanation": "الشرط price_chips <= 10 معناه (أصغر من أو يساوي 10)، وبما إن السعر 10 فالشرط تحقق وهيُطبع its small size."
+      "explanation": "2 + 4 + 6 = 12."
     },
     {
       "id": "Q24",
-      "concept_id": "c24_if_else_basics",
+      "concept_id": "seq24_sum_constant",
       "part_id": "part3",
-      "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-      "topic": "وظيفة قسم else في الجمل الشرطية",
+      "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+      "topic": "جمع رقم ثابت في كل لفة (مثل s2p1.py)",
       "is_essential": true,
       "type": "mcq",
-      "question": "قسم else في بايثون بيتنفذ إمتى؟",
-      "code": "if condition:\n    print(\"True\")\nelse:\n    print(\"False\")",
+      "question": "لاحظ هنا بنجمع 5 في كل لفة (s = s + 5) واللوب شغالة 3 مرات: الناتج كام؟",
+      "code": "s = 0\nx = 1\nwhile x <= 3:\n    s = s + 5\n    x = x + 1\nprint(s)",
       "options": [
-        "مش بيتنفذ أبداً",
-        "بيتنفذ قبل الـ if",
-        "بيتنفذ فقط لو شرط الـ if كان غير صحيح (False)",
-        "بيتنفذ دايماً في كل الحالات"
+        "3",
+        "15",
+        "5",
+        "8"
       ],
-      "correct_index": 2,
-      "explanation": "قسم else هو البديل الذي يعمل فقط عندما يفشل شرط if ولا يتحقق."
+      "correct_index": 1,
+      "explanation": "اللفة 1: s=5، اللفة 2: s=10، اللفة 3: s=15."
     },
     {
       "id": "Q25",
-      "concept_id": "c25_str_condition",
+      "concept_id": "seq25_trace_print_inside",
       "part_id": "part3",
-      "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-      "topic": "فحص النصوص في جملة if",
+      "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+      "topic": "تتبع الطباعة داخل اللوب",
       "is_essential": true,
       "type": "mcq",
-      "question": "الكود ده من ملف (s5p2.py)، لو المستخدم كتب cheese، هيطبع إيه؟",
-      "code": "chips = \"cheese\"\nif chips == \"cheese\":\n    print(\"buy cheese chips\")\nelse:\n    print(\"go home\")",
+      "question": "هنا print(s) جوه اللوب! إيه الأرقام اللي هتتطبع بالترتيب؟",
+      "code": "s = 0\nx = 1\nwhile x <= 3:\n    s = s + x\n    print(s)\n    x = x + 1",
       "options": [
-        "buy cheese chips",
-        "cheese",
-        "Error",
-        "go home"
+        "1, 3, 6",
+        "1, 2, 3",
+        "6 فقط",
+        "0, 1, 3"
       ],
       "correct_index": 0,
-      "explanation": "قيمة المتغير chips هي cheese، والشرط chips == \"cheese\" متحقق، فيطبع buy cheese chips."
+      "explanation": "أول لفة s=1 وتُطبع، تاني لفة s=1+2=3 وتُطبع، تالت لفة s=3+3=6 وتُطبع."
     },
     {
       "id": "Q26",
-      "concept_id": "c26_password_check",
+      "concept_id": "seq26_product_seq",
       "part_id": "part3",
-      "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-      "topic": "فحص كلمة المرور (s5p3.py)",
+      "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+      "topic": "ضرب أرقام المتسلسلة (p = p * x)",
       "is_essential": true,
       "type": "mcq",
-      "question": "الكود ده من درس الشروط (s5p3.py)، لو كتبنا 1234abc، هيطبع إيه؟",
-      "code": "password = \"1234abc\"\nif password == \"1234abc\":\n    print(\"Correct password\")\nelse:\n    print(\"wrong password\")",
+      "question": "هنا بنضرب الأرقام من 1 لـ 3 في بعض (p = p * x). الناتج كام؟",
+      "code": "p = 1\nx = 1\nwhile x <= 3:\n    p = p * x\n    x = x + 1\nprint(p)",
       "options": [
-        "1234abc",
-        "Correct password",
-        "wrong password",
-        "Error"
+        "9",
+        "1",
+        "6",
+        "3"
       ],
-      "correct_index": 1,
-      "explanation": "الباسوورد المدخل مطابق للباسوورد المطلوب تماماً، فالنتيجة هي Correct password."
+      "correct_index": 2,
+      "explanation": "1 * 1 = 1، ثم 1 * 2 = 2، ثم 2 * 3 = 6."
     },
     {
       "id": "Q27",
-      "concept_id": "c27_elif_meaning",
+      "concept_id": "seq27_init_s_zero",
       "part_id": "part3",
-      "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-      "topic": "معنى وأهمية كلمة elif",
+      "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+      "topic": "تهيئة متغير المجموع قبل اللوب",
       "is_essential": true,
       "type": "mcq",
-      "question": "كلمة elif في بايثون اختصار لإيه ومعناها إيه؟",
-      "code": "",
+      "question": "ليه بنكتب s = 0 قبل ما نبدأ الـ while loop مش جواها؟",
+      "code": "s = 0\nx = 1\nwhile x <= 5:\n    s = s + x\n    x = x + 1",
       "options": [
-        "نوع متغير",
-        "اختصار لـ else if، ومعناها: لو الشرط اللي فات متنفذش، جرب افحص الشرط ده",
-        "اختصار لـ else فقط",
-        "أمر لإنهاء البرنامج"
+        "عشان الشكل بس",
+        "بايثون بيجبرنا",
+        "عشان اللوب تبقى أسرع",
+        "عشان لو حطينا s = 0 جوه اللوب هيتصفر في كل لفة ومش هيجمع"
       ],
-      "correct_index": 1,
-      "explanation": "كلمة elif هي دمج لـ else if، وتسمح باختبار شروط متعددة متتالية بالترتيب."
+      "correct_index": 3,
+      "explanation": "لو s = 0 كانت جوه اللوب، المجموع هيتصفر في كل دورة ونخسر اللي جمعناه."
     },
     {
       "id": "Q28",
-      "concept_id": "c28_grades_check",
+      "concept_id": "seq28_start_s_10",
       "part_id": "part3",
-      "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-      "topic": "كود التقديرات والدرجات (s6p3.py)",
+      "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+      "topic": "البدء بمجموع غير الصفر",
       "is_essential": true,
       "type": "mcq",
-      "question": "الكود ده من درس الدرجات، لو الطالب جاب 85، تقديره إيه؟",
-      "code": "score = 85\nif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelse:\n    print(\"F\")",
+      "question": "ركز هنا: s بدأت بـ 10 مش صفر! الناتج النهائي لـ print(s) كام؟",
+      "code": "s = 10\nx = 1\nwhile x <= 3:\n    s = s + x\n    x = x + 1\nprint(s)",
       "options": [
-        "B",
-        "F",
-        "A",
-        "Error"
+        "16",
+        "10",
+        "13",
+        "6"
       ],
       "correct_index": 0,
-      "explanation": "الدرجة 85 ليست >= 90، لكنها >= 80، فالشرط التاني elif هو اللي هيتحقق وهيُطبع B."
+      "explanation": "المجموع بدأ بـ 10، واتضاف عليه 1 + 2 + 3 = 6، فالمجموع النهائي 10 + 6 = 16."
     },
     {
       "id": "Q29",
-      "concept_id": "c29_chips_flavors",
+      "concept_id": "seq29_count_steps",
       "part_id": "part3",
-      "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-      "topic": "فحص النكهات المتعددة (s6p2.py)",
+      "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+      "topic": "عد خطوات المتسلسلة بمتغير count",
       "is_essential": true,
       "type": "mcq",
-      "question": "الكود ده من ملف (s6p2.py)، لو chips = \"kebab\"، هيطبع إيه؟",
-      "code": "chips = \"kebab\"\nif chips == \"cheese\":\n    print(\"buy cheese chips\")\nelif chips == \"kebab\":\n    print(\"buy kebab chips\")\nelse:\n    print(\"go home\")",
+      "question": "المتغير count هنا بيعد اللوب لفت كام مرة. هيطبع كام في الآخر؟",
+      "code": "count = 0\nx = 2\nwhile x <= 8:\n    count = count + 1\n    x = x + 2\nprint(count)",
       "options": [
-        "buy cheese chips",
-        "Error",
-        "go home",
-        "buy kebab chips"
+        "2",
+        "4",
+        "5",
+        "8"
       ],
-      "correct_index": 3,
-      "explanation": "قيمة chips هي kebab، فطابق شرط الـ elif وطبع buy kebab chips."
+      "correct_index": 1,
+      "explanation": "القيم هي 2, 4, 6, 8 يعني اللوب لفت 4 مرات، فـ count هيكون 4."
     },
     {
       "id": "Q30",
-      "concept_id": "c30_indentation",
+      "concept_id": "seq30_print_in_vs_out",
       "part_id": "part3",
-      "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-      "topic": "أهمية المسافة البادئة (Indentation)",
+      "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+      "topic": "الفرق بين print جوه اللوب وبرا اللوب",
       "is_essential": true,
       "type": "mcq",
-      "question": "إيه فايدة المسافة اللي بنسيبها في بداية السطر تحت الـ if؟",
-      "code": "if age > 18:\n    print(\"allowed\")",
+      "question": "لو عايزين نطبع المجموع النهائي مرة واحدة بس في الآخر، نحط print(s) فين؟",
+      "code": "",
       "options": [
-        "بتخلي الكود أسرع",
-        "بتعرف بايثون إن السطر ده تابع للـ if ومش هيتنفذ إلا لو الشرط صح",
-        "ملهاش أي لازمة وشكل بس",
-        "بتطبع مسافة على الشاشة"
+        "مش هتفرق",
+        "برا اللوب (على نفس مستوى كلمة while بدون مسافة بادئة)",
+        "قبل الـ while",
+        "جوه اللوب بعد s = s + x"
       ],
       "correct_index": 1,
-      "explanation": "المسافة البادئة (Indentation) في بايثون هي اللي بتحدد البلوك التابع للشرط."
+      "explanation": "أي سطر بره اللوب (بدون مسافة بادئة) بيتنفذ مرة واحدة فقط بعد ما اللوب تخلص خالص."
     },
     {
       "id": "Q31",
-      "concept_id": "c31_while_basic",
+      "concept_id": "seq31_break_before_print",
       "part_id": "part4",
-      "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-      "topic": "مبدأ عمل الـ while loop (s3p3.py)",
+      "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+      "topic": "إيقاف المتسلسلة بـ break قبل الطباعة",
       "is_essential": true,
       "type": "mcq",
-      "question": "أمر while في بايثون وظيفته إيه؟",
-      "code": "x = 0\nwhile x < 5:\n    print(x)\n    x = x + 1",
+      "question": "إيه الأرقام اللي هتتطبع من المتسلسلة دي؟",
+      "code": "x = 1\nwhile x <= 10:\n    if x == 4:\n        break\n    print(x)\n    x = x + 1",
       "options": [
-        "حذف المتغيرات",
-        "اختيار رقم عشوائي",
-        "تنفيذ الكود مرة واحدة فقط",
-        "تكرار تنفيذ الأكواد اللي جواه طالما الشرط ما زال صحيحاً"
+        "4 فقط",
+        "1, 2, 3, 4, 5",
+        "1, 2, 3",
+        "1, 2, 3, 4"
       ],
-      "correct_index": 3,
-      "explanation": "الـ while loop هي حلقة تكرار تعيد تنفيذ الكود مراراً وتكراراً طالما الشرط True."
+      "correct_index": 2,
+      "explanation": "لما x بتوصل 4، الشرط if x == 4 بيتحقق و break بتوقف اللوب قبل ما توصل لـ print(x)."
     },
     {
       "id": "Q32",
-      "concept_id": "c32_counter_inc",
+      "concept_id": "seq32_break_after_print",
       "part_id": "part4",
-      "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-      "topic": "سطر زيادة العداد (x = x + 1)",
+      "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+      "topic": "إيقاف المتسلسلة بـ break بعد الطباعة",
       "is_essential": true,
       "type": "mcq",
-      "question": "السطر x = x + 1 وظيفته إيه جوة حلقة التكرار؟",
-      "code": "x = x + 1",
+      "question": "ركز في مكان print(x) هنا (قبل break): إيه الأرقام اللي هتتطبع؟",
+      "code": "x = 1\nwhile x <= 10:\n    print(x)\n    if x == 4:\n        break\n    x = x + 1",
       "options": [
-        "بيطبع x",
-        "بيقسم x على 1",
-        "بيمسح قيمة x",
-        "بيزود قيمة x بمقدار 1 في كل لفة"
+        "4 فقط",
+        "1, 2, 3",
+        "1, 2, 3, 4",
+        "1, 2, 3, 4, 5"
       ],
-      "correct_index": 3,
-      "explanation": "السطر x = x + 1 هو العداد (Counter) الذي يزيد قيمة المتغير بمقدار واحد كل دورة."
+      "correct_index": 2,
+      "explanation": "لما x=4 بتتطبع الأول، وبعدين الشرط x == 4 يتحقق ويكسر اللوب."
     },
     {
       "id": "Q33",
-      "concept_id": "c33_while_infinite",
+      "concept_id": "seq33_filter_even",
       "part_id": "part4",
-      "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-      "topic": "الشرط الدائم (while 1 > 0)",
+      "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+      "topic": "طباعة الأعداد الزوجية بشرط % 2 == 0",
       "is_essential": true,
       "type": "mcq",
-      "question": "الكود ده اتكرر في ملفات (s1.py, s2p1.py, s2p2.py): معناه إيه السطر ده؟",
-      "code": "while 1 > 0:",
+      "question": "الكود ده بيمر على الأرقام من 1 لـ 6، إيه اللي هيتطبع فقط؟",
+      "code": "x = 1\nwhile x <= 6:\n    if x % 2 == 0:\n        print(x)\n    x = x + 1",
       "options": [
-        "كود خطأ ومينفعش يتكتب",
-        "حلقة تكرار هتقف بعد ثانية",
-        "حلقة تكرار شغالة باستمرار مش هتقف لوحدها لأن 1 أكبر من 0 دايماً",
-        "بتطبع 10"
+        "2, 4, 6",
+        "1, 3, 5",
+        "0, 2, 4",
+        "1, 2, 3, 4, 5, 6"
       ],
-      "correct_index": 2,
-      "explanation": "الشرط 1 > 0 هو شرط صحيح دائماً (دائم الترو)، فيجعل اللوب تعمل باستمرار حتى نوقفها بأمر break."
+      "correct_index": 0,
+      "explanation": "الشرط x % 2 == 0 معناه باقي القسمة على 2 يساوي صفر، وده بيتحقق للأعداد الزوجية فقط."
     },
     {
       "id": "Q34",
-      "concept_id": "c34_break",
+      "concept_id": "seq34_filter_odd",
       "part_id": "part4",
-      "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-      "topic": "أمر إيقاف اللوب (break)",
+      "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+      "topic": "طباعة الأعداد الفردية بشرط % 2 != 0",
       "is_essential": true,
       "type": "mcq",
-      "question": "وظيفة أمر break في بايثون هي:",
-      "code": "if n == x:\n    print(\"won\")\n    break",
+      "question": "علامة != معناها (لا يساوي): إيه اللي هيتطبع من الكود ده؟",
+      "code": "x = 1\nwhile x <= 5:\n    if x % 2 != 0:\n        print(x)\n    x = x + 1",
       "options": [
-        "إعادة تشغيل اللوب من الأول",
-        "إيقاف حلقة التكرار والخروج منها فوراً",
-        "طباعة كلمة break",
-        "حذف المتغير x"
+        "1, 3, 5",
+        "1, 2, 3, 4, 5",
+        "2, 4",
+        "0, 1"
       ],
-      "correct_index": 1,
-      "explanation": "كلمة break بتكسر وتوقف حلقة التكرار وتخرج البرنامج براها فوراً."
+      "correct_index": 0,
+      "explanation": "الشرط x % 2 != 0 معناه باقي القسمة على 2 لا يساوي صفر، وده للأعداد الفردية (1, 3, 5)."
     },
     {
       "id": "Q35",
-      "concept_id": "c35_accumulator",
+      "concept_id": "seq35_filter_mult3",
       "part_id": "part4",
-      "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-      "topic": "تجميع وتراكم القيم (s2p1.py)",
+      "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+      "topic": "استخراج مضاعفات الرقم 3",
       "is_essential": true,
       "type": "mcq",
-      "question": "السطر s = s + x في بايثون بيعمل إيه؟",
-      "code": "s = 0\nx = 5\ns = s + x",
+      "question": "إيه الأرقام اللي هتتطبع من المتسلسلة دي؟",
+      "code": "x = 1\nwhile x <= 9:\n    if x % 3 == 0:\n        print(x)\n    x = x + 1",
       "options": [
-        "بيطرح x من s",
-        "بيمسح s",
-        "بيطبع 5",
-        "بيضيف قيمة x على المجموع القديم s ويخزن الناتج الجديد في s"
+        "3, 6, 9",
+        "3, 9",
+        "1, 3, 6, 9",
+        "1, 2, 3"
       ],
-      "correct_index": 3,
-      "explanation": "السطر s = s + x هو أسلوب التجميع (Accumulator) لإضافة الأرقام على المجموع الكلي."
+      "correct_index": 0,
+      "explanation": "الأرقام اللي بتقبل القسمة على 3 من 1 لـ 9 هي: 3 و 6 و 9."
     },
     {
       "id": "Q36",
-      "concept_id": "c36_loop_exit_limit",
+      "concept_id": "seq36_stop_sum_limit",
       "part_id": "part4",
-      "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-      "topic": "إيقاف التكرار عند الوصول لقيمة معينة (s2p2.py)",
+      "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+      "topic": "التوقف عند وصول المجموع لحد معين (مثل s2p2.py)",
       "is_essential": true,
       "type": "mcq",
-      "question": "في الكود ده من ملف (s2p2.py)، اللوب هتقف إمتى؟",
-      "code": "while 1 > 0:\n    h = int(input(\"Enter a number: \"))\n    t = t + h\n    if t >= 100:\n        break",
+      "question": "الكود ده بيجمع 1 + 2 + 3 + ... وبيقف أول ما s >= 6. هيطبع كام في الآخر؟",
+      "code": "s = 0\nx = 1\nwhile 1 > 0:\n    s = s + x\n    if s >= 6:\n        break\n    x = x + 1\nprint(s)",
       "options": [
-        "أول ما ندخل رقم سالب",
-        "مش هتقف خالص",
-        "أول ما المجموع t يوصل 100 أو يعديها",
-        "بعد 100 لفة بالظبط"
+        "1",
+        "6",
+        "10",
+        "3"
       ],
-      "correct_index": 2,
-      "explanation": "الشرط if t >= 100: متبوع بـ break يوقف اللوب فور وصول الإجمالي إلى 100 أو أكثر."
+      "correct_index": 1,
+      "explanation": "1+2+3 = 6، وأول ما s توصل 6 الشرط s >= 6 يتحقق وينفذ break ويطبع 6."
     },
     {
       "id": "Q37",
-      "concept_id": "c37_loop_condition_var",
+      "concept_id": "seq37_while_1_gt_0",
       "part_id": "part4",
-      "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-      "topic": "التكرار المشروط بقيمة المتغير (s3p1.py)",
+      "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+      "topic": "استخدام while 1 > 0: مع break",
       "is_essential": true,
       "type": "mcq",
-      "question": "الكود ده من ملف (s3p1.py)، اللوب هتفضل شغالة طول ما الاسم إيه؟",
-      "code": "name = \"mohamed\"\nwhile name == \"mohamed\":\n    name = input(\"Enter your name : \")",
+      "question": "في ملفات الحصة استخدمنا while 1 > 0: — ليه بنستخدمها وإزاي بنوقفها؟",
+      "code": "x = 1\nwhile 1 > 0:\n    print(x)\n    if x == 3:\n        break\n    x = x + 1",
       "options": [
-        "هتقف من أول لفة",
-        "طول ما المستخدم بيكتب أي اسم تاني",
-        "مش هتشتغل خالص",
-        "طول ما المستخدم بيكتب mohamed"
+        "بتطبع 0",
+        "بتلف مرة واحدة بس",
+        "مش بتشتغل خالص",
+        "بتعمل لوب مستمرة مش بتقف غير لما يتحقق شرط وننفذ break"
       ],
       "correct_index": 3,
-      "explanation": "الشرط هو while name == \"mohamed\"، فهتفضل تعيد السؤال طول ما الاسم هو mohamed."
+      "explanation": "1 > 0 دايماً صح، فبتخلي اللوب شغالة لحد ما شرط الـ if ينفذ break."
     },
     {
       "id": "Q38",
-      "concept_id": "c38_doubling_loop",
+      "concept_id": "seq38_special_value_if",
       "part_id": "part4",
-      "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-      "topic": "مضاعفة القيمة في كل لفة (s3p4.py)",
+      "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+      "topic": "شرط خاص وسط المتسلسلة",
       "is_essential": true,
       "type": "mcq",
-      "question": "الكود ده من ملف (s3p4.py)، بيعمل إيه للمتغير x في كل لفة؟",
-      "code": "x = 1\nwhile x <= 128:\n    print(x)\n    x = x * 2",
+      "question": "إيه اللي هيتطبع على الشاشة من الكود ده؟",
+      "code": "x = 1\nwhile x <= 3:\n    if x == 2:\n        print(\"two\")\n    else:\n        print(x)\n    x = x + 1",
       "options": [
-        "بيضاعف قيمة x بالضرب في 2 (1 ثم 2 ثم 4 ثم 8 وهكذا)",
-        "بيقسم على 2",
-        "بيزود 2 بالجمع",
-        "بيفضل 1 زي ما هو"
+        "1, 2, 3",
+        "two فقط",
+        "1, 2, two, 3",
+        "1, two, 3"
       ],
-      "correct_index": 0,
-      "explanation": "السطر x = x * 2 يضاعف القيمة في كل دورة بضربها في 2."
+      "correct_index": 3,
+      "explanation": "عند 1 و 3 بيدخل else ويطبع الرقم، وعند 2 بيدخل if ويطبع كلمة two."
     },
     {
       "id": "Q39",
-      "concept_id": "c39_import_random",
+      "concept_id": "seq39_greater_filter",
       "part_id": "part4",
-      "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-      "topic": "استدعاء مكتبة العشوائية (import random)",
+      "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+      "topic": "فلترة الأرقام الأكبر من قيمة",
       "is_essential": true,
       "type": "mcq",
-      "question": "في لعبة تخمين الرقم (s1.py)، استخدمنا السطر ده عشان إيه؟",
-      "code": "import random",
+      "question": "إيه اللي هيتطبع من المتسلسلة دي؟",
+      "code": "x = 1\nwhile x <= 8:\n    if x > 5:\n        print(x)\n    x = x + 1",
       "options": [
-        "عشان نحسب المساحة",
-        "عشان نستدعي مكتبة بايثون الخاصة بتوليد أرقام عشوائية",
-        "عشان نقفل البرنامج",
-        "عشان نطبع اسم اللعبة"
+        "6, 7",
+        "5, 6, 7, 8",
+        "6, 7, 8",
+        "1, 2, 3, 4, 5"
       ],
-      "correct_index": 1,
-      "explanation": "أمر import random بيستدعي مكتبة random المدمجة في بايثون لتوليد أرقام عشوائية."
+      "correct_index": 2,
+      "explanation": "الأرقام من 1 لـ 8 اللي أكبر من 5 هي: 6 و 7 و 8."
     },
     {
       "id": "Q40",
-      "concept_id": "c40_randrange",
+      "concept_id": "seq40_indent_bug_inc",
       "part_id": "part4",
-      "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-      "topic": "توليد رقم عشوائي (random.randrange)",
+      "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+      "topic": "فخ وضع الزيادة جوه الـ if بالخطأ",
       "is_essential": true,
       "type": "mcq",
-      "question": "السطر ده من كود لعبة التخمين (s1.py) بيعمل إيه؟",
-      "code": "x = random.randrange(1, 1000)",
+      "question": "بص على المسافات هنا: x = x + 1 محطوطة جوه الـ if! إيه اللي هيحصل؟",
+      "code": "x = 1\nwhile x <= 5:\n    if x == 3:\n        x = x + 1\n    print(x)",
       "options": [
-        "بيختار رقم عشوائي سري بين 1 و 999 ويخزنه في x",
-        "بيطبع كل الأرقام من 1 لـ 1000",
-        "بيوقف اللعبة",
-        "بيجمع 1 على 1000"
+        "هيطبع 1, 2, 3, 4, 5",
+        "هيطبع 3 فقط",
+        "هيقف عند 3",
+        "اللوب هتعلق عند 1 وتفضل تطبع 1 للأبد لأن x مش هتزيد"
       ],
-      "correct_index": 0,
-      "explanation": "دالة random.randrange(1, 1000) تختار رقماً عشوائياً بين الرقم الأول وحتى قبل الرقم الثاني."
+      "correct_index": 3,
+      "explanation": "بما أن x=1 مش بتساوي 3، سطر الزيادة مش هيتنفذ أبداً وتفضل x=1 للأبد!"
     },
     {
       "id": "Q41",
-      "concept_id": "c41_typo_print",
+      "concept_id": "seq41_typo_while",
       "part_id": "part5",
-      "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-      "topic": "تصحيح الخطأ الإملائي في أمر الطباعة",
+      "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+      "topic": "تصحيح كلمة while",
       "is_essential": true,
       "type": "typing",
-      "question": "الكود التالي يحتوي على خطأ إملائي في أمر الطباعة. اكتب الكلمة الصحيحة فقط في المربع لتصحيح الكود:",
-      "code": "prnt(\"Welcome to Python\") # خطأ إملائي!",
-      "target_word": "print",
+      "question": "السطر ده فيه خطأ إملائي في كلمة التكرار. اكتب الكلمة الصحيحة فقط في المربع:",
+      "code": "whle x <= 5:\n    print(x)\n    x = x + 1",
+      "target_word": "while",
       "accepted_answers": [
-        "print",
-        "print()"
+        "while"
       ],
-      "explanation": "أمر الطباعة الصحيح في بايثون يكتب print بحرف i."
+      "explanation": "كلمة التكرار الصحيحة في بايثون تكتب while (w-h-i-l-e)."
     },
     {
       "id": "Q42",
-      "concept_id": "c42_colon_if",
+      "concept_id": "seq42_missing_colon",
       "part_id": "part5",
-      "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-      "topic": "الرمز الناقص في نهاية جملة if",
+      "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+      "topic": "الرمز الناقص في نهاية سطر while",
       "is_essential": true,
       "type": "typing",
-      "question": "الكود ده ناقص رمز أساسي في نهاية سطر الـ if (SyntaxError). اكتب الرمز الناقص في المربع:",
-      "code": "if age > 18\n    print(\"allowed\")",
+      "question": "السطر ده ناقص رمز مهم في نهايته عشان اللوب تشتغل. اكتب الرمز الناقص فقط:",
+      "code": "while x <= 10\n    print(x)\n    x = x + 1",
       "target_word": ":",
       "accepted_answers": [
         ":",
-        "colon",
-        "نقطتين"
+        "colon"
       ],
-      "explanation": "كل جملة if أو elif أو else في بايثون يجب أن تنتهي بعلامة النقطتين فوق بعض (:)."
+      "explanation": "كل جملة while في بايثون يجب أن تنتهي بعلامة النقطتين فوق بعض (:)."
     },
     {
       "id": "Q43",
-      "concept_id": "c43_colon_else",
+      "concept_id": "seq43_step_missing_2",
       "part_id": "part5",
-      "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-      "topic": "الرمز الناقص في نهاية كلمة else",
+      "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+      "topic": "إكمال خطوة المتسلسلة الزوجية",
       "is_essential": true,
       "type": "typing",
-      "question": "الكود ده فيه خطأ لأن كلمة else ناقصة رمز في نهايتها. اكتب الرمز الناقص فقط:",
-      "code": "else\n    print(\"not allowed\")",
-      "target_word": ":",
+      "question": "عايزين نطبع المتسلسلة: 2, 4, 6, 8 — اكتب الرقم الناقص مكان النقط (__) فقط:",
+      "code": "x = 2\nwhile x <= 8:\n    print(x)\n    x = x + __",
+      "target_word": "2",
       "accepted_answers": [
-        ":",
-        "colon"
+        "2"
       ],
-      "explanation": "كلمة else يجب أن يتبعها مباشرة علامة النقطتين فوق بعض (:)."
+      "explanation": "المتسلسلة بتزيد بمقدار 2 كل مرة، فبنكتب x = x + 2."
     },
     {
       "id": "Q44",
-      "concept_id": "c44_colon_while",
+      "concept_id": "seq44_mul_operator",
       "part_id": "part5",
-      "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-      "topic": "الرمز الناقص في نهاية جملة while",
+      "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+      "topic": "إكمال علامة الضرب في المتسلسلة الهندسية",
       "is_essential": true,
       "type": "typing",
-      "question": "السطر ده ناقص علامة مهمة في آخره عشان يشتغل. اكتب العلامة الناقصة:",
-      "code": "while 1 > 0\n    print(\"running\")",
-      "target_word": ":",
+      "question": "للمتسلسلة 1, 2, 4, 8, 16 — اكتب الرمز الرياضي الناقص مكان (__) فقط:",
+      "code": "x = 1\nwhile x <= 16:\n    print(x)\n    x = x __ 2",
+      "target_word": "*",
       "accepted_answers": [
-        ":",
-        "colon"
+        "*"
       ],
-      "explanation": "حلقات while مثل جمل if تماماً، يجب أن تنتهي بنقطتين فوق بعض (:)."
+      "explanation": "المتسلسلة بتضرب في 2 كل مرة، وعلامة الضرب في بايثون هي النجمة (*)."
     },
     {
       "id": "Q45",
-      "concept_id": "c45_typo_input",
+      "concept_id": "seq45_sub_operator",
       "part_id": "part5",
-      "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-      "topic": "تصحيح الخطأ الإملائي في أمر input",
+      "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+      "topic": "إكمال علامة الطرح في العد التنازلي",
       "is_essential": true,
       "type": "typing",
-      "question": "الكود ده فيه خطأ إملائي في دالة إدخال البيانات. اكتب الكلمة الإنجليزية الصحيحة في المربع:",
-      "code": "name = inpt(\"Enter name : \") # خطأ إملائي!",
-      "target_word": "input",
+      "question": "لعمل عد تنازلي 5, 4, 3, 2, 1 — اكتب الرمز الناقص مكان (__) فقط:",
+      "code": "x = 5\nwhile x >= 1:\n    print(x)\n    x = x __ 1",
+      "target_word": "-",
       "accepted_answers": [
-        "input",
-        "input()"
+        "-"
       ],
-      "explanation": "دالة الإدخال الصحيحة في بايثون تكتب input بحرف u."
+      "explanation": "في العد التنازلي بننقص 1 كل مرة باستخدام علامة الطرح (-)."
     },
     {
       "id": "Q46",
-      "concept_id": "c46_typo_break",
+      "concept_id": "seq46_typo_break",
       "part_id": "part5",
-      "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-      "topic": "تصحيح الخطأ الإملائي في أمر break",
+      "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+      "topic": "تصحيح كلمة break",
       "is_essential": true,
       "type": "typing",
-      "question": "الكود ده فيه خطأ إملائي في أمر إيقاف اللوب. اكتب الكلمة الصحيحة في المربع:",
-      "code": "if t >= 100:\n    brek # خطأ إملائي!",
+      "question": "الكود ده فيه خطأ إملائي في أمر إيقاف المتسلسلة. اكتب الكلمة الصحيحة فقط:",
+      "code": "if x == 5:\n    brek # خطأ إملائي!",
       "target_word": "break",
       "accepted_answers": [
         "break"
       ],
-      "explanation": "أمر إيقاف التكرار في بايثون يكتب break بحرف a بعد حرف e."
+      "explanation": "الكلمة الصحيحة لإيقاف اللوب هي break (b-r-e-a-k)."
     },
     {
       "id": "Q47",
-      "concept_id": "c47_typo_import",
+      "concept_id": "seq47_cond_ge_countdown",
       "part_id": "part5",
-      "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-      "topic": "تصحيح الخطأ الإملائي في أمر import",
+      "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+      "topic": "كتابة علامة الشرط للعد التنازلي",
       "is_essential": true,
       "type": "typing",
-      "question": "السطر التالي فيه خطأ إملائي في أمر استدعاء المكتبة. اكتب الكلمة الصحيحة:",
-      "code": "imprt random # خطأ إملائي!",
-      "target_word": "import",
+      "question": "عايزين نطبع من 10 لـ 1 شاملة الرقم 1. اكتب علامة المقارنة الناقصة (__) فقط:",
+      "code": "x = 10\nwhile x __ 1:\n    print(x)\n    x = x - 1",
+      "target_word": ">=",
       "accepted_answers": [
-        "import",
-        "import random"
+        ">="
       ],
-      "explanation": "الكلمة الصحيحة هي import بحرف o: i-m-p-o-r-t."
+      "explanation": "طول ما x أكبر من أو تساوي 1 (>=) اللوب هتفضل شغالة وتطبع لحد 1."
     },
     {
       "id": "Q48",
-      "concept_id": "c48_typo_elif",
+      "concept_id": "seq48_fill_break",
       "part_id": "part5",
-      "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-      "topic": "تصحيح الخطأ الإملائي في كلمة elif",
+      "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+      "topic": "إكمال أمر الخروج من المتسلسلة",
       "is_essential": true,
       "type": "typing",
-      "question": "السطر التالي يحتوي على خطأ إملائي في كتابة elif. اكتب الكلمة الصحيحة في المربع:",
-      "code": "eilf score >= 80: # خطأ إملائي!",
-      "target_word": "elif",
+      "question": "عايزين اللوب تقف فوراً لما x توصل 5. اكتب الكلمة الناقصة مكان (____):",
+      "code": "while x <= 10:\n    if x == 5:\n        ____\n    print(x)\n    x = x + 1",
+      "target_word": "break",
       "accepted_answers": [
-        "elif",
-        "elif:"
+        "break"
       ],
-      "explanation": "تكتب كلمة elif بحرف e ثم l ثم i ثم f."
+      "explanation": "لإيقاف اللوب والخروج منها عند شرط معين بنكتب break."
     },
     {
       "id": "Q49",
-      "concept_id": "c49_typo_int",
+      "concept_id": "seq49_missing_inc_line",
       "part_id": "part5",
-      "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-      "topic": "تصحيح الخطأ الإملائي في دالة int",
+      "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+      "topic": "اكتشاف السطر الناقص في المتسلسلة",
       "is_essential": true,
-      "type": "typing",
-      "question": "الكود ده فيه خطأ إملائي في دالة تحويل الرقم الصحيح. اكتب الكلمة الصحيحة في المربع:",
-      "code": "age = nt(input(\"Enter age: \")) # خطأ إملائي!",
-      "target_word": "int",
-      "accepted_answers": [
-        "int",
-        "int()"
+      "type": "mcq",
+      "question": "الكود ده هيفضل يطبع رقم 1 للأبد ومش هيوصل لـ 5! إيه السطر اللي نسيناه جوه اللوب؟",
+      "code": "x = 1\nwhile x <= 5:\n    print(x)",
+      "options": [
+        "x = x + 1",
+        "while x == 5:",
+        "x = 5",
+        "print(5)"
       ],
-      "explanation": "دالة تحويل الرقم الصحيح في بايثون تكتب int اختصار لـ Integer."
+      "correct_index": 0,
+      "explanation": "بدون زيادة العداد x = x + 1، قيمة x هتفضل 1 للأبد واللوب مش هتقف."
     },
     {
       "id": "Q50",
-      "concept_id": "c50_missing_quotes",
+      "concept_id": "seq50_wrong_dir_countdown",
       "part_id": "part5",
-      "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-      "topic": "نسيان علامات التنصيص حول النصوص الصريحة",
+      "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+      "topic": "اكتشاف خطأ اتجاه العداد في العد التنازلي",
       "is_essential": true,
       "type": "mcq",
-      "question": "الكود ده فيه خطأ (NameError: name 'tea' is not defined)، إيه التصحيح السليم للسطر؟",
-      "code": "cup = tea # نسينا علامات التنصيص!",
+      "question": "المبرمج عايز يعد تنازلي من 10 لـ 1، بس كتب x = x + 1 بالخطأ! إيه اللي هيحصل؟",
+      "code": "x = 10\nwhile x >= 1:\n    print(x)\n    x = x + 1",
       "options": [
-        "cup = \"tea\"",
-        "cup = 'tea",
-        "cup = (tea)",
-        "cup = tea()"
+        "هتطبع 1 فقط",
+        "x هتزيد (11, 12, 13...) والشرط هيفضل صح للأبد ومش هتقف",
+        "هتعد من 10 لـ 1 عادي",
+        "هتقف عند 10"
       ],
-      "correct_index": 0,
-      "explanation": "بايثون افتكر tea اسم متغير تاني ومش لاقيه. عشان نخليه نص صريح لازم نحطه بين علامات تنصيص \"tea\"."
+      "correct_index": 1,
+      "explanation": "كل الأرقام أكبر من 10 هي كمان >= 1، فطالما x بتزيد اللوب مش هتقف أبداً! الصح x = x - 1."
     }
   ],
   "adaptive_bank": {
-    "c01_print_text": [
+    "seq01_basic_0_to_5": [
       {
         "id": "Q01_alt1",
-        "concept_id": "c01_print_text",
+        "concept_id": "seq01_basic_0_to_5",
         "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "طباعة رسالة نصية بسيطة",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "طباعة متسلسلة من 0 إلى 5",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو شغلنا السطر ده، إيه اللي هيتطبع؟",
-        "code": "print(\"Hello\")",
+        "question": "في الكود ده، أول رقم هيتطبع على الشاشة هيكون كام؟",
+        "code": "x = 0\nwhile x <= 3:\n    print(x)\n    x = x + 1",
         "options": [
-          "hello world",
-          "\"Hello\"",
-          "Error",
-          "Hello"
+          "4",
+          "0",
+          "3",
+          "1"
         ],
-        "correct_index": 3,
-        "explanation": "النص المكتوب بين علامات التنصيص هو Hello، وهيطلع على الشاشة بدون علامات التنصيص."
+        "correct_index": 1,
+        "explanation": "x بدأ بصفر، و print(x) اتكتبت قبل x = x + 1، فهيتطبع 0 أول حاجة."
       },
       {
         "id": "Q01_alt2",
-        "concept_id": "c01_print_text",
+        "concept_id": "seq01_basic_0_to_5",
         "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "طباعة رسالة نصية بسيطة",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "طباعة متسلسلة من 0 إلى 5",
         "is_essential": true,
         "type": "mcq",
-        "question": "أمر الطباعة في بايثون بيتكتب إزاي؟",
-        "code": "",
+        "question": "في الكود ده، آخر رقم هيتطبع جوه اللوب كام؟",
+        "code": "x = 1\nwhile x <= 4:\n    print(x)\n    x = x + 1",
         "options": [
-          "prnt(\"Hi\")",
-          "print(\"Hi\")",
-          "echo \"Hi\"",
-          "Print(\"Hi\")"
+          "5",
+          "1",
+          "4",
+          "3"
         ],
-        "correct_index": 1,
-        "explanation": "أمر الطباعة في بايثون بيبدأ بحروف صغيرة سمول print متبوعة بقوسين وعلامات تنصيص."
+        "correct_index": 2,
+        "explanation": "الشرط x <= 4 بيخلي الرقم 4 يدخل اللوب ويتطبع، وبعدين x تبقى 5 فتقف اللوب."
       }
     ],
-    "c02_var_cup": [
+    "seq02_lt_vs_le": [
       {
         "id": "Q02_alt1",
-        "concept_id": "c02_var_cup",
+        "concept_id": "seq02_lt_vs_le",
         "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "تخزين قيمة في متغير وطباعته",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "الفرق بين < و <=",
         "is_essential": true,
         "type": "mcq",
-        "question": "الكود ده هيطبع إيه على الشاشة؟",
-        "code": "name = \"ali\"\nprint(name)",
+        "question": "إيه الأرقام اللي هتتطبع من المتسلسلة دي؟",
+        "code": "x = 0\nwhile x < 3:\n    print(x)\n    x = x + 1",
         "options": [
-          "name",
-          "ali",
-          "Error",
-          "\"ali\""
+          "1, 2, 3",
+          "0, 3",
+          "0, 1, 2, 3",
+          "0, 1, 2"
         ],
-        "correct_index": 1,
-        "explanation": "المتغير name بيحتوي على ali، وأمر print(name) بيطبع القيمة اللي جواه."
+        "correct_index": 3,
+        "explanation": "لما x توصل 3 الشرط (3 < 3) بيبقى غلط، فبتقف اللوب عند 2."
       },
       {
         "id": "Q02_alt2",
-        "concept_id": "c02_var_cup",
+        "concept_id": "seq02_lt_vs_le",
         "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "تخزين قيمة في متغير وطباعته",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "الفرق بين < و <=",
         "is_essential": true,
         "type": "mcq",
-        "question": "لما نكتب x = 10 وبعدها print(x)، النتيجة هتكون إيه؟",
-        "code": "x = 10\nprint(x)",
+        "question": "لو عايزين نطبع الأرقام من 1 لـ 5 شاملة الرقم 5، نستخدم أي شرط؟",
+        "code": "x = 1",
         "options": [
-          "Error",
-          "\"10\"",
-          "10",
-          "x"
+          "while x < 5:",
+          "while x <= 5:",
+          "while x > 5:",
+          "while x == 5:"
         ],
-        "correct_index": 2,
-        "explanation": "بايثون بيبص جوه المتغير x ويلاقي القيمة 10 ويطبعها."
+        "correct_index": 1,
+        "explanation": "علامة <= بتخلي الرقم 5 نفسه يدخل ضمن الشرط ويتطبع."
       }
     ],
-    "c03_print_quotes_vs_var": [
+    "seq03_even_seq": [
       {
         "id": "Q03_alt1",
-        "concept_id": "c03_print_quotes_vs_var",
+        "concept_id": "seq03_even_seq",
         "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "الفرق بين طباعة المتغير وطباعة الحرف بعلامات تنصيص",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "متسلسلة الأعداد الزوجية",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو عايزين نطبع الرقم 5 اللي متخزن جوه x، نكتب إيه؟",
-        "code": "x = 5",
+        "question": "لو بدأنا x = 2 وزودنا 2 كل لفة، إيه الرقم اللي هيتطبع بعد 4؟",
+        "code": "x = 2\nwhile x <= 10:\n    print(x)\n    x = x + 2",
         "options": [
-          "print(5 = x)",
-          "Print(5)",
-          "print(\"x\")",
-          "print(x)"
+          "4",
+          "8",
+          "6",
+          "5"
         ],
-        "correct_index": 3,
-        "explanation": "عشان نطبع قيمة المتغير بنكتب اسمه بدون أي علامات تنصيص print(x)."
+        "correct_index": 2,
+        "explanation": "4 + 2 = 6."
       },
       {
         "id": "Q03_alt2",
-        "concept_id": "c03_print_quotes_vs_var",
+        "concept_id": "seq03_even_seq",
         "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "الفرق بين طباعة المتغير وطباعة الحرف بعلامات تنصيص",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "متسلسلة الأعداد الزوجية",
         "is_essential": true,
         "type": "mcq",
-        "question": "إيه ناتج تشغيل الكود ده؟",
-        "code": "cup = \"tea\"\nprint(\"cup\")",
+        "question": "كام رقم هيتطبع من الكود ده؟",
+        "code": "x = 2\nwhile x <= 6:\n    print(x)\n    x = x + 2",
         "options": [
-          "cup",
-          "tea",
-          "\"tea\"",
-          "Error"
+          "3 أرقام (2 و 4 و 6)",
+          "رقمين بس",
+          "6 أرقام",
+          "4 أرقام"
         ],
         "correct_index": 0,
-        "explanation": "علامات التنصيص بتخلي بايثون يطبع الكلمة cup زي ما هي بالظبط."
+        "explanation": "القيم اللي هتتطبع هي 2 ثم 4 ثم 6، يعني 3 أرقام."
       }
     ],
-    "c04_update_var": [
+    "seq04_odd_seq": [
       {
         "id": "Q04_alt1",
-        "concept_id": "c04_update_var",
+        "concept_id": "seq04_odd_seq",
         "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "تحديث وتغيير قيمة المتغير",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "متسلسلة الأعداد الفردية",
         "is_essential": true,
         "type": "mcq",
-        "question": "الكود ده هيطبع كام؟",
-        "code": "score = 10\nscore = 25\nprint(score)",
+        "question": "إيه الرقم اللي هيتطبع بعد 5 في المتسلسلة: 1, 3, 5, ...؟",
+        "code": "x = 1\nwhile x <= 9:\n    print(x)\n    x = x + 2",
         "options": [
-          "35",
-          "10",
-          "25",
-          "Error"
+          "9",
+          "6",
+          "8",
+          "7"
         ],
-        "correct_index": 2,
-        "explanation": "آخر قيمة اتخزنت في المتغير score هي 25 وهي اللي بتفضل موجودة."
+        "correct_index": 3,
+        "explanation": "بنزود 2 كل مرة: 5 + 2 = 7."
       },
       {
         "id": "Q04_alt2",
-        "concept_id": "c04_update_var",
+        "concept_id": "seq04_odd_seq",
         "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "تحديث وتغيير قيمة المتغير",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "متسلسلة الأعداد الفردية",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو كتبنا a = 1 وبعدها a = 2 وبعدها a = 3، قيمة a هتكون كام؟",
-        "code": "a = 1\na = 2\na = 3\nprint(a)",
+        "question": "عشان نطبع الأعداد الفردية (1, 3, 5, 7)، لازم نبدأ x بكام؟",
+        "code": "",
         "options": [
-          "6",
-          "2",
-          "3",
-          "1"
-        ],
-        "correct_index": 2,
-        "explanation": "القيمة النهائية للمتغير هي آخر قيمة تم إعطاؤها له وهي 3."
-      }
-    ],
-    "c05_multi_vars": [
-      {
-        "id": "Q05_alt1",
-        "concept_id": "c05_multi_vars",
-        "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "التعامل مع أكثر من متغير",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "لو كتبنا print(name) بدلاً من print(age)، هيطبع إيه؟",
-        "code": "name = \"ali\"\nage = 12",
-        "options": [
-          "ali",
-          "Error",
-          "name",
-          "12"
+          "x = 1 ونزود x = x + 2",
+          "x = 2 ونزود x = x + 2",
+          "x = 1 ونزود x = x + 1",
+          "x = 0 ونزود x = x + 2"
         ],
         "correct_index": 0,
-        "explanation": "المتغير name بيحتوي على النص ali."
+        "explanation": "البداية بـ 1 والزيادة بـ 2 بتنتج الأعداد الفردية."
+      }
+    ],
+    "seq05_step_5": [
+      {
+        "id": "Q05_alt1",
+        "concept_id": "seq05_step_5",
+        "part_id": "part1",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "متسلسلة القفز بمقدار 5",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "إيه المتسلسلة اللي بتطلع من الكود ده؟",
+        "code": "x = 0\nwhile x <= 15:\n    print(x)\n    x = x + 5",
+        "options": [
+          "0, 5, 10",
+          "0, 5, 10, 15",
+          "5, 10, 15",
+          "1, 6, 11"
+        ],
+        "correct_index": 1,
+        "explanation": "البداية من 0 والقفز بمقدار 5 حتى 15."
       },
       {
         "id": "Q05_alt2",
-        "concept_id": "c05_multi_vars",
+        "concept_id": "seq05_step_5",
         "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "التعامل مع أكثر من متغير",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "متسلسلة القفز بمقدار 5",
         "is_essential": true,
         "type": "mcq",
-        "question": "الكود ده هيطبع إيه؟",
-        "code": "length = 12\nwidth = 5\nprint(width)",
+        "question": "لو x = 5 وزودنا x = x + 5 لحد x < 20، آخر رقم يتطبع كام؟",
+        "code": "x = 5\nwhile x < 20:\n    print(x)\n    x = x + 5",
         "options": [
-          "17",
-          "5",
-          "60",
-          "12"
+          "15",
+          "20",
+          "25",
+          "10"
         ],
-        "correct_index": 1,
-        "explanation": "المتغير المطلوب طباعته هو width وقيمته 5."
+        "correct_index": 0,
+        "explanation": "20 مش أصغر من 20، فآخر رقم يدخل اللوب هو 15."
       }
     ],
-    "c06_fstring": [
+    "seq06_after_loop_val": [
       {
         "id": "Q06_alt1",
-        "concept_id": "c06_fstring",
+        "concept_id": "seq06_after_loop_val",
         "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "الطباعة باستخدام الـ f-string",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "قيمة المتغير بعد انتهاء اللوب (مثل s3p3.py)",
         "is_essential": true,
         "type": "mcq",
-        "question": "الكود ده هيطبع إيه بالظبط؟",
-        "code": "age = 12\nprint(f\"age is {age}\")",
+        "question": "في كود الحصة (s3p3.py): إيه آخر قيمة بتتطبع بره اللوب؟",
+        "code": "x = 0\nwhile x <= 10:\n    print(x)\n    x = x + 1\nprint(x)",
         "options": [
-          "12",
-          "age is 12",
-          "age is {age}",
-          "age is age"
+          "0",
+          "9",
+          "10",
+          "11"
         ],
-        "correct_index": 1,
-        "explanation": "القوسين {age} بيتعوض مكانهم بالرقم 12."
+        "correct_index": 3,
+        "explanation": "الرقم 10 يتطبع جوه اللوب ثم يزيد 1 ليصبح 11، فتقف اللوب ويُطبع 11 في السطر الأخير."
       },
       {
         "id": "Q06_alt2",
-        "concept_id": "c06_fstring",
+        "concept_id": "seq06_after_loop_val",
         "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "الطباعة باستخدام الـ f-string",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "قيمة المتغير بعد انتهاء اللوب (مثل s3p3.py)",
         "is_essential": true,
         "type": "mcq",
-        "question": "علامة f بتتكتب فين في أمر الطباعة لما نستخدم f-string؟",
+        "question": "ليه اللوب while x <= 5: بتقف لما x تبقى 6؟",
         "code": "",
         "options": [
-          "قبل علامة التنصيص الأولى: print(f\"...\")",
-          "في آخر السطر",
-          "جوة الأقواس المعقوفة",
-          "بعد علامات التنصيص"
-        ],
-        "correct_index": 0,
-        "explanation": "حرف f بيتكتب مباشرة قبل علامة التنصيص الأولى مثل f\"hello {x}\"."
-      }
-    ],
-    "c07_data_types": [
-      {
-        "id": "Q07_alt1",
-        "concept_id": "c07_data_types",
-        "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "أنواع البيانات في بايثون (الخزان)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "القيمة \"mostafa\" نوعها إيه في بايثون؟",
-        "code": "x = \"mostafa\"",
-        "options": [
-          "int (رقم صحيح)",
-          "Error",
-          "float (رقم عشري)",
-          "string (نص)"
+          "عشان مفيش print",
+          "عشان x بدأت بصفر",
+          "لأن بايثون بيقف عند 5 دايماً",
+          "لأن 6 مش أصغر من أو تساوي 5 فالشرط بقى False"
         ],
         "correct_index": 3,
-        "explanation": "أي كلام محطوط بين علامات تنصيص \"...\" هو نص string (str)."
+        "explanation": "أول قيمة تكسر الشرط x <= 5 هي 6، وعندها تتوقف اللوب."
+      }
+    ],
+    "seq07_step_3": [
+      {
+        "id": "Q07_alt1",
+        "concept_id": "seq07_step_3",
+        "part_id": "part1",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "متسلسلة القفز بمقدار 3",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "في متسلسلة بتزود 3 كل مرة وبدأت من 1: إيه أول 3 أرقام؟",
+        "code": "x = 1\nwhile x <= 7:\n    print(x)\n    x = x + 3",
+        "options": [
+          "1, 2, 3",
+          "1, 4, 7",
+          "1, 3, 6",
+          "3, 6, 9"
+        ],
+        "correct_index": 1,
+        "explanation": "1 + 3 = 4، و 4 + 3 = 7."
       },
       {
         "id": "Q07_alt2",
-        "concept_id": "c07_data_types",
+        "concept_id": "seq07_step_3",
         "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "أنواع البيانات في بايثون (الخزان)",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "متسلسلة القفز بمقدار 3",
         "is_essential": true,
         "type": "mcq",
-        "question": "الرقم 3.5 نوعه إيه في بايثون؟",
-        "code": "v = 3.5",
+        "question": "لو x = 3 وبنزود 3 كل لفة لحد x < 12، كام رقم هيتطبع؟",
+        "code": "x = 3\nwhile x < 12:\n    print(x)\n    x = x + 3",
         "options": [
-          "string (نص)",
-          "float (رقم عشري)",
-          "int (رقم صحيح)",
-          "قائمة"
+          "12 رقم",
+          "3 أرقام (3, 6, 9)",
+          "4 أرقام",
+          "رقمين"
         ],
         "correct_index": 1,
-        "explanation": "الأرقام اللي فيها علامة عشرية (بوينت) مثل 3.5 و 2.0 نوعها float."
+        "explanation": "12 مش أقل من 12، فبتتطبع 3 و 6 و 9 فقط."
       }
     ],
-    "c08_input_text": [
+    "seq08_order_inc_print": [
       {
         "id": "Q08_alt1",
-        "concept_id": "c08_input_text",
+        "concept_id": "seq08_order_inc_print",
         "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "استقبال المدخلات من المستخدم بالأمر input",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "ترتيب الزيادة قبل الطباعة",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو المستخدم كتب kareem وضغط Enter، المتغير name هيكون جواه إيه؟",
-        "code": "name = input(\"Enter your name : \")\nprint(f\"welcome {name}\")",
+        "question": "إيه أول رقم هيتطبع هنا؟",
+        "code": "x = 5\nwhile x < 10:\n    x = x + 5\n    print(x)",
         "options": [
-          "welcome kareem",
-          "welcome name",
-          "kareem only",
-          "Enter your name"
+          "10",
+          "15",
+          "5",
+          "0"
         ],
         "correct_index": 0,
-        "explanation": "المتغير name بيشيل kareem، والـ f-string بتطبع welcome kareem."
+        "explanation": "x بدأت بـ 5، دخلت اللوب، زادت 5 فبقت 10، وبعدين اتطبعت 10."
       },
       {
         "id": "Q08_alt2",
-        "concept_id": "c08_input_text",
+        "concept_id": "seq08_order_inc_print",
         "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "استقبال المدخلات من المستخدم بالأمر input",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "ترتيب الزيادة قبل الطباعة",
         "is_essential": true,
         "type": "mcq",
-        "question": "الجملة اللي بنكتبها جوة input مثل: input(\"Enter your name : \") بتظهر فين؟",
-        "code": "",
+        "question": "لو عكسناهم وخلينا print(x) الأول وبعدين x = x + 1 (و x=0 و x<3)، هيطبع إيه؟",
+        "code": "x = 0\nwhile x < 3:\n    print(x)\n    x = x + 1",
         "options": [
-          "بتتحفظ ككود",
-          "بتظهر على الشاشة للمستخدم كرسالة توضيحية عشان يعرف هيكتب إيه",
-          "مش بتظهر خالص",
-          "بتعمل خطأ"
+          "1, 2, 3",
+          "0, 1, 2, 3",
+          "0, 1, 2",
+          "3"
         ],
-        "correct_index": 1,
-        "explanation": "الرسالة اللي جوة input هي رسالة إرشادية (Prompt) بتظهر للمستخدم."
+        "correct_index": 2,
+        "explanation": "هنا بيطبع القيمة الحالية الأول قبل الزيادة، فيطبع 0 ثم 1 ثم 2."
       }
     ],
-    "c09_int_input": [
+    "seq09_false_start": [
       {
         "id": "Q09_alt1",
-        "concept_id": "c09_int_input",
+        "concept_id": "seq09_false_start",
         "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "تحويل المدخلات إلى أرقام باستخدام int()",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "شرط غير محقق من البداية",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو عايزين نستقبل رقم صحيح من المستخدم، السطر الصح هو:",
-        "code": "",
+        "question": "كام مرة جملة print هتشتغل في الكود ده؟",
+        "code": "x = 0\nwhile x > 5:\n    print(x)\n    x = x + 1",
         "options": [
-          "x = input() + int",
-          "x = int(input(\"Enter number: \"))",
-          "x = input(int(\"Enter number: \"))",
-          "x = int()"
+          "مرة واحدة",
+          "إلى ما لا نهاية",
+          "5 مرات",
+          "صفر (ولا مرة)"
         ],
-        "correct_index": 1,
-        "explanation": "الشكل الصحيح هو إحاطة input بدالة int: int(input(...))."
+        "correct_index": 3,
+        "explanation": "الشرط 0 > 5 خطأ من البداية، فلا تدخل اللوب أبداً."
       },
       {
         "id": "Q09_alt2",
-        "concept_id": "c09_int_input",
+        "concept_id": "seq09_false_start",
         "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "تحويل المدخلات إلى أرقام باستخدام int()",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "شرط غير محقق من البداية",
         "is_essential": true,
         "type": "mcq",
-        "question": "دالة int(input(...)) بتطلع رقم نوعه إيه؟",
+        "question": "لو عايزين اللوب تشتغل على الأقل مرة واحدة، لازم إيه يتحقق في البداية؟",
         "code": "",
         "options": [
-          "float (رقم عشري)",
-          "int (رقم صحيح)",
-          "قائمة",
-          "string (نص)"
+          "مش مهم الشرط",
+          "لازم نبدأ بصفر",
+          "لازم الشرط بتاع while يكون صحيح (True) في البداية",
+          "لازم نستخدم break"
         ],
-        "correct_index": 1,
-        "explanation": "الدالة int بتحول المدخل إلى رقم صحيح Integer."
+        "correct_index": 2,
+        "explanation": "حلقة while تفحص الشرط أولاً، ولا تدخل إلا إذا كان True."
       }
     ],
-    "c10_birth_calc": [
+    "seq10_plus_equal": [
       {
         "id": "Q10_alt1",
-        "concept_id": "c10_birth_calc",
+        "concept_id": "seq10_plus_equal",
         "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "حساب سنة الميلاد من العمر",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "الصيغة المختصرة للزيادة (+=)",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو age = 10، الكود ده هيطبع كام؟",
-        "code": "age = 10\nbirth = 2026 - age\nprint(birth)",
+        "question": "لو x = 5 ونفذنا x += 3، قيمة x هتبقى كام؟",
+        "code": "",
         "options": [
-          "2010",
-          "2016",
-          "2036",
-          "2026"
+          "8",
+          "3",
+          "53",
+          "15"
         ],
-        "correct_index": 1,
-        "explanation": "2026 - 10 = 2016."
+        "correct_index": 0,
+        "explanation": "5 + 3 = 8."
       },
       {
         "id": "Q10_alt2",
-        "concept_id": "c10_birth_calc",
+        "concept_id": "seq10_plus_equal",
         "part_id": "part1",
-        "part_title": "الجزء 1: المتغيرات والطباعة ودوال الإدخال",
-        "topic": "حساب سنة الميلاد من العمر",
+        "part_title": "الجزء 1: أساسيات المتسلسلات التصاعدية بالـ while",
+        "topic": "الصيغة المختصرة للزيادة (+=)",
         "is_essential": true,
         "type": "mcq",
-        "question": "السطر ده بيحسب إيه في بايثون؟\nbirth = 2026 - age",
+        "question": "أي سطر بيساوي نفس وظيفة x = x + 1؟",
         "code": "",
         "options": [
-          "بيجمع العمر على 2026",
-          "سنة الميلاد بطرح العمر من السنة الحالية",
-          "بيقسم السنة",
-          "بيطبع العمر"
+          "x == 1",
+          "x =+ 1",
+          "x + 1",
+          "x += 1"
         ],
-        "correct_index": 1,
-        "explanation": "علامة الطرح (-) بتطرح العمر من سنة 2026 لمعرفة سنة الميلاد."
+        "correct_index": 3,
+        "explanation": "x += 1 هي الصيغة المختصرة القياسية لـ x = x + 1."
       }
     ],
-    "c11_add": [
+    "seq11_countdown_1": [
       {
         "id": "Q11_alt1",
-        "concept_id": "c11_add",
+        "concept_id": "seq11_countdown_1",
         "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "عملية الجمع (+)",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "متسلسلة العد التنازلي (- 1)",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو a = 7 و b = 3، ناتج print(a + b) كام؟",
-        "code": "a = 7\nb = 3\nprint(a + b)",
+        "question": "لو بدأنا x = 3 ونقصنا 1 لحد x >= 0، كام رقم هيتطبع؟",
+        "code": "x = 3\nwhile x >= 0:\n    print(x)\n    x = x - 1",
         "options": [
-          "4",
-          "73",
-          "10",
-          "21"
+          "3 أرقام (3, 2, 1)",
+          "4 أرقام (3, 2, 1, 0)",
+          "5 أرقام",
+          "رقمين"
         ],
-        "correct_index": 2,
-        "explanation": "7 + 3 = 10."
+        "correct_index": 1,
+        "explanation": "الأرقام هي 3, 2, 1, 0 يعني 4 أرقام."
       },
       {
         "id": "Q11_alt2",
-        "concept_id": "c11_add",
+        "concept_id": "seq11_countdown_1",
         "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "عملية الجمع (+)",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "متسلسلة العد التنازلي (- 1)",
         "is_essential": true,
         "type": "mcq",
-        "question": "إيه الرمز اللي بنستخدمه للجمع في بايثون؟",
-        "code": "",
+        "question": "في العد التنازلي من 10 إلى 1، علامة الشرط الصح هي:",
+        "code": "x = 10",
         "options": [
-          "&",
-          "plus",
-          "add",
-          "+"
+          "while x >= 1:",
+          "while x <= 1:",
+          "while x < 10:",
+          "while x == 1:"
         ],
-        "correct_index": 3,
-        "explanation": "الرمز المستخدم للجمع في بايثون هو علامة الزائد (+)."
+        "correct_index": 0,
+        "explanation": "لأن x بتقل من 10، فبتفضل >= 1 طول ما إحنا موصلناش للصفر."
       }
     ],
-    "c12_sub": [
+    "seq12_countdown_2": [
       {
         "id": "Q12_alt1",
-        "concept_id": "c12_sub",
+        "concept_id": "seq12_countdown_2",
         "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "عملية الطرح (-)",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "عد تنازلي بالقفز 2",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو x = 20 و y = 8، ناتج print(x - y) كام؟",
-        "code": "x = 20\ny = 8\nprint(x - y)",
+        "question": "في المتسلسلة: 9, 7, 5, ... لو x بتنقص 2 كل لفة، الرقم الجاي كام؟",
+        "code": "",
         "options": [
-          "160",
-          "2",
-          "28",
-          "12"
+          "3",
+          "4",
+          "1",
+          "2"
         ],
-        "correct_index": 3,
-        "explanation": "20 - 8 = 12."
+        "correct_index": 0,
+        "explanation": "5 - 2 = 3."
       },
       {
         "id": "Q12_alt2",
-        "concept_id": "c12_sub",
+        "concept_id": "seq12_countdown_2",
         "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "عملية الطرح (-)",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "عد تنازلي بالقفز 2",
         "is_essential": true,
         "type": "mcq",
-        "question": "إيه الرمز اللي بنستخدمه لعملية الطرح في بايثون؟",
-        "code": "",
+        "question": "إيه الأرقام اللي هتتطبع من الكود ده؟",
+        "code": "x = 6\nwhile x > 0:\n    print(x)\n    x = x - 2",
         "options": [
-          "/",
-          "-",
-          "minus",
-          "_"
+          "6, 4, 2, 0",
+          "4, 2",
+          "6, 5, 4",
+          "6, 4, 2"
         ],
-        "correct_index": 1,
-        "explanation": "علامة الناقص (-) هي الرمز المستخدم للطرح في بايثون."
+        "correct_index": 3,
+        "explanation": "الشرط x > 0 يعني الصفر مش هيتطبع، فهيتطبع 6, 4, 2."
       }
     ],
-    "c13_mul": [
+    "seq13_mul_2": [
       {
         "id": "Q13_alt1",
-        "concept_id": "c13_mul",
+        "concept_id": "seq13_mul_2",
         "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "عملية الضرب (*)",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "متسلسلة المضاعفة (x * 2)",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو طول المستطيل 12 وعرضه 5، المساحة هتكون كام؟",
-        "code": "length = 12\nwidth = 5\narea = length * width\nprint(area)",
+        "question": "لو x = 2 وضربناها في 2 مرتين ورا بعض، هتبقى كام؟",
+        "code": "",
         "options": [
-          "7",
-          "60",
-          "2.4",
-          "17"
+          "4",
+          "8",
+          "6",
+          "16"
         ],
         "correct_index": 1,
-        "explanation": "12 * 5 = 60."
+        "explanation": "أول مرة 2*2=4، وتاني مرة 4*2=8."
       },
       {
         "id": "Q13_alt2",
-        "concept_id": "c13_mul",
+        "concept_id": "seq13_mul_2",
         "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "عملية الضرب (*)",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "متسلسلة المضاعفة (x * 2)",
         "is_essential": true,
         "type": "mcq",
-        "question": "رمز الضرب في لغة بايثون هو:",
-        "code": "",
+        "question": "كام رقم هيتطبع من الكود ده؟",
+        "code": "x = 1\nwhile x <= 8:\n    print(x)\n    x = x * 2",
         "options": [
-          "* (نجمة)",
-          "x (حرف إكس)",
-          "•",
-          "X"
-        ],
-        "correct_index": 0,
-        "explanation": "رمز الضرب في البرمجة وبايثون هو علامة النجمة (*)."
-      }
-    ],
-    "c14_normal_div": [
-      {
-        "id": "Q14_alt1",
-        "concept_id": "c14_normal_div",
-        "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "القسمة العادية (/)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "لو قسمنا print(6 / 2)، النتيجة هتكون:",
-        "code": "print(6 / 2)",
-        "options": [
-          "3",
-          "3.0",
-          "12",
-          "0.33"
+          "3 أرقام",
+          "4 أرقام (1, 2, 4, 8)",
+          "5 أرقام",
+          "8 أرقام"
         ],
         "correct_index": 1,
-        "explanation": "القسمة العادية / بتطلع النتيجة بكسر عشري 3.0."
+        "explanation": "القيم هي 1 ثم 2 ثم 4 ثم 8."
+      }
+    ],
+    "seq14_s3p4_128": [
+      {
+        "id": "Q14_alt1",
+        "concept_id": "seq14_s3p4_128",
+        "part_id": "part2",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "متسلسلة الحصة (s3p4.py)",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "في نفس الكود (s3p4.py)، إيه الرقم اللي بعد 64؟",
+        "code": "",
+        "options": [
+          "100",
+          "256",
+          "128",
+          "66"
+        ],
+        "correct_index": 2,
+        "explanation": "64 * 2 = 128، وبما أن الشرط <= 128 فهتتطبع 128."
       },
       {
         "id": "Q14_alt2",
-        "concept_id": "c14_normal_div",
+        "concept_id": "seq14_s3p4_128",
         "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "القسمة العادية (/)",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "متسلسلة الحصة (s3p4.py)",
         "is_essential": true,
         "type": "mcq",
-        "question": "رمز القسمة العادية في بايثون هو:",
+        "question": "بعد ما 128 تتطبع وتضرب في 2 (تبقى 256)، اللوب هتعمل إيه؟",
         "code": "",
         "options": [
-          "/",
-          "\\",
-          "÷",
-          "%"
+          "هتطبع 128 تاني",
+          "هتقف لأن 256 أكبر من 128",
+          "هترجع لـ 1",
+          "هتطبع 256"
         ],
-        "correct_index": 0,
-        "explanation": "الرمز الصحيح للقسمة في بايثون هو الشرطة المائلة للجهة اليمين (/)."
+        "correct_index": 1,
+        "explanation": "الشرط 256 <= 128 غلط، فتتوقف اللوب."
       }
     ],
-    "c15_floor_div": [
+    "seq15_mul_3": [
       {
         "id": "Q15_alt1",
-        "concept_id": "c15_floor_div",
+        "concept_id": "seq15_mul_3",
         "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "القسمة الصحيحة بدون كسور (//)",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "متسلسلة الضرب في 3",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو كتبنا print(7 // 2)، الناتج هيكون كام؟",
-        "code": "print(7 // 2)",
+        "question": "لو بدأنا x = 2 وضربنا في 3 كل لفة، تاني رقم يتطبع كام؟",
+        "code": "x = 2\nwhile x <= 20:\n    print(x)\n    x = x * 3",
         "options": [
-          "3",
-          "3.5",
-          "4",
-          "1"
+          "18",
+          "5",
+          "9",
+          "6"
         ],
-        "correct_index": 0,
-        "explanation": "7 على 2 = 3.5، وعلامة // بتاخد الرقم الصحيح فقط وهو 3."
+        "correct_index": 3,
+        "explanation": "أول رقم 2، وتاني رقم 2 * 3 = 6."
       },
       {
         "id": "Q15_alt2",
-        "concept_id": "c15_floor_div",
+        "concept_id": "seq15_mul_3",
         "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "القسمة الصحيحة بدون كسور (//)",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "متسلسلة الضرب في 3",
         "is_essential": true,
         "type": "mcq",
-        "question": "إيه الفرق بين / و // في بايثون؟",
+        "question": "في المتسلسلة 1, 3, 9, 27 — كام رقم اتطبع؟",
         "code": "",
         "options": [
-          "/ بتطلع الناتج بالكسور، و // بتطلع الرقم الصحيح فقط بدون كسور",
-          "// للجمع و / للقسمة",
-          "الاتنين بيطلعوا خطأ",
-          "مفيش أي فرق بينهم"
+          "27 رقم",
+          "9 أرقام",
+          "3 أرقام",
+          "4 أرقام"
         ],
-        "correct_index": 0,
-        "explanation": "القسمة / بتعطي float به كسور، بينما // تعطي فقط الرقم الصحيح بدون بواقي أو كسور."
+        "correct_index": 3,
+        "explanation": "اتطبعت 4 قيم: 1 و 3 و 9 و 27."
       }
     ],
-    "c16_modulo": [
+    "seq16_mul_10": [
       {
         "id": "Q16_alt1",
-        "concept_id": "c16_modulo",
+        "concept_id": "seq16_mul_10",
         "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "باقي القسمة (%)",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "متسلسلة مضاعفات قوى الـ 10",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو شغلنا print(6 % 3)، الناتج هيكون كام؟",
-        "code": "print(6 % 3)",
+        "question": "لو غيرنا الشرط لـ x < 1000 (بدون يساوي)، آخر رقم يتطبع كام؟",
+        "code": "x = 1\nwhile x < 1000:\n    print(x)\n    x = x * 10",
         "options": [
-          "1",
-          "0",
-          "3",
-          "2"
+          "999",
+          "100",
+          "10",
+          "1000"
         ],
         "correct_index": 1,
-        "explanation": "الرقم 6 يقبل القسمة على 3 بالكامل، وبالتالي باقي القسمة هو 0."
+        "explanation": "1000 مش أصغر من 1000، فبتقف عند 100."
       },
       {
         "id": "Q16_alt2",
-        "concept_id": "c16_modulo",
+        "concept_id": "seq16_mul_10",
         "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "باقي القسمة (%)",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "متسلسلة مضاعفات قوى الـ 10",
         "is_essential": true,
         "type": "mcq",
-        "question": "وظيفة علامة % في بايثون هي:",
+        "question": "100 * 10 يساوي كام؟",
         "code": "",
         "options": [
-          "القسمة بدون كسور",
-          "الضرب في 100",
-          "حساب باقي القسمة",
-          "حساب النسبة المئوية"
+          "10000",
+          "1000",
+          "10",
+          "110"
         ],
-        "correct_index": 2,
-        "explanation": "علامة % في بايثون تسمى Modulo ووظيفتها معرفة الباقي بعد القسمة."
+        "correct_index": 1,
+        "explanation": "100 * 10 = 1000."
       }
     ],
-    "c17_str_concat": [
+    "seq17_div_2": [
       {
         "id": "Q17_alt1",
-        "concept_id": "c17_str_concat",
+        "concept_id": "seq17_div_2",
         "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "دمج النصوص بعلامة الجمع (+)",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "متسلسلة القسمة على 2 (//)",
         "is_essential": true,
         "type": "mcq",
-        "question": "الكود ده هيطبع إيه؟",
-        "code": "a = \"cat\"\nb = \"dog\"\nprint(a + b)",
+        "question": "قيمة 1 // 2 (القسمة الصحيحة) في بايثون بتساوي كام؟",
+        "code": "",
         "options": [
-          "cat+dog",
-          "cat dog",
-          "catdog",
-          "Error"
+          "0",
+          "0.5",
+          "1",
+          "2"
         ],
-        "correct_index": 2,
-        "explanation": "علامة + بتدمج الكلمتين ليصبحوا كلمة واحدة catdog."
+        "correct_index": 0,
+        "explanation": "القسمة الصحيحة // بتهمل الكسر (0.5) وتطلع 0."
       },
       {
         "id": "Q17_alt2",
-        "concept_id": "c17_str_concat",
+        "concept_id": "seq17_div_2",
         "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "دمج النصوص بعلامة الجمع (+)",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "متسلسلة القسمة على 2 (//)",
         "is_essential": true,
         "type": "mcq",
-        "question": "إيه الفرق بين 5 + 3 و \"5\" + \"3\" في بايثون؟",
+        "question": "لو x = 8 ونفذنا x = x // 2، الناتج كام؟",
         "code": "",
         "options": [
-          "الأولى جمع أرقام (8)، والتانية دمج نصوص (\"53\")",
-          "الاتنين هيطلعوا 53",
-          "الاتنين خطأ",
-          "الاتنين هيطلعوا 8"
-        ],
-        "correct_index": 0,
-        "explanation": "جمع الأرقام 5+3=8، لكن جمع النصوص \"5\"+\"3\" يلزقهم في بعض ويطلع \"53\"."
-      }
-    ],
-    "c18_str_repeat": [
-      {
-        "id": "Q18_alt1",
-        "concept_id": "c18_str_repeat",
-        "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "تكرار النصل بعملية الضرب (*)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "الكود ده هيطبع إيه؟",
-        "code": "print(\"=\" * 4)",
-        "options": [
-          "===",
-          "Error",
-          "=4",
-          "===="
+          "16",
+          "6",
+          "2",
+          "4"
         ],
         "correct_index": 3,
-        "explanation": "تكرار علامة = أربع مرات ينتج عنه ===="
+        "explanation": "8 // 2 = 4."
+      }
+    ],
+    "seq18_countdown_5": [
+      {
+        "id": "Q18_alt1",
+        "concept_id": "seq18_countdown_5",
+        "part_id": "part2",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "عد تنازلي بطرح 5",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "لو خلينا الشرط while x >= 0: في نفس الكود، هيتطبع إيه زيادة؟",
+        "code": "",
+        "options": [
+          "هيتطبع -5",
+          "مش هيتغير حاجة",
+          "هيتطبع 0 في الآخر",
+          "هيعمل خطأ"
+        ],
+        "correct_index": 2,
+        "explanation": "علامة >= 0 بتسمح للصفر يدخل ويتطبع قبل ما ينقص ويبقى -5."
       },
       {
         "id": "Q18_alt2",
-        "concept_id": "c18_str_repeat",
+        "concept_id": "seq18_countdown_5",
         "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "تكرار النصوص بعملية الضرب (*)",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "عد تنازلي بطرح 5",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو كتبنا print(\"Hi\" * 2)، النتيجة هتكون:",
+        "question": "15 - 5 يساوي كام؟",
         "code": "",
         "options": [
-          "Error",
-          "HiHi",
-          "Hi2",
-          "Hi Hi"
+          "3",
+          "20",
+          "10",
+          "5"
         ],
-        "correct_index": 1,
-        "explanation": "الكلمة Hi هتتكرر مرتين متتاليتين HiHi."
+        "correct_index": 2,
+        "explanation": "15 - 5 = 10."
       }
     ],
-    "c19_float_type": [
+    "seq19_zero_mul_trap": [
       {
         "id": "Q19_alt1",
-        "concept_id": "c19_float_type",
+        "concept_id": "seq19_zero_mul_trap",
         "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "الأرقام العشرية (Float)",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "فخ الضرب مع البداية بصفر",
         "is_essential": true,
         "type": "mcq",
-        "question": "الرقم 5.0 نوعه إيه في بايثون؟",
+        "question": "عشان نصلح متسلسلة الضرب في 2 ومتعلقش، لازم نبدأ x بكام؟",
         "code": "",
         "options": [
-          "float (لوجود البوينت)",
-          "int",
-          "str",
-          "Error"
+          "x = 1 (أو أي رقم مش صفر)",
+          "x = -0",
+          "x = 0",
+          "مش هتفرق"
         ],
         "correct_index": 0,
-        "explanation": "طالما الرقم مكتوب ببوينت مثل 5.0 يعتبر float حتى لو الجزء العشري صفر."
+        "explanation": "في متسلسلات الضرب لازم نبدأ بـ 1 أو رقم غير الصفر عشان القيمة تتضاعف."
       },
       {
         "id": "Q19_alt2",
-        "concept_id": "c19_float_type",
+        "concept_id": "seq19_zero_mul_trap",
         "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "الأرقام العشرية (Float)",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "فخ الضرب مع البداية بصفر",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو المتغير x = 10 والمتغير y = 10.0، إيه الفرق بينهم؟",
+        "question": "لو x = 0 ونفذنا x = x * 5، الناتج كام؟",
         "code": "",
         "options": [
-          "الاتنين float",
-          "مفيش فرق خالص",
-          "الاتنين نصوص",
-          "x نوعه int (صحيح) و y نوعه float (عشري)"
+          "5",
+          "0",
+          "1",
+          "Error"
         ],
-        "correct_index": 3,
-        "explanation": "10 هو int، بينما 10.0 هو float لوجود العلامة العشرية."
+        "correct_index": 1,
+        "explanation": "0 * 5 = 0."
       }
     ],
-    "c20_input_str_type": [
+    "seq20_after_mul_loop": [
       {
         "id": "Q20_alt1",
-        "concept_id": "c20_input_str_type",
+        "concept_id": "seq20_after_mul_loop",
         "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "نوع ناتج دالة input() العادية",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "قيمة المتغير بعد متسلسلة الضرب",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو المستخدم دخل الرقم 5 في الكود ده: x = input()، نوع x هيكون إيه؟",
+        "question": "إيه قيمة x قبل ما تتضرب وتبقى 32؟",
         "code": "",
         "options": [
-          "Error",
-          "float",
-          "رقم int (5)",
-          "نص string (\"5\")"
+          "20",
+          "16",
+          "8",
+          "4"
         ],
-        "correct_index": 3,
-        "explanation": "الرقم هيدخل كنص \"5\" طالما لم نستخدم دالة int()."
+        "correct_index": 1,
+        "explanation": "16 * 2 = 32."
       },
       {
         "id": "Q20_alt2",
-        "concept_id": "c20_input_str_type",
+        "concept_id": "seq20_after_mul_loop",
         "part_id": "part2",
-        "part_title": "الجزء 2: العمليات الحسابية والأنواع والتحويل",
-        "topic": "نوع ناتج دالة input() العادية",
+        "part_title": "الجزء 2: المتسلسلات التنازلية والضرب والقسمة",
+        "topic": "قيمة المتغير بعد متسلسلة الضرب",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو عملنا x = input() والمستخدم كتب 5، وبعدها حاولنا نجمع x + 10 بدون تحويل، بايثون هيعمل إيه؟",
+        "question": "هل 16 < 20 صح ولا غلط؟",
         "code": "",
         "options": [
-          "هيطلع 15",
-          "هيمسح الرقم",
-          "هيطلع 50",
-          "هيعمل خطأ (TypeError) لأنه مينفعش نجمع نص مع رقم"
+          "غلط (False)",
+          "تساوي 20",
+          "خطأ برمجي",
+          "صح (True)، فهتدخل اللوب وتضرب في 2 تاني"
         ],
         "correct_index": 3,
-        "explanation": "بايثون لا يسمح بجمع نص مع رقم، لذلك يحدث TypeError إلا إذا حولنا بـ int()."
+        "explanation": "16 أقل من 20 فعلاً، فبتتنفذ لفة كمان."
       }
     ],
-    "c21_equal_compare": [
+    "seq21_sum_1_to_3": [
       {
         "id": "Q21_alt1",
-        "concept_id": "c21_equal_compare",
+        "concept_id": "seq21_sum_1_to_3",
         "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "المقارنة بـ == مقابل التخزين بـ =",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "مجموع الأرقام من 1 إلى 3",
         "is_essential": true,
         "type": "mcq",
-        "question": "السطر الصح لمقارنة إذا كانت x تساوي 10 هو:",
+        "question": "1 + 2 + 3 بيساوي كام؟",
         "code": "",
         "options": [
-          "if x === 10:",
-          "if x is 10 =",
-          "if x == 10:",
-          "if x = 10:"
+          "4",
+          "7",
+          "5",
+          "6"
         ],
-        "correct_index": 2,
-        "explanation": "المقارنة في جملة if تتطلب علامتي يساوي ==."
+        "correct_index": 3,
+        "explanation": "مجموع 1 + 2 + 3 = 6."
       },
       {
         "id": "Q21_alt2",
-        "concept_id": "c21_equal_compare",
+        "concept_id": "seq21_sum_1_to_3",
         "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "المقارنة بـ == مقابل التخزين بـ =",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "مجموع الأرقام من 1 إلى 3",
         "is_essential": true,
         "type": "mcq",
-        "question": "السطر ده بيعمل إيه في بايثون؟\nx = 10",
+        "question": "في الكود السابق، السطر s = s + x وظيفته إيه؟",
         "code": "",
         "options": [
-          "بيعمل خطأ",
-          "بيخزن الرقم 10 جوه المتغير x",
-          "بيطبع 10",
-          "بيقارن هل x تساوي 10"
+          "بيطبع s",
+          "بيصفر s",
+          "بيزود x بـ 1",
+          "بيجمع قيمة x الحالية على المجموع s"
         ],
-        "correct_index": 1,
-        "explanation": "علامة = الواحدة وظيفتها تعيين وتخزين القيمة في المتغير."
+        "correct_index": 3,
+        "explanation": "ده متغير التجميع (Accumulator) اللي بيجمع أرقام المتسلسلة."
       }
     ],
-    "c22_greater_than": [
+    "seq22_sum_1_to_4": [
       {
         "id": "Q22_alt1",
-        "concept_id": "c22_greater_than",
+        "concept_id": "seq22_sum_1_to_4",
         "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "المقارنة بـ أكبر من (>)",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "مجموع الأرقام من 1 إلى 4",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو غيرنا age وخليناها 15 وشغلنا نفس الكود، هيطبع إيه؟",
-        "code": "age = 15\nif age > 18:\n    print(\"allowed\")\nelse:\n    print(\"not allowed\")",
-        "options": [
-          "not allowed",
-          "15",
-          "Error",
-          "allowed"
-        ],
-        "correct_index": 0,
-        "explanation": "الرقم 15 مش أكبر من 18، فالبرنامج هيروح لقسم else ويطبع not allowed."
-      },
-      {
-        "id": "Q22_alt2",
-        "concept_id": "c22_greater_than",
-        "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "المقارنة بـ أكبر من (>)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "علامة > في البرمجة معناها:",
+        "question": "لو جمعنا 1 + 2 + 3 + 4 + 5 (يعني x <= 5)، المجموع يبقى كام؟",
         "code": "",
         "options": [
-          "أكبر من (Greater than)",
-          "لا يساوي",
-          "أصغر من",
-          "يساوي"
-        ],
-        "correct_index": 0,
-        "explanation": "علامة > تعني أكبر من."
-      }
-    ],
-    "c23_less_than": [
-      {
-        "id": "Q23_alt1",
-        "concept_id": "c23_less_than",
-        "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "المقارنة بـ أصغر من أو يساوي (<=)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "علامة <= في بايثون معناها إيه؟",
-        "code": "",
-        "options": [
-          "يساوي فقط",
-          "أكبر من أو يساوي",
-          "أصغر من أو يساوي",
-          "أصغر فقط"
-        ],
-        "correct_index": 2,
-        "explanation": "علامة <= تعني أصغر من أو يساوي (Less than or equal)."
-      },
-      {
-        "id": "Q23_alt2",
-        "concept_id": "c23_less_than",
-        "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "المقارنة بـ أصغر من أو يساوي (<=)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "لو price_chips = 20، الكود السابق هيطبع إيه؟",
-        "code": "price_chips = 20\nif price_chips <= 10:\n    print(\"small\")\nelse:\n    print(\"large\")",
-        "options": [
+          "14",
           "20",
-          "small",
-          "large",
-          "Error"
-        ],
-        "correct_index": 2,
-        "explanation": "الرقم 20 أكبر من 10، فالشرط لن يتحقق وسيطبع قسم else كلمة large."
-      }
-    ],
-    "c24_if_else_basics": [
-      {
-        "id": "Q24_alt1",
-        "concept_id": "c24_if_else_basics",
-        "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "وظيفة قسم else في الجمل الشرطية",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "هل ينفع نكتب شرط بعد كلمة else مثل: else x > 5: ؟",
-        "code": "",
-        "options": [
-          "لأ، كلمة else بتتكتب لوحدها وبعدها نقطتين فقط : بدون أي شرط",
-          "أيوه ينفع عادي",
-          "بايثون بيفضل كده",
-          "لازم نكتب شرط"
-        ],
-        "correct_index": 0,
-        "explanation": "كلمة else لا تأخذ أي شرط بعدها، تكتب كلمة else متبوعة بنقطتين :"
-      },
-      {
-        "id": "Q24_alt2",
-        "concept_id": "c24_if_else_basics",
-        "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "وظيفة قسم else في الجمل الشرطية",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "لو شرط if تحقق وكان صحيحاً (True)، هل كود else هيتنفذ؟",
-        "code": "",
-        "options": [
-          "بيحصل خطأ",
-          "البرنامج بيوقف",
-          "لأ، بيتجاهل كود else تماماً",
-          "أيوه الاتنين بيتنفذوا"
-        ],
-        "correct_index": 2,
-        "explanation": "إذا تحقق شرط if، يتم تنفيذ أمره وتجاهل قسم else تماماً."
-      }
-    ],
-    "c25_str_condition": [
-      {
-        "id": "Q25_alt1",
-        "concept_id": "c25_str_condition",
-        "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "فحص النصوص في جملة if",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "لو المستخدم كتب salt بدلاً من cheese في الكود السابق، النتيجة إيه؟",
-        "code": "",
-        "options": [
-          "salt",
-          "buy cheese chips",
-          "Error",
-          "go home"
-        ],
-        "correct_index": 3,
-        "explanation": "كلمة salt لا تساوي cheese، فالشرط غير صحيح وينتقل البرنامج إلى else ويطبع go home."
-      },
-      {
-        "id": "Q25_alt2",
-        "concept_id": "c25_str_condition",
-        "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "فحص النصوص في جملة if",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "ليه بنحط النص cheese بين علامات تنصيص في الشرط: chips == \"cheese\"؟",
-        "code": "",
-        "options": [
-          "عشان البرنامج يبقى أسرع",
-          "ملهاش فايدة",
-          "عشان يطبع",
-          "عشان بايثون يعرف إنه نص ومش اسم متغير تاني"
-        ],
-        "correct_index": 3,
-        "explanation": "النصوص الصريحة يجب وضعها دائماً بين علامات تنصيص لتمييزها عن المتغيرات."
-      }
-    ],
-    "c26_password_check": [
-      {
-        "id": "Q26_alt1",
-        "concept_id": "c26_password_check",
-        "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "فحص كلمة المرور (s5p3.py)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "لو شخص كتب 0000 في نفس كود الباسوورد، هيطبع إيه؟",
-        "code": "",
-        "options": [
-          "0000",
-          "Error",
-          "wrong password",
-          "Correct password"
-        ],
-        "correct_index": 2,
-        "explanation": "الباسوورد 0000 غير مطابق، فينفذ البرنامج قسم else ويطبع wrong password."
-      },
-      {
-        "id": "Q26_alt2",
-        "concept_id": "c26_password_check",
-        "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "فحص كلمة المرور (s5p3.py)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "هل بايثون بيفرق بين الحروف الكبيرة والصغيرة في الباسوورد مثل: ABC و abc؟",
-        "code": "",
-        "options": [
-          "بيعتبرهم زي بعض",
-          "بيتجاهل الحروف",
-          "أيوه بيفرق تماماً ولا يعتبرهم متطابقين",
-          "لأ مش بيفرق"
-        ],
-        "correct_index": 2,
-        "explanation": "لغة بايثون حساسة لحالة الأحرف (Case Sensitive) فالحروف الكبيرة تختلف عن الصغيرة."
-      }
-    ],
-    "c27_elif_meaning": [
-      {
-        "id": "Q27_alt1",
-        "concept_id": "c27_elif_meaning",
-        "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "معنى وأهمية كلمة elif",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "هل ينفع نكتب كذا elif ورا بعض في نفس جملة الشرط؟",
-        "code": "",
-        "options": [
-          "لأ واحدة بس بالكتير",
-          "أيوه ينفع نكتب أي عدد من شروط elif حسب ما نحتاج",
-          "ممنوع في بايثون",
-          "لازم اتنين بالظبط"
-        ],
-        "correct_index": 1,
-        "explanation": "يمكن استخدام عدة أسطر elif لفحص خيارات متعددة كما رأينا في كود الدرجات والأطعمة."
-      },
-      {
-        "id": "Q27_alt2",
-        "concept_id": "c27_elif_meaning",
-        "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "معنى وأهمية كلمة elif",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "لو شرط if الأولاني كان صحيحاً وتحقق، هل بايثون هيبص على شروط elif اللي بعده؟",
-        "code": "",
-        "options": [
-          "لأ، بيتجاهل باقي شروط elif بمجرد ما يلاقي أول شرط صحيح",
-          "البرنامج هيقف",
-          "أيوه هيفحصهم كلهم",
-          "هيعمل إيرور"
-        ],
-        "correct_index": 0,
-        "explanation": "بمجرد تحقق أول شرط، ينفذ أمره ويتخطى باقي شروط elif."
-      }
-    ],
-    "c28_grades_check": [
-      {
-        "id": "Q28_alt1",
-        "concept_id": "c28_grades_check",
-        "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "كود التقديرات والدرجات (s6p3.py)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "لو الطالب جاب 95 في نفس الكود السابق، هيطبع إيه؟",
-        "code": "",
-        "options": [
-          "F",
-          "A",
-          "AB",
-          "B"
-        ],
-        "correct_index": 1,
-        "explanation": "الدرجة 95 تحقق الشرط الأول score >= 90، فيطبع A فوراً."
-      },
-      {
-        "id": "Q28_alt2",
-        "concept_id": "c28_grades_check",
-        "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "كود التقديرات والدرجات (s6p3.py)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "لو الطالب جاب 40 في نفس الكود السابق، هيطبع إيه؟",
-        "code": "",
-        "options": [
-          "B",
-          "لا شيء",
-          "A",
-          "F"
-        ],
-        "correct_index": 3,
-        "explanation": "الدرجة 40 لم تحقق أي شرط من الشروط، فينتقل البرنامج لـ else ويطبع F."
-      }
-    ],
-    "c29_chips_flavors": [
-      {
-        "id": "Q29_alt1",
-        "concept_id": "c29_chips_flavors",
-        "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "فحص النكهات المتعددة (s6p2.py)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "لو كانت chips = \"chilli\"، والشرط elif chips == \"chilli\": print(\"buy chilli\") موجود، هيطبع إيه؟",
-        "code": "",
-        "options": [
-          "Error",
-          "go home",
-          "buy cheese chips",
-          "buy chilli"
-        ],
-        "correct_index": 3,
-        "explanation": "سيطابق شرط الـ chilli ويطبع buy chilli."
-      },
-      {
-        "id": "Q29_alt2",
-        "concept_id": "c29_chips_flavors",
-        "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "فحص النكهات المتعددة (s6p2.py)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "لو كتبنا نكهة مش موجودة خالص في الشروط مثل \"tomato\"، الكود هيطبع إيه؟",
-        "code": "",
-        "options": [
-          "go home (قسم else الأخير)",
-          "buy kebab",
-          "هيقف",
-          "buy cheese"
-        ],
-        "correct_index": 0,
-        "explanation": "عند عدم تحقق أي خيار من النكهات المحددة، ينفذ كود else الأخير وهو go home."
-      }
-    ],
-    "c30_indentation": [
-      {
-        "id": "Q30_alt1",
-        "concept_id": "c30_indentation",
-        "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "أهمية المسافة البادئة (Indentation)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "لو كتبنا السطر اللي جوة if على أول السطر بدون مسافة بادئة، بايثون هيعمل إيه؟",
-        "code": "",
-        "options": [
-          "هيعمل خطأ IndentationError",
-          "هيطبع مسافة",
-          "هيشغله عادي",
-          "هيمسح الكود"
-        ],
-        "correct_index": 0,
-        "explanation": "بايثون صارم جداً في المسافات البادئة ويعطي IndentationError إذا نسيتها."
-      },
-      {
-        "id": "Q30_alt2",
-        "concept_id": "c30_indentation",
-        "part_id": "part3",
-        "part_title": "الجزء 3: الجمل الشرطية واتخاذ القرار",
-        "topic": "أهمية المسافة البادئة (Indentation)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "الزر اللي في الكيبورد اللي بنستخدمه غالباً لعمل المسافة البادئة هو:",
-        "code": "",
-        "options": [
-          "Caps Lock",
-          "Shift",
-          "Tab",
-          "Enter"
-        ],
-        "correct_index": 2,
-        "explanation": "زر Tab هو الزر القياسي لعمل المسافة البادئة للأكواد في بايثون."
-      }
-    ],
-    "c31_while_basic": [
-      {
-        "id": "Q31_alt1",
-        "concept_id": "c31_while_basic",
-        "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "مبدأ عمل الـ while loop (s3p3.py)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "الـ while loop بتقف إمتى عن التكرار؟",
-        "code": "",
-        "options": [
-          "أول ما الشرط بتاعها يبقى غير صحيح (False)",
-          "لما نطفي الجهاز",
-          "مش بتقف أبداً",
-          "بعد دقيقة واحدة"
-        ],
-        "correct_index": 0,
-        "explanation": "تتوقف حلقة while فور أن يصبح الشرط الخاص بها غير صحيح (False)."
-      },
-      {
-        "id": "Q31_alt2",
-        "concept_id": "c31_while_basic",
-        "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "مبدأ عمل الـ while loop (s3p3.py)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "لو كتبنا while x <= 10: والـ x بدأت بصفر وكل لفة بتزيد 1، اللوب هتكرر كام مرة؟",
-        "code": "",
-        "options": [
-          "11 مرة (من 0 إلى 10)",
-          "مرة واحدة",
-          "إلى ما لا نهاية",
-          "صفر"
-        ],
-        "correct_index": 0,
-        "explanation": "ستعمل اللوب للقيم: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 أي 11 مرة."
-      }
-    ],
-    "c32_counter_inc": [
-      {
-        "id": "Q32_alt1",
-        "concept_id": "c32_counter_inc",
-        "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "سطر زيادة العداد (x = x + 1)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "لو كانت x = 3 ونفذنا السطر x = x + 1، قيمة x الجديدة هتكون كام؟",
-        "code": "",
-        "options": [
-          "1",
-          "4",
-          "31",
-          "3"
-        ],
-        "correct_index": 1,
-        "explanation": "3 + 1 = 4."
-      },
-      {
-        "id": "Q32_alt2",
-        "concept_id": "c32_counter_inc",
-        "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "سطر زيادة العداد (x = x + 1)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "لو نسينا نكتب سطر زيادة العداد x = x + 1 في لوب بتعتمد على x، إيه اللي هيحصل؟",
-        "code": "",
-        "options": [
-          "مفيش حاجة هتتأثر",
-          "قيمة x مش هتتغير واللوب هتفضل شغالة إلى ما لا نهاية (Infinite Loop)",
-          "الرقم هيزيد لوحده",
-          "البرنامج هيقفل فوراً"
-        ],
-        "correct_index": 1,
-        "explanation": "بدون زيادة العداد سيظل الشرط True دائماً ولن تتوقف الحلقة أبداً."
-      }
-    ],
-    "c33_while_infinite": [
-      {
-        "id": "Q33_alt1",
-        "concept_id": "c33_while_infinite",
-        "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "الشرط الدائم (while 1 > 0)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "إيه السطر اللي معناه نفس معنى while 1 > 0: في بايثون؟",
-        "code": "",
-        "options": [
-          "if 1 > 0:",
-          "while True:",
-          "while 0 > 1:",
-          "while False:"
-        ],
-        "correct_index": 1,
-        "explanation": "السطر while True: هو التعبير الشائع الآخر لعمل حلقة تكرار مستمرة."
-      },
-      {
-        "id": "Q33_alt2",
-        "concept_id": "c33_while_infinite",
-        "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "الشرط الدائم (while 1 > 0)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "إزاي بنخرج من حلقة while 1 > 0: لما يتحقق الهدف؟",
-        "code": "",
-        "options": [
-          "باستخدام أمر break",
-          "باستخدام أمر print",
-          "مش بنعرف نخرج خالص",
-          "باستخدام أمر input"
-        ],
-        "correct_index": 0,
-        "explanation": "أمر break هو الأمر المخصص للخروج من اللوب فوراً."
-      }
-    ],
-    "c34_break": [
-      {
-        "id": "Q34_alt1",
-        "concept_id": "c34_break",
-        "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "أمر إيقاف اللوب (break)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "في لعبة تخمين الرقم (s1.py)، لما اللاعب خمن الرقم الصح n == x، الكود عمل إيه؟",
-        "code": "if n == x:\n    print(\"won\")\n    break",
-        "options": [
-          "مسح اللعبة",
-          "فضل يطلب أرقام تاني",
-          "طبع try again",
-          "طبع won واستخدم break عشان اللعبة تخلص واللوب تقف"
-        ],
-        "correct_index": 3,
-        "explanation": "أمر break أوقف اللعبة واللوب بعد الفوز مباشرة."
-      },
-      {
-        "id": "Q34_alt2",
-        "concept_id": "c34_break",
-        "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "أمر إيقاف اللوب (break)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "لو اللوب فيها أمر break ونفذناه، هل البرنامج هيكمل باقي لفات اللوب؟",
-        "code": "",
-        "options": [
-          "بيعمل ريستارت",
-          "أيوه بيكمل عادي",
-          "لأ، بيخرج فوراً ولا يكمل أي لفة تانية",
-          "بيكرر اللفة الأخيرة"
-        ],
-        "correct_index": 2,
-        "explanation": "بمجرد تنفيذ أمر break، تتوقف الحلقة في نفس اللحظة."
-      }
-    ],
-    "c35_accumulator": [
-      {
-        "id": "Q35_alt1",
-        "concept_id": "c35_accumulator",
-        "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "تجميع وتراكم القيم (s2p1.py)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "لو كانت s = 10 و x = 5، بعد تنفيذ s = s + x قيمة s هتكون كام؟",
-        "code": "",
-        "options": [
-          "10",
-          "5",
           "15",
-          "105"
+          "10"
         ],
         "correct_index": 2,
         "explanation": "10 + 5 = 15."
       },
       {
-        "id": "Q35_alt2",
-        "concept_id": "c35_accumulator",
-        "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "تجميع وتراكم القيم (s2p1.py)",
+        "id": "Q22_alt2",
+        "concept_id": "seq22_sum_1_to_4",
+        "part_id": "part3",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "مجموع الأرقام من 1 إلى 4",
         "is_essential": true,
         "type": "mcq",
-        "question": "في ملف (s2p2.py): t = t + h بيعمل إيه لما المستخدم يدخل رقم h؟",
+        "question": "بعد ما اللوب تخلص في كود الجمع من 1 لـ 4، قيمة x نفسها هتبقى كام؟",
         "code": "",
         "options": [
-          "بيطرح h من t",
-          "بيضربهم",
-          "بيوقف البرنامج",
-          "بيجمع الرقم الجديد h على الإجمالي t"
+          "5",
+          "0",
+          "4",
+          "10"
         ],
-        "correct_index": 3,
-        "explanation": "بيجمع كل رقم يدخله المستخدم على المتغير الإجمالي t."
+        "correct_index": 0,
+        "explanation": "آخر قيمة لـ x جوه اللوب كانت 4، وزادت 1 بقت 5 وكسرت الشرط."
       }
     ],
-    "c36_loop_exit_limit": [
+    "seq23_sum_even": [
       {
-        "id": "Q36_alt1",
-        "concept_id": "c36_loop_exit_limit",
-        "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "إيقاف التكرار عند الوصول لقيمة معينة (s2p2.py)",
+        "id": "Q23_alt1",
+        "concept_id": "seq23_sum_even",
+        "part_id": "part3",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "مجموع متسلسلة زوجية",
         "is_essential": true,
         "type": "mcq",
-        "question": "علامة >= معناها إيه في بايثون؟",
+        "question": "لو جمعنا بس 2 + 4 (يعني x <= 4)، الناتج كام؟",
         "code": "",
         "options": [
-          "أكبر فقط",
-          "يساوي فقط",
-          "أصغر من أو يساوي",
-          "أكبر من أو يساوي"
+          "8",
+          "4",
+          "2",
+          "6"
         ],
         "correct_index": 3,
-        "explanation": "العلامة >= تعني أكبر من أو يساوي (Greater than or equal)."
+        "explanation": "2 + 4 = 6."
+      },
+      {
+        "id": "Q23_alt2",
+        "concept_id": "seq23_sum_even",
+        "part_id": "part3",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "مجموع متسلسلة زوجية",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "لو جمعنا 1 + 3 + 5 (أعداد فردية)، الناتج كام؟",
+        "code": "s = 0\nx = 1\nwhile x <= 5:\n    s = s + x\n    x = x + 2\nprint(s)",
+        "options": [
+          "6",
+          "8",
+          "9",
+          "5"
+        ],
+        "correct_index": 2,
+        "explanation": "1 + 3 + 5 = 9."
+      }
+    ],
+    "seq24_sum_constant": [
+      {
+        "id": "Q24_alt1",
+        "concept_id": "seq24_sum_constant",
+        "part_id": "part3",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "جمع رقم ثابت في كل لفة (مثل s2p1.py)",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "لو اللوب لفت 4 مرات وفي كل لفة بنزود 10 على s (وبدأنا s = 0)، s هتبقى كام؟",
+        "code": "",
+        "options": [
+          "10",
+          "40",
+          "14",
+          "4"
+        ],
+        "correct_index": 1,
+        "explanation": "10 + 10 + 10 + 10 = 40."
+      },
+      {
+        "id": "Q24_alt2",
+        "concept_id": "seq24_sum_constant",
+        "part_id": "part3",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "جمع رقم ثابت في كل لفة (مثل s2p1.py)",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "في ملف الحصة (s2p1.py): s = s + x + y مع x=5 و y=10 بيزود s كام في كل لفة؟",
+        "code": "",
+        "options": [
+          "15 في كل لفة",
+          "10 بس",
+          "5 بس",
+          "50"
+        ],
+        "correct_index": 0,
+        "explanation": "5 + 10 = 15 بتتضاف على s في كل لفة."
+      }
+    ],
+    "seq25_trace_print_inside": [
+      {
+        "id": "Q25_alt1",
+        "concept_id": "seq25_trace_print_inside",
+        "part_id": "part3",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "تتبع الطباعة داخل اللوب",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "في الكود السابق، بعد اللفة التانية قيمة s بقت كام؟",
+        "code": "",
+        "options": [
+          "2",
+          "3",
+          "6",
+          "1"
+        ],
+        "correct_index": 1,
+        "explanation": "1 + 2 = 3."
+      },
+      {
+        "id": "Q25_alt2",
+        "concept_id": "seq25_trace_print_inside",
+        "part_id": "part3",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "تتبع الطباعة داخل اللوب",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "كام سطر هيتطبع على الشاشة من الكود السابق؟",
+        "code": "",
+        "options": [
+          "3 سطور",
+          "4 سطور",
+          "سطر واحد",
+          "6 سطور"
+        ],
+        "correct_index": 0,
+        "explanation": "بما أن print(s) جوه اللوب واللوب بتلف 3 مرات، هتطبع 3 سطور."
+      }
+    ],
+    "seq26_product_seq": [
+      {
+        "id": "Q26_alt1",
+        "concept_id": "seq26_product_seq",
+        "part_id": "part3",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "ضرب أرقام المتسلسلة (p = p * x)",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "لو ضربنا من 1 لـ 4 (يعني 1 * 2 * 3 * 4)، الناتج كام؟",
+        "code": "",
+        "options": [
+          "10",
+          "16",
+          "24",
+          "12"
+        ],
+        "correct_index": 2,
+        "explanation": "6 * 4 = 24."
+      },
+      {
+        "id": "Q26_alt2",
+        "concept_id": "seq26_product_seq",
+        "part_id": "part3",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "ضرب أرقام المتسلسلة (p = p * x)",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "ليه بدأنا p = 1 مش p = 0 في كود الضرب؟",
+        "code": "",
+        "options": [
+          "ملهاش فرق",
+          "عشان لو بدأنا بصفر أي حاجة هتضرب في صفر وتفضل صفر",
+          "عشان يطبع 1",
+          "عشان 1 أكبر"
+        ],
+        "correct_index": 1,
+        "explanation": "المحايد الضربي هو 1، أما الصفر فيصفر الناتج كله."
+      }
+    ],
+    "seq27_init_s_zero": [
+      {
+        "id": "Q27_alt1",
+        "concept_id": "seq27_init_s_zero",
+        "part_id": "part3",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "تهيئة متغير المجموع قبل اللوب",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "إيه اللي هيحصل لو نسينا نعرف s = 0 خالص قبل s = s + x؟",
+        "code": "",
+        "options": [
+          "هيعتبره صفر لوحده",
+          "هيطبع 1",
+          "هيشتغل عادي",
+          "هيعمل خطأ NameError: name 's' is not defined"
+        ],
+        "correct_index": 3,
+        "explanation": "بايثون ميعرفش قيمة s القديمة إلا لو عرفناها الأول قبل اللوب."
+      },
+      {
+        "id": "Q27_alt2",
+        "concept_id": "seq27_init_s_zero",
+        "part_id": "part3",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "تهيئة متغير المجموع قبل اللوب",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "لو حطينا s = 0 جوه اللوب، الناتج النهائي هيكون:",
+        "code": "x = 1\nwhile x <= 3:\n    s = 0\n    s = s + x\n    x = x + 1\nprint(s)",
+        "options": [
+          "3 (قيمة آخر لفة فقط)",
+          "0",
+          "1",
+          "6"
+        ],
+        "correct_index": 0,
+        "explanation": "في كل لفة s بتتصفر، ففي آخر لفة بتاخد قيمة 3 فقط."
+      }
+    ],
+    "seq28_start_s_10": [
+      {
+        "id": "Q28_alt1",
+        "concept_id": "seq28_start_s_10",
+        "part_id": "part3",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "البدء بمجموع غير الصفر",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "لو s = 5 وجمعنا عليها 2 و 4، s تبقى كام؟",
+        "code": "",
+        "options": [
+          "11",
+          "6",
+          "5",
+          "9"
+        ],
+        "correct_index": 0,
+        "explanation": "5 + 2 + 4 = 11."
+      },
+      {
+        "id": "Q28_alt2",
+        "concept_id": "seq28_start_s_10",
+        "part_id": "part3",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "البدء بمجموع غير الصفر",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "لو s = 100 وطرحنا منها 10 تلات مرات (s = s - 10)، تبقى كام؟",
+        "code": "",
+        "options": [
+          "130",
+          "30",
+          "90",
+          "70"
+        ],
+        "correct_index": 3,
+        "explanation": "100 - 30 = 70."
+      }
+    ],
+    "seq29_count_steps": [
+      {
+        "id": "Q29_alt1",
+        "concept_id": "seq29_count_steps",
+        "part_id": "part3",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "عد خطوات المتسلسلة بمتغير count",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "السطر count = count + 1 بيزيد بمقدار كام في كل لفة؟",
+        "code": "",
+        "options": [
+          "x",
+          "8",
+          "1",
+          "2"
+        ],
+        "correct_index": 2,
+        "explanation": "العداد count بيزيد 1 عشان يحسب عدد اللفات."
+      },
+      {
+        "id": "Q29_alt2",
+        "concept_id": "seq29_count_steps",
+        "part_id": "part3",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "عد خطوات المتسلسلة بمتغير count",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "لو x بدأت من 10 ووصلت 30 بالزيادة 10 كل لفة (10, 20, 30)، count هيكون كام؟",
+        "code": "",
+        "options": [
+          "2",
+          "30",
+          "10",
+          "3"
+        ],
+        "correct_index": 3,
+        "explanation": "3 قيم (10 و 20 و 30) يعني 3 لفات."
+      }
+    ],
+    "seq30_print_in_vs_out": [
+      {
+        "id": "Q30_alt1",
+        "concept_id": "seq30_print_in_vs_out",
+        "part_id": "part3",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "الفرق بين print جوه اللوب وبرا اللوب",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "لو حطينا print(s) جوه اللوب (بمسافة بادئة)، هتتطبع كام مرة؟",
+        "code": "",
+        "options": [
+          "مع كل لفة من لفات اللوب",
+          "ولا مرة",
+          "قبل اللوب",
+          "مرة واحدة بس في الآخر"
+        ],
+        "correct_index": 0,
+        "explanation": "الأسطر اللي جوه اللوب بتتكرر في كل دورة."
+      },
+      {
+        "id": "Q30_alt2",
+        "concept_id": "seq30_print_in_vs_out",
+        "part_id": "part3",
+        "part_title": "الجزء 3: تجميع المتسلسلات والعدادات (s = s + x)",
+        "topic": "الفرق بين print جوه اللوب وبرا اللوب",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "في الكود ده، كلمة Done هتتطبع كام مرة؟\nx=1\nwhile x<=3:\n    x+=1\nprint('Done')",
+        "code": "",
+        "options": [
+          "3 مرات",
+          "4 مرات",
+          "مرة واحدة فقط بعد انتهاء اللوب",
+          "مش هتتطبع"
+        ],
+        "correct_index": 2,
+        "explanation": "لأن print('Done') على أول السطر بره اللوب."
+      }
+    ],
+    "seq31_break_before_print": [
+      {
+        "id": "Q31_alt1",
+        "concept_id": "seq31_break_before_print",
+        "part_id": "part4",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "إيقاف المتسلسلة بـ break قبل الطباعة",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "هل الرقم 4 هيتطبع في الكود السابق؟",
+        "code": "",
+        "options": [
+          "هيتطبع مرتين",
+          "هيعمل خطأ",
+          "أيوه هيتطبع",
+          "لأ، لأن break جت قبل print(x)"
+        ],
+        "correct_index": 3,
+        "explanation": "أمر break يخرج من اللوب فوراً ولا ينفذ ما بعده."
+      },
+      {
+        "id": "Q31_alt2",
+        "concept_id": "seq31_break_before_print",
+        "part_id": "part4",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "إيقاف المتسلسلة بـ break قبل الطباعة",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "لو غيرنا if x == 4 إلى if x == 2، إيه اللي هيتطبع؟",
+        "code": "",
+        "options": [
+          "1, 2, 3",
+          "2 فقط",
+          "1 فقط",
+          "1, 2"
+        ],
+        "correct_index": 2,
+        "explanation": "هيطبع 1، ولما تبقى 2 هيتوقف فوراً."
+      }
+    ],
+    "seq32_break_after_print": [
+      {
+        "id": "Q32_alt1",
+        "concept_id": "seq32_break_after_print",
+        "part_id": "part4",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "إيقاف المتسلسلة بـ break بعد الطباعة",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "لو كان الشرط if x == 6: break بعد print(x)، آخر رقم يتطبع كام؟",
+        "code": "",
+        "options": [
+          "10",
+          "6",
+          "5",
+          "7"
+        ],
+        "correct_index": 1,
+        "explanation": "هيطبع 6 وبعدين يوقف اللوب."
+      },
+      {
+        "id": "Q32_alt2",
+        "concept_id": "seq32_break_after_print",
+        "part_id": "part4",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "إيقاف المتسلسلة بـ break بعد الطباعة",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "أمر break في بايثون بيعمل إيه؟",
+        "code": "",
+        "options": [
+          "بيرجع لأول اللوب",
+          "بيخرج من اللوب نهائياً ويكمل أي كود بعدها",
+          "بيوقف الكمبيوتر",
+          "بيمسح المتغير"
+        ],
+        "correct_index": 1,
+        "explanation": "break بينهي حلقة التكرار فوراً."
+      }
+    ],
+    "seq33_filter_even": [
+      {
+        "id": "Q33_alt1",
+        "concept_id": "seq33_filter_even",
+        "part_id": "part4",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "طباعة الأعداد الزوجية بشرط % 2 == 0",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "ناتج 4 % 2 في بايثون بيساوي كام؟",
+        "code": "",
+        "options": [
+          "0",
+          "4",
+          "1",
+          "2"
+        ],
+        "correct_index": 0,
+        "explanation": "4 تقبل القسمة على 2 بدون باقي، فالناتج 0."
+      },
+      {
+        "id": "Q33_alt2",
+        "concept_id": "seq33_filter_even",
+        "part_id": "part4",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "طباعة الأعداد الزوجية بشرط % 2 == 0",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "ناتج 5 % 2 في بايثون بيساوي كام؟",
+        "code": "",
+        "options": [
+          "0",
+          "2.5",
+          "1",
+          "2"
+        ],
+        "correct_index": 2,
+        "explanation": "5 على 2 فيها 2 ويتبقى 1."
+      }
+    ],
+    "seq34_filter_odd": [
+      {
+        "id": "Q34_alt1",
+        "concept_id": "seq34_filter_odd",
+        "part_id": "part4",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "طباعة الأعداد الفردية بشرط % 2 != 0",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "الرمز != في بايثون معناه إيه؟",
+        "code": "",
+        "options": [
+          "أصغر من",
+          "يساوي تقريباً",
+          "أكبر من",
+          "لا يساوي (Not equal)"
+        ],
+        "correct_index": 3,
+        "explanation": "!= معناها لا يساوي."
+      },
+      {
+        "id": "Q34_alt2",
+        "concept_id": "seq34_filter_odd",
+        "part_id": "part4",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "طباعة الأعداد الفردية بشرط % 2 != 0",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "في الكود السابق، لما كانت x = 4، هل اتطبعت؟",
+        "code": "",
+        "options": [
+          "اللوب وقفت",
+          "اتطبعت مرتين",
+          "لأ، لأن 4 % 2 بيساوي 0 فالشرط متحققش",
+          "أيوه اتطبعت"
+        ],
+        "correct_index": 2,
+        "explanation": "4 عدد زوجي فمش هيحقق الشرط."
+      }
+    ],
+    "seq35_filter_mult3": [
+      {
+        "id": "Q35_alt1",
+        "concept_id": "seq35_filter_mult3",
+        "part_id": "part4",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "استخراج مضاعفات الرقم 3",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "لو عايزين نطبع مضاعفات الرقم 5 جوه لوب من 1 لـ 20، نكتب الشرط إزاي؟",
+        "code": "",
+        "options": [
+          "if x / 5 == 0:",
+          "if x % 5 == 0:",
+          "if x + 5 == 0:",
+          "if x == 5:"
+        ],
+        "correct_index": 1,
+        "explanation": "مضاعفات أي رقم بنختبرها بباقي القسمة: x % 5 == 0."
+      },
+      {
+        "id": "Q35_alt2",
+        "concept_id": "seq35_filter_mult3",
+        "part_id": "part4",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "استخراج مضاعفات الرقم 3",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "هل 9 % 3 == 0 صح ولا غلط؟",
+        "code": "",
+        "options": [
+          "غلط (False)",
+          "خطأ",
+          "بتساوي 3",
+          "صح (True)"
+        ],
+        "correct_index": 3,
+        "explanation": "9 تقبل القسمة على 3 والباقي صفر."
+      }
+    ],
+    "seq36_stop_sum_limit": [
+      {
+        "id": "Q36_alt1",
+        "concept_id": "seq36_stop_sum_limit",
+        "part_id": "part4",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "التوقف عند وصول المجموع لحد معين (مثل s2p2.py)",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "في الكود السابق، اللوب وقفت عند قيمة x بكام؟",
+        "code": "",
+        "options": [
+          "6",
+          "4",
+          "1",
+          "3"
+        ],
+        "correct_index": 3,
+        "explanation": "عند x=3 المجموع وصل 6 فوقفت اللوب."
       },
       {
         "id": "Q36_alt2",
-        "concept_id": "c36_loop_exit_limit",
+        "concept_id": "seq36_stop_sum_limit",
         "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "إيقاف التكرار عند الوصول لقيمة معينة (s2p2.py)",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "التوقف عند وصول المجموع لحد معين (مثل s2p2.py)",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو كان t = 95 والمستخدم دخل h = 10، المجموع هيكون 105، هل اللوب هتقف؟",
+        "question": "لو كان الشرط if s >= 10: break في نفس الكود، s هتقف عند كام؟",
         "code": "",
         "options": [
-          "هتطلب رقم كمان",
-          "أيوه هتقف لأن 105 أكبر من 100",
-          "هتعمل خطأ",
-          "لأ مش هتقف"
+          "10 (لأن 1+2+3+4 = 10)",
+          "15",
+          "6",
+          "9"
         ],
-        "correct_index": 1,
-        "explanation": "بما أن 105 أكبر من 100 فالشرط تحقق وينفذ أمر break فوراً."
+        "correct_index": 0,
+        "explanation": "1+2+3+4 = 10."
       }
     ],
-    "c37_loop_condition_var": [
+    "seq37_while_1_gt_0": [
       {
         "id": "Q37_alt1",
-        "concept_id": "c37_loop_condition_var",
+        "concept_id": "seq37_while_1_gt_0",
         "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "التكرار المشروط بقيمة المتغير (s3p1.py)",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "استخدام while 1 > 0: مع break",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو المستخدم في الكود السابق كتب ali، إيه اللي هيحصل للـ while loop؟",
-        "code": "",
+        "question": "إيه اللي هيتطبع من الكود المكتوب فوق؟",
+        "code": "x = 1\nwhile 1 > 0:\n    print(x)\n    if x == 3:\n        break\n    x = x + 1",
         "options": [
-          "هتفضل شغالة",
-          "هتمسح الاسم",
-          "هتقف فوراً لأن الشرط أصبح غير صحيح (ali لا تساوي mohamed)",
-          "هتعمل خطأ"
+          "1, 2, 3",
+          "1, 2, 3, 4",
+          "هيلف للأبد",
+          "1, 2"
         ],
-        "correct_index": 2,
-        "explanation": "عند إدخال ali يصبح الشرط False وتتوقف حلقة while فوراً."
+        "correct_index": 0,
+        "explanation": "هيطبع 1 ثم 2 ثم 3، وعند 3 هينفذ break ويخرج."
       },
       {
         "id": "Q37_alt2",
-        "concept_id": "c37_loop_condition_var",
+        "concept_id": "seq37_while_1_gt_0",
         "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "التكرار المشروط بقيمة المتغير (s3p1.py)",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "استخدام while 1 > 0: مع break",
         "is_essential": true,
         "type": "mcq",
-        "question": "حلقة while بتفحص الشرط إمتى؟",
+        "question": "إيه البديل المشهور لـ while 1 > 0: في بايثون؟",
         "code": "",
         "options": [
-          "في آخر البرنامج بس",
-          "مرة واحدة بس في أول البرنامج",
-          "في بداية كل لفة قبل ما تنفذ الكود اللي جواها",
-          "مش بتفحصه خالص"
+          "while False:",
+          "if True:",
+          "while 0:",
+          "while True:"
         ],
-        "correct_index": 2,
-        "explanation": "حلقة while تفحص الشرط في كل دورة قبل التنفيذ."
+        "correct_index": 3,
+        "explanation": "while True: لها نفس المعنى تماماً."
       }
     ],
-    "c38_doubling_loop": [
+    "seq38_special_value_if": [
       {
         "id": "Q38_alt1",
-        "concept_id": "c38_doubling_loop",
+        "concept_id": "seq38_special_value_if",
         "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "مضاعفة القيمة في كل لفة (s3p4.py)",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "شرط خاص وسط المتسلسلة",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو كانت x = 4 ونفذنا السطر x = x * 2، قيمة x هتكون كام؟",
+        "question": "لو شيلنا else وخلينا print(x) دايماً تتطبع، عند x=2 هيطبع إيه؟",
         "code": "",
         "options": [
-          "16",
-          "8",
-          "4",
-          "6"
+          "مش هيطبع حاجة",
+          "هيطبع 2 بس",
+          "هيطبع two بس",
+          "هيطبع two وبعدها 2"
         ],
-        "correct_index": 1,
-        "explanation": "4 * 2 = 8."
+        "correct_index": 3,
+        "explanation": "بدون else، الأمرين هيتنفذوا عند x=2."
       },
       {
         "id": "Q38_alt2",
-        "concept_id": "c38_doubling_loop",
+        "concept_id": "seq38_special_value_if",
         "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "مضاعفة القيمة في كل لفة (s3p4.py)",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "شرط خاص وسط المتسلسلة",
         "is_essential": true,
         "type": "mcq",
-        "question": "أول رقمين هيتطبعوا من الكود ده هما:",
-        "code": "x = 1\nwhile x <= 128:\n    print(x)\n    x = x * 2",
-        "options": [
-          "1 ثم 3",
-          "2 ثم 4",
-          "0 ثم 1",
-          "1 ثم 2"
-        ],
-        "correct_index": 3,
-        "explanation": "تبدأ بـ 1 وتطبعها، ثم تضرب في 2 فتصبح 2 وتطبعها في اللفة التالية."
-      }
-    ],
-    "c39_import_random": [
-      {
-        "id": "Q39_alt1",
-        "concept_id": "c39_import_random",
-        "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "استدعاء مكتبة العشوائية (import random)",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "كلمة import في بايثون بنستخدمها لما نكون عايزين:",
+        "question": "في الكود الأصلي، كلمة two اتطبعت كام مرة؟",
         "code": "",
         "options": [
-          "نعمل حلقة تكرار",
-          "نحذف متغير",
-          "نطبع نص على الشاشة",
-          "نستورد مكتبة أو أدوات جاهزة في بايثون نستخدمها في كودنا"
+          "مرتين",
+          "3 مرات",
+          "ولا مرة",
+          "مرة واحدة بس (عند x == 2)"
         ],
         "correct_index": 3,
-        "explanation": "أمر import يستخدم لاستيراد واستدعاء المكتبات البرمجية."
+        "explanation": "الشرط x == 2 بيتحقق مرة واحدة فقط."
+      }
+    ],
+    "seq39_greater_filter": [
+      {
+        "id": "Q39_alt1",
+        "concept_id": "seq39_greater_filter",
+        "part_id": "part4",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "فلترة الأرقام الأكبر من قيمة",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "ليه الرقم 5 متطبعش في الكود السابق؟",
+        "code": "",
+        "options": [
+          "لأن اللوب وقفت عند 4",
+          "عشان 5 مش رقم",
+          "لأن الشرط x > 5 معناه أكبر من 5 ومفيش يساوي",
+          "خطأ في بايثون"
+        ],
+        "correct_index": 2,
+        "explanation": "5 مش أكبر من 5، فلو عايزين نطبعها لازم x >= 5."
       },
       {
         "id": "Q39_alt2",
-        "concept_id": "c39_import_random",
+        "concept_id": "seq39_greater_filter",
         "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "استدعاء مكتبة العشوائية (import random)",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "فلترة الأرقام الأكبر من قيمة",
         "is_essential": true,
         "type": "mcq",
-        "question": "سطر import random بنكتبه فين في الكود عادة؟",
+        "question": "لو غيرنا الشرط إلى if x < 3: print(x)، هيطبع إيه؟",
         "code": "",
         "options": [
-          "في أول الملف خالص قبل ما نستخدم أدوات المكتبة",
-          "مش بيفرق مكانه خالص",
-          "جوة الـ if بس",
-          "في آخر سطر في البرنامج"
+          "3, 4, 5",
+          "1, 2, 3",
+          "0, 1, 2",
+          "1, 2"
         ],
-        "correct_index": 0,
-        "explanation": "من أفضل ممارسات البرمجة وضع أسطر الـ import في بداية الملف."
+        "correct_index": 3,
+        "explanation": "الأرقام من 1 لـ 8 الأصغر من 3 هي 1 و 2."
       }
     ],
-    "c40_randrange": [
+    "seq40_indent_bug_inc": [
       {
         "id": "Q40_alt1",
-        "concept_id": "c40_randrange",
+        "concept_id": "seq40_indent_bug_inc",
         "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "توليد رقم عشوائي (random.randrange)",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "فخ وضع الزيادة جوه الـ if بالخطأ",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو كتبنا random.randrange(1, 10)، الرقم العشوائي هيكون بين كام وكام؟",
+        "question": "عشان نصلح الكود ده ونخلي x تزيد في كل لفة، نحط x = x + 1 فين؟",
         "code": "",
         "options": [
-          "دائماً 0",
-          "بين 10 و 20",
-          "بين 1 و 9",
-          "دائماً 10"
+          "نمسحها",
+          "قبل الـ while",
+          "على نفس مستوى if و print(x) جوه الـ while مباشرة",
+          "جوه الـ if"
         ],
         "correct_index": 2,
-        "explanation": "الدالة تختار بين 1 وحتى 9 (أقل من الرقم الأخير بواحد)."
+        "explanation": "لازم سطر زيادة العداد يكون تابعاً للـ while مباشرة مش جوه الـ if."
       },
       {
         "id": "Q40_alt2",
-        "concept_id": "c40_randrange",
+        "concept_id": "seq40_indent_bug_inc",
         "part_id": "part4",
-        "part_title": "الجزء 4: التكرار بالـ While Loops والمكتبات",
-        "topic": "توليد رقم عشوائي (random.randrange)",
+        "part_title": "الجزء 4: المتسلسلات مع الشروط و break",
+        "topic": "فخ وضع الزيادة جوه الـ if بالخطأ",
         "is_essential": true,
         "type": "mcq",
-        "question": "هل الرقم اللي بيطلعه random.randrange بيكون هو نفسه في كل مرة بنشغل فيها اللعبة؟",
+        "question": "في الكود المعلق ده، x فضلت بتساوي كام طول الوقت؟",
         "code": "",
         "options": [
-          "لأ، بيكون رقم مختلف وعشوائي في كل مرة",
-          "بيكون رقم ثابت",
-          "بيكون صفر دايماً",
-          "أيوه دايماً نفس الرقم"
+          "5",
+          "1",
+          "0",
+          "3"
         ],
-        "correct_index": 0,
-        "explanation": "الهدف منها هو العشوائية الكاملة فيكون مختلفاً في كل مرة."
+        "correct_index": 1,
+        "explanation": "بدأت بـ 1 ومقدرتش تزيد لأن الشرط x == 3 متحققش."
       }
     ],
-    "c41_typo_print": [
+    "seq41_typo_while": [
       {
         "id": "Q41_alt1",
-        "concept_id": "c41_typo_print",
+        "concept_id": "seq41_typo_while",
         "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "تصحيح الخطأ الإملائي في أمر الطباعة",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "تصحيح كلمة while",
         "is_essential": true,
         "type": "typing",
-        "question": "اكتب كلمة print بحروفها الإنجليزية الصحيحة بدون أخطاء:",
+        "question": "اكتب كلمة while الصحيحة بالإنجليزية في المربع:",
         "code": "",
-        "target_word": "print",
+        "target_word": "while",
         "accepted_answers": [
-          "print",
-          "print()"
+          "while"
         ],
-        "explanation": "تكتب كلمة print بحروف صغيرة سمول: p-r-i-n-t."
+        "explanation": "تكتب w-h-i-l-e بحروف سمول."
       },
       {
         "id": "Q41_alt2",
-        "concept_id": "c41_typo_print",
+        "concept_id": "seq41_typo_while",
         "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "تصحيح الخطأ الإملائي في أمر الطباعة",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "تصحيح كلمة while",
         "is_essential": true,
         "type": "mcq",
-        "question": "أي من الكلمات التالية هي الكلمة الصحيحة لأمر الطباعة في بايثون؟",
+        "question": "أي كلمة هي الصحيحة لبداية حلقة التكرار في بايثون؟",
         "code": "",
         "options": [
-          "PRINT",
-          "prnt",
-          "print",
-          "Print"
-        ],
-        "correct_index": 2,
-        "explanation": "في بايثون تكتب print بحروف سمول بالكامل."
-      }
-    ],
-    "c42_colon_if": [
-      {
-        "id": "Q42_alt1",
-        "concept_id": "c42_colon_if",
-        "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "الرمز الناقص في نهاية جملة if",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "السطر ده ناقص إيه في آخره؟ if score > 50",
-        "code": "if score > 50",
-        "options": [
-          ": (نقطتين فوق بعض)",
-          "= (يساوي)",
-          "; (فاصلة منقوطة)",
-          ". (نقطة)"
+          "while",
+          "whle",
+          "wile",
+          "While"
         ],
         "correct_index": 0,
-        "explanation": "علامة النقطتين (:) إجبارية في نهاية سطر جملة الشرط في بايثون."
+        "explanation": "في بايثون تكتب while بحروف صغيرة بالكامل."
+      }
+    ],
+    "seq42_missing_colon": [
+      {
+        "id": "Q42_alt1",
+        "concept_id": "seq42_missing_colon",
+        "part_id": "part5",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "الرمز الناقص في نهاية سطر while",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "إيه الرمز الإجباري في آخر سطر while x < 5 ؟",
+        "code": "",
+        "options": [
+          ": (نقطتين فوق بعض)",
+          "; (فاصلة منقوطة)",
+          ".",
+          "="
+        ],
+        "correct_index": 0,
+        "explanation": "علامة النقطتين (:) ضرورية في نهاية سطر الـ while."
       },
       {
         "id": "Q42_alt2",
-        "concept_id": "c42_colon_if",
+        "concept_id": "seq42_missing_colon",
         "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "الرمز الناقص في نهاية جملة if",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "الرمز الناقص في نهاية سطر while",
         "is_essential": true,
         "type": "typing",
-        "question": "اكتب علامة النقطتين فوق بعض في المربع لتثبيت مكانها في الكيبورد:",
+        "question": "اكتب علامة النقطتين فوق بعض (:) في المربع:",
         "code": "",
         "target_word": ":",
         "accepted_answers": [
           ":",
           "colon"
         ],
-        "explanation": "علامة النقطتين تكتب بالضغط على Shift مع حرف الكاف (:) في الكيبورد."
+        "explanation": "تكتب علامة (:) بالضغط على Shift + ك."
       }
     ],
-    "c43_colon_else": [
+    "seq43_step_missing_2": [
       {
         "id": "Q43_alt1",
-        "concept_id": "c43_colon_else",
+        "concept_id": "seq43_step_missing_2",
         "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "الرمز الناقص في نهاية كلمة else",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "إكمال خطوة المتسلسلة الزوجية",
         "is_essential": true,
-        "type": "mcq",
-        "question": "الشكل الصحيح لكتابة else في بايثون هو:",
-        "code": "",
-        "options": [
-          "else=",
-          "else;",
-          "else",
-          "else:"
+        "type": "typing",
+        "question": "عايزين نطبع المتسلسلة: 5, 10, 15, 20 — اكتب الرقم الناقص مكان (__):",
+        "code": "x = 5\nwhile x <= 20:\n    print(x)\n    x = x + __",
+        "target_word": "5",
+        "accepted_answers": [
+          "5"
         ],
-        "correct_index": 3,
-        "explanation": "تكتب كلمة else متبوعة بنقطتين فقط: else:"
+        "explanation": "كل رقم بيزيد 5 عن اللي قبله."
       },
       {
         "id": "Q43_alt2",
-        "concept_id": "c43_colon_else",
+        "concept_id": "seq43_step_missing_2",
         "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "الرمز الناقص في نهاية كلمة else",
-        "is_essential": true,
-        "type": "typing",
-        "question": "اكتب كلمة else مع علامة النقطتين بالشكل الصحيح في المربع:",
-        "code": "",
-        "target_word": "else:",
-        "accepted_answers": [
-          "else:",
-          "else :"
-        ],
-        "explanation": "تكتب هكذا: else:"
-      }
-    ],
-    "c44_colon_while": [
-      {
-        "id": "Q44_alt1",
-        "concept_id": "c44_colon_while",
-        "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "الرمز الناقص في نهاية جملة while",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "إكمال خطوة المتسلسلة الزوجية",
         "is_essential": true,
         "type": "mcq",
-        "question": "السطر الصحيح لبداية حلقة while هو:",
+        "question": "للمتسلسلة 0, 3, 6, 9 — المفروض نزود x بكام كل لفة؟",
         "code": "",
         "options": [
-          "while x <= 10;",
-          "while x <= 10",
-          "while x <= 10:",
-          "while x <= 10 ="
+          "2",
+          "3",
+          "6",
+          "1"
         ],
-        "correct_index": 2,
-        "explanation": "يجب وضع النقطتين (:) في نهاية شرط الـ while."
+        "correct_index": 1,
+        "explanation": "الفرق بين كل رقم والتاني هو 3."
+      }
+    ],
+    "seq44_mul_operator": [
+      {
+        "id": "Q44_alt1",
+        "concept_id": "seq44_mul_operator",
+        "part_id": "part5",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "إكمال علامة الضرب في المتسلسلة الهندسية",
+        "is_essential": true,
+        "type": "typing",
+        "question": "اكتب رمز الضرب المستخدم في بايثون في المربع:",
+        "code": "",
+        "target_word": "*",
+        "accepted_answers": [
+          "*"
+        ],
+        "explanation": "رمز الضرب في بايثون هو *."
       },
       {
         "id": "Q44_alt2",
-        "concept_id": "c44_colon_while",
+        "concept_id": "seq44_mul_operator",
         "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "الرمز الناقص في نهاية جملة while",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "إكمال علامة الضرب في المتسلسلة الهندسية",
         "is_essential": true,
-        "type": "typing",
-        "question": "اكتب الرمز الناقص في نهاية هذا السطر: while x < 5",
+        "type": "mcq",
+        "question": "السطر الصح لمضاعفة x بالضرب في 2 هو:",
         "code": "",
-        "target_word": ":",
-        "accepted_answers": [
-          ":",
-          "colon"
+        "options": [
+          "x = x x 2",
+          "x = x / 2",
+          "x = x * 2",
+          "x = x + 2"
         ],
-        "explanation": "الرمز الناقص هو علامة النقطتين (:)."
+        "correct_index": 2,
+        "explanation": "بنستخدم النجمة * للضرب."
       }
     ],
-    "c45_typo_input": [
+    "seq45_sub_operator": [
       {
         "id": "Q45_alt1",
-        "concept_id": "c45_typo_input",
+        "concept_id": "seq45_sub_operator",
         "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "تصحيح الخطأ الإملائي في أمر input",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "إكمال علامة الطرح في العد التنازلي",
         "is_essential": true,
         "type": "typing",
-        "question": "اكتب كلمة input بحروفها الصحيحة في المربع:",
-        "code": "",
-        "target_word": "input",
+        "question": "لعمل عد تنازلي 10, 8, 6, 4 — اكتب علامة الطرح في المربع:",
+        "code": "x = 10\nwhile x >= 4:\n    print(x)\n    x = x __ 2",
+        "target_word": "-",
         "accepted_answers": [
-          "input",
-          "input()"
+          "-"
         ],
-        "explanation": "تكتب i-n-p-u-t."
+        "explanation": "بنطرح 2 في كل لفة باستخدام علامة (-)."
       },
       {
         "id": "Q45_alt2",
-        "concept_id": "c45_typo_input",
+        "concept_id": "seq45_sub_operator",
         "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "تصحيح الخطأ الإملائي في أمر input",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "إكمال علامة الطرح في العد التنازلي",
         "is_essential": true,
         "type": "mcq",
-        "question": "أي من الكلمات التالية هي دالة استقبال المدخلات الصحيحة في بايثون؟",
+        "question": "لو كتبنا x = x + 1 بدل x = x - 1 في العد التنازلي من 5 لـ 1، إيه اللي هيحصل؟",
         "code": "",
         "options": [
-          "inpt",
-          "read",
-          "input",
-          "inputt"
+          "هيعد تنازلي عادي",
+          "هيقف عند 5",
+          "x هتزيد للأبد ومش هتنزل للـ 1 فالوب مش هتقف",
+          "هينقص 1"
         ],
         "correct_index": 2,
-        "explanation": "الاسم الصحيح للدالة في بايثون هو input."
+        "explanation": "لازم نطرح (-) عشان ننزل من 5 لـ 1."
       }
     ],
-    "c46_typo_break": [
+    "seq46_typo_break": [
       {
         "id": "Q46_alt1",
-        "concept_id": "c46_typo_break",
+        "concept_id": "seq46_typo_break",
         "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "تصحيح الخطأ الإملائي في أمر break",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "تصحيح كلمة break",
         "is_essential": true,
         "type": "typing",
-        "question": "اكتب كلمة break الإنجليزية الصحيحة المخصصة لإيقاف اللوب:",
+        "question": "اكتب كلمة break الصحيحة في المربع:",
         "code": "",
         "target_word": "break",
         "accepted_answers": [
@@ -2745,175 +2736,176 @@ const REVISION_DATA = {
       },
       {
         "id": "Q46_alt2",
-        "concept_id": "c46_typo_break",
+        "concept_id": "seq46_typo_break",
         "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "تصحيح الخطأ الإملائي في أمر break",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "تصحيح كلمة break",
         "is_essential": true,
         "type": "mcq",
-        "question": "الكلمة الصحيحة لإيقاف اللوب والخروج منها في بايثون هي:",
+        "question": "أي كلمة توقف الـ while loop فوراً؟",
         "code": "",
         "options": [
-          "stop",
-          "break",
+          "exit_loop",
           "brek",
-          "brak"
+          "stop",
+          "break"
         ],
-        "correct_index": 1,
-        "explanation": "تكتب break بحروفها الصحيحة الكاملة."
+        "correct_index": 3,
+        "explanation": "أمر الإيقاف في بايثون هو break."
       }
     ],
-    "c47_typo_import": [
+    "seq47_cond_ge_countdown": [
       {
         "id": "Q47_alt1",
-        "concept_id": "c47_typo_import",
+        "concept_id": "seq47_cond_ge_countdown",
         "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "تصحيح الخطأ الإملائي في أمر import",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "كتابة علامة الشرط للعد التنازلي",
         "is_essential": true,
-        "type": "typing",
-        "question": "اكتب كلمة import الصحيحة في المربع:",
+        "type": "mcq",
+        "question": "في العد التنازلي من 10 لـ 1، لو كتبنا while x <= 1: اللوب هتشتغل كام مرة؟",
         "code": "",
-        "target_word": "import",
-        "accepted_answers": [
-          "import"
+        "options": [
+          "للأبد",
+          "ولا مرة لأن 10 مش أصغر من أو تساوي 1",
+          "10 مرات",
+          "مرة واحدة"
         ],
-        "explanation": "تكتب i-m-p-o-r-t."
+        "correct_index": 1,
+        "explanation": "10 <= 1 خطأ من البداية."
       },
       {
         "id": "Q47_alt2",
-        "concept_id": "c47_typo_import",
+        "concept_id": "seq47_cond_ge_countdown",
         "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "تصحيح الخطأ الإملائي في أمر import",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "السطر الصحيح لاستدعاء مكتبة الأرقام العشوائية في بايثون هو:",
-        "code": "",
-        "options": [
-          "imprt random",
-          "import rand",
-          "load random",
-          "import random"
-        ],
-        "correct_index": 3,
-        "explanation": "تكتب import random."
-      }
-    ],
-    "c48_typo_elif": [
-      {
-        "id": "Q48_alt1",
-        "concept_id": "c48_typo_elif",
-        "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "تصحيح الخطأ الإملائي في كلمة elif",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "كتابة علامة الشرط للعد التنازلي",
         "is_essential": true,
         "type": "typing",
-        "question": "اكتب كلمة elif الصحيحة في المربع:",
+        "question": "اكتب علامة (أكبر من أو يساوي) في بايثون:",
         "code": "",
-        "target_word": "elif",
+        "target_word": ">=",
         "accepted_answers": [
-          "elif",
-          "elif:"
+          ">="
         ],
-        "explanation": "تكتب e-l-i-f."
+        "explanation": "تكتب > ثم = بدون مسافات: >="
+      }
+    ],
+    "seq48_fill_break": [
+      {
+        "id": "Q48_alt1",
+        "concept_id": "seq48_fill_break",
+        "part_id": "part5",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "إكمال أمر الخروج من المتسلسلة",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "لو حطينا كلمة break جوه if x == 5:، آخر رقم يتطبع قبلها كام؟",
+        "code": "",
+        "options": [
+          "5",
+          "4",
+          "6",
+          "10"
+        ],
+        "correct_index": 1,
+        "explanation": "لما x=5 بتدخل الـ if وتنفذ break قبل print(x)."
       },
       {
         "id": "Q48_alt2",
-        "concept_id": "c48_typo_elif",
+        "concept_id": "seq48_fill_break",
         "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "تصحيح الخطأ الإملائي في كلمة elif",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "أي من الكلمات التالية هي الصيغة الصحيحة في لغة بايثون للشرط البديل؟",
-        "code": "",
-        "options": [
-          "elf",
-          "else if",
-          "elseif",
-          "elif"
-        ],
-        "correct_index": 3,
-        "explanation": "في بايثون تدمج الكلمتان في كلمة واحدة مختصرة هي elif."
-      }
-    ],
-    "c49_typo_int": [
-      {
-        "id": "Q49_alt1",
-        "concept_id": "c49_typo_int",
-        "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "تصحيح الخطأ الإملائي في دالة int",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "إكمال أمر الخروج من المتسلسلة",
         "is_essential": true,
         "type": "typing",
-        "question": "اكتب كلمة int الصحيحة في المربع:",
+        "question": "اكتب الأمر الذي يكسر حلقة while ويخرج منها:",
         "code": "",
-        "target_word": "int",
+        "target_word": "break",
         "accepted_answers": [
-          "int",
-          "int()"
+          "break"
         ],
-        "explanation": "تكتب i-n-t."
+        "explanation": "الأمر هو break."
+      }
+    ],
+    "seq49_missing_inc_line": [
+      {
+        "id": "Q49_alt1",
+        "concept_id": "seq49_missing_inc_line",
+        "part_id": "part5",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "اكتشاف السطر الناقص في المتسلسلة",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "الخطأ اللي بتفضل فيه اللوب شغالة للأبد بسبب نسيان زيادة العداد اسمه:",
+        "code": "",
+        "options": [
+          "Type Error",
+          "Break Loop",
+          "Infinite Loop (لوب لا نهائية)",
+          "Syntax Error"
+        ],
+        "correct_index": 2,
+        "explanation": "تسمى حلقة لا نهائية (Infinite Loop)."
       },
       {
         "id": "Q49_alt2",
-        "concept_id": "c49_typo_int",
+        "concept_id": "seq49_missing_inc_line",
         "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "تصحيح الخطأ الإملائي في دالة int",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "اكتشاف السطر الناقص في المتسلسلة",
         "is_essential": true,
         "type": "mcq",
-        "question": "الدالة المستخدمة لتحويل النص إلى رقم صحيح في بايثون هي:",
+        "question": "لو زودنا x = x + 1 تحت print(x)، آخر رقم يتطبع كام؟",
         "code": "",
         "options": [
-          "integer()",
-          "num()",
-          "number()",
-          "int()"
-        ],
-        "correct_index": 3,
-        "explanation": "الدالة المدمجة في بايثون هي int()."
-      }
-    ],
-    "c50_missing_quotes": [
-      {
-        "id": "Q50_alt1",
-        "concept_id": "c50_missing_quotes",
-        "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "نسيان علامات التنصيص حول النصوص الصريحة",
-        "is_essential": true,
-        "type": "mcq",
-        "question": "السطر الصحيح لتخزين كلمة ali في المتغير name هو:",
-        "code": "",
-        "options": [
-          "name = ali",
-          "name = \"ali\"",
-          "name = 'ali",
-          "name = ali()"
+          "6",
+          "5",
+          "4",
+          "1"
         ],
         "correct_index": 1,
-        "explanation": "أي نص صريح يجب أن يوضع بين علامات تنصيص مزدوجة أو مفردة \"ali\"."
+        "explanation": "هيمشي من 1 لحد 5 ويقف."
+      }
+    ],
+    "seq50_wrong_dir_countdown": [
+      {
+        "id": "Q50_alt1",
+        "concept_id": "seq50_wrong_dir_countdown",
+        "part_id": "part5",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "اكتشاف خطأ اتجاه العداد في العد التنازلي",
+        "is_essential": true,
+        "type": "mcq",
+        "question": "إيه التصحيح السليم لسطر x = x + 1 في الكود السابق؟",
+        "code": "",
+        "options": [
+          "x <= 1",
+          "x = 1",
+          "x = x - 1",
+          "x = x * 1"
+        ],
+        "correct_index": 2,
+        "explanation": "لازم ننقص 1 كل مرة: x = x - 1."
       },
       {
         "id": "Q50_alt2",
-        "concept_id": "c50_missing_quotes",
+        "concept_id": "seq50_wrong_dir_countdown",
         "part_id": "part5",
-        "part_title": "الجزء 5: اختبارات الكتابة واكتشاف الأخطاء المطبعية",
-        "topic": "نسيان علامات التنصيص حول النصوص الصريحة",
+        "part_title": "الجزء 5: صيد الأخطاء وكتابة كود المتسلسلات",
+        "topic": "اكتشاف خطأ اتجاه العداد في العد التنازلي",
         "is_essential": true,
         "type": "mcq",
-        "question": "لو كتبنا chips = cheese بدون علامات تنصيص، بايثون هيعتبر cheese إيه؟",
+        "question": "لو x بدأت بـ 10 ونفذنا x = x - 1 مرة واحدة، هتبقى كام؟",
         "code": "",
         "options": [
-          "هيعتبرها نص عادي",
-          "هيطبعها فوراً",
-          "هيمسحها",
-          "هيعتبرها اسم متغير تاني ويبحث عن قيمته"
+          "11",
+          "9",
+          "1",
+          "10"
         ],
-        "correct_index": 3,
-        "explanation": "أي كلمة بدون علامات تنصيص يعتبرها بايثون اسماً لمتغير أو دالة."
+        "correct_index": 1,
+        "explanation": "10 - 1 = 9."
       }
     ]
   }

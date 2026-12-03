@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Genie Tech — لوحة تحكم المعلم وبنك الأسئلة (Teacher Dashboard)</title>
+  <title>Genie Tech — لوحة تحكم المعلم (المتسلسلات بالـ While Loop)</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,6 +56,8 @@
       top: 0;
       z-index: 100;
       box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
     .dash-brand {
@@ -120,7 +122,7 @@
     .tab-btn.active { color: var(--purple); border-bottom-color: var(--purple); }
 
     .main-wrap {
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 0 auto;
       padding: 24px 20px;
     }
@@ -216,7 +218,7 @@
 
     .data-table th {
       background: #FAF7F2;
-      padding: 14px 18px;
+      padding: 14px 16px;
       font-size: 13px;
       font-weight: 900;
       color: var(--purple);
@@ -224,7 +226,7 @@
     }
 
     .data-table td {
-      padding: 14px 18px;
+      padding: 14px 16px;
       border-bottom: 1px solid var(--border);
       font-size: 14px;
       font-weight: 600;
@@ -377,12 +379,13 @@
           <h1 style="font-size: 17px; font-weight: 900; color: var(--purple);">Genie Tech</h1>
           <span class="badge-admin">👨‍🏫 لوحة تحكم المعلم</span>
         </div>
-        <p style="font-size: 12px; color: var(--text-muted); font-weight: 700;">متابعة إجابات الطلاب لحظياً بعد كل سؤال (Live Stream)</p>
+        <p style="font-size: 12px; color: var(--text-muted); font-weight: 700;">مراجعة المتسلسلات بالـ While Loop — متابعة حية لكل طالب</p>
       </div>
     </div>
 
-    <div style="display: flex; align-items: center; gap: 12px;">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
       <span class="tag-status tag-green" id="server-status-pill">🟢 متصل بالسيرفر المباشر (لايف)</span>
+      <button class="btn btn-gold" onclick="importSyncCodePrompt()">📋 استيراد كود طالب</button>
       <button class="btn btn-purple" onclick="refreshDashboardData()">🔄 تحديث الآن</button>
     </div>
   </header>
@@ -435,11 +438,11 @@
 
       <div class="filter-bar">
         <div>
-          <h2 style="font-size: 18px; font-weight: 900; color: var(--purple);">سجل محاولات وإجابات الطلاب الحية</h2>
-          <p style="font-size: 13px; color: var(--text-muted);">تصلك الإجابات والأخطاء لايف بعد كل سؤال يحله أي طالب دون الحاجة لضغط زر تسليم.</p>
+          <h2 style="font-size: 18px; font-weight: 900; color: var(--purple);">سجل محاولات وإجابات الطلاب (برقم التليفون)</h2>
+          <p style="font-size: 13px; color: var(--text-muted);">كل سؤال يحله الطالب يصل بالكامل مع كل الأسئلة السابقة، محفوظاً برقم التليفون.</p>
         </div>
         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-          <input type="text" id="student-search-input" class="search-input" placeholder="🔍 بحث باسم الطالب أو المجموعة..." oninput="filterStudentsTable()">
+          <input type="text" id="student-search-input" class="search-input" placeholder="🔍 بحث بالاسم، رقم التليفون، أو المجموعة..." oninput="filterStudentsTable()">
         </div>
       </div>
 
@@ -449,6 +452,7 @@
             <thead>
               <tr>
                 <th>اسم الطالب</th>
+                <th>رقم التليفون</th>
                 <th>المجموعة</th>
                 <th>الأسئلة المكتملة</th>
                 <th>دقة أول محاولة</th>
@@ -459,7 +463,7 @@
             </thead>
             <tbody id="students-table-body">
               <tr>
-                <td colspan="7" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                <td colspan="8" style="text-align: center; padding: 30px; color: var(--text-muted);">
                   جاري الاتصال بقناة البث المباشر وجلب بيانات الطلاب...
                 </td>
               </tr>
@@ -472,7 +476,7 @@
     <div id="tab-content-questions" style="display: none;">
       <div class="filter-bar">
         <div>
-          <h2 style="font-size: 18px; font-weight: 900; color: var(--purple);">بنك أسئلة بايثون (Python 101 & 102)</h2>
+          <h2 style="font-size: 18px; font-weight: 900; color: var(--purple);">بنك أسئلة المتسلسلات بالـ While Loop (150 سؤال)</h2>
           <p style="font-size: 13px; color: var(--text-muted);">يمكنك تعديل أي سؤال، كود، خيارات، أو شرح وتصدير النسخة المحدثة.</p>
         </div>
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
@@ -487,11 +491,11 @@
           <label style="font-weight: 800; font-size: 13px; color: var(--purple);">فلترة حسب الجزء:</label>
           <select id="qb-filter-part" class="search-input" style="width: auto;" onchange="renderQuestionsManager()">
             <option value="all">كل الأجزاء (1 - 5)</option>
-            <option value="part1">الجزء 1: المتغيرات ودوال الإدخال</option>
-            <option value="part2">الجزء 2: العمليات الحسابية والأنواع</option>
-            <option value="part3">الجزء 3: الجمل الشرطية واتخاذ القرار</option>
-            <option value="part4">الجزء 4: التكرار بالـ While Loops والعشوائي</option>
-            <option value="part5">الجزء 5: اختبارات الكتابة وصيد الأخطاء</option>
+            <option value="part1">الجزء 1: أساسيات المتسلسلات التصاعدية</option>
+            <option value="part2">الجزء 2: التنازلية والضرب والقسمة</option>
+            <option value="part3">الجزء 3: تجميع المتسلسلات والعدادات</option>
+            <option value="part4">الجزء 4: المتسلسلات مع الشروط و break</option>
+            <option value="part5">الجزء 5: صيد الأخطاء وكتابة الكود</option>
           </select>
 
           <label style="font-weight: 800; font-size: 13px; color: var(--purple); margin-right: 12px;">نوع السؤال:</label>
@@ -516,7 +520,7 @@
       <div class="modal-header">
         <div>
           <h2 style="font-size: 20px; font-weight: 900; color: var(--purple);" id="modal-student-name">تفاصيل أداء الطالب</h2>
-          <span style="font-size: 13px; color: var(--text-muted);" id="modal-student-meta">المجموعة ووقت التسليم</span>
+          <span style="font-size: 13px; color: var(--text-muted);" id="modal-student-meta">رقم التليفون والمجموعة</span>
         </div>
         <button class="close-btn" onclick="closeInspectModal()">&times;</button>
       </div>
@@ -596,20 +600,30 @@
   <script src="questions_data.js"></script>
 
   <script>
-    const SYNC_TOPIC = 'genietech_python_rev_sub_8923';
+    const SYNC_TOPIC = 'genietech_py_seq_v3_9941';
     const SYNC_URL = `https://ntfy.sh/${SYNC_TOPIC}`;
-    const TEACHER_CACHE_KEY = 'genie_teacher_students_cache_v1';
+    const TEACHER_CACHE_KEY = 'genie_teacher_seq_cache_v3';
 
     let studentsMap = {};
     let activeEditingQId = null;
+
+    function buildQuestionsLookup() {
+      const map = {};
+      if (typeof REVISION_DATA !== 'undefined') {
+        REVISION_DATA.essential_questions.forEach(q => { map[q.id] = q; });
+        Object.values(REVISION_DATA.adaptive_bank).forEach(arr => {
+          arr.forEach(q => { map[q.id] = q; });
+        });
+      }
+      return map;
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
       loadTeacherCache();
       loadLocalStorageStudents();
       refreshDashboardData();
       initRealtimeListener();
-      // Safety periodic refresh every 20 seconds
-      setInterval(refreshDashboardData, 20000);
+      setInterval(refreshDashboardData, 15000);
     });
 
     function loadTeacherCache() {
@@ -631,10 +645,10 @@
     function loadLocalStorageStudents() {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k && k.startsWith('genie_python_rev_st_')) {
+        if (k && k.startsWith('genie_seq_v3_st_')) {
           try {
             const data = JSON.parse(localStorage.getItem(k));
-            if (data && data.studentInfo && data.studentInfo.name) {
+            if (data && data.studentInfo && data.studentInfo.phone) {
               mergeFullStudentData(data);
             }
           } catch(e) {}
@@ -643,50 +657,63 @@
       renderDashboard();
     }
 
+    function expandCompactLog(compactLog) {
+      const qMap = buildQuestionsLookup();
+      const letters = ['أ', 'ب', 'ج', 'د'];
+      const fullLog = {};
+
+      Object.keys(compactLog || {}).forEach(qid => {
+        const c = compactLog[qid];
+        const qInfo = qMap[qid];
+        const readableAttempts = (c.a || []).map(item => {
+          if (item === 'TO') return '⏰ انتهى الوقت (90 ثانية)';
+          if (typeof item === 'number' && qInfo && qInfo.options && qInfo.options[item] !== undefined) {
+            return `${letters[item] || item}: ${qInfo.options[item]}`;
+          }
+          return String(item);
+        });
+        fullLog[qid] = {
+          attempts: readableAttempts,
+          correct: !!c.c,
+          firstTry: !!c.f,
+          timedOut: !!c.to
+        };
+      });
+      return fullLog;
+    }
+
     function mergeIncomingPayload(payload) {
       if (!payload) return null;
 
-      // Format v2: compact per-question delta event
-      if (payload.v === 2 && payload.name) {
-        const stName = payload.name.trim();
-        if (!studentsMap[stName]) {
-          studentsMap[stName] = {
-            studentInfo: { name: stName, group: payload.group || 'غير محدد' },
-            totalMistakes: 0,
-            answeredCount: 0,
-            firstTryCount: 0,
-            attemptsLog: {},
-            lastUpdated: payload.lastUpdated || new Date().toISOString()
+      // Format v3: Full compact state keyed by phone
+      if (payload.v === 3 && payload.phone) {
+        const phoneKey = String(payload.phone).trim();
+        const existing = studentsMap[phoneKey];
+        const expandedLog = expandCompactLog(payload.log || {});
+        const mergedLog = Object.assign({}, existing ? existing.attemptsLog : {}, expandedLog);
+
+        const incomingTs = new Date(payload.ts || 0).getTime();
+        const existingTs = existing ? new Date(existing.lastUpdated || 0).getTime() : -1;
+
+        if (!existing || incomingTs >= existingTs || Object.keys(mergedLog).length >= Object.keys(existing.attemptsLog || {}).length) {
+          studentsMap[phoneKey] = {
+            studentInfo: {
+              phone: phoneKey,
+              name: (payload.name || (existing && existing.studentInfo.name) || 'طالب').trim(),
+              group: (payload.group && payload.group !== 'غير محدد') ? payload.group : ((existing && existing.studentInfo.group) || 'غير محدد')
+            },
+            totalMistakes: Math.max(payload.m || 0, existing ? (existing.totalMistakes || 0) : 0),
+            answeredCount: Object.values(mergedLog).filter(a => a && a.correct).length,
+            firstTryCount: Object.values(mergedLog).filter(a => a && a.firstTry).length,
+            attemptsLog: mergedLog,
+            lastUpdated: payload.ts || new Date().toISOString()
           };
+          saveTeacherCache();
         }
-
-        const st = studentsMap[stName];
-        if (payload.group && payload.group !== 'غير محدد') {
-          st.studentInfo.group = payload.group;
-        }
-        if (payload.qid && payload.att) {
-          st.attemptsLog[payload.qid] = payload.att;
-        }
-
-        const incomingTs = new Date(payload.lastUpdated || 0).getTime();
-        const existingTs = new Date(st.lastUpdated || 0).getTime();
-        if (incomingTs >= existingTs) {
-          st.totalMistakes = payload.totalMistakes !== undefined ? payload.totalMistakes : st.totalMistakes;
-          st.answeredCount = payload.answeredCount !== undefined ? payload.answeredCount : Object.keys(st.attemptsLog).length;
-          st.firstTryCount = payload.firstTryCount !== undefined ? payload.firstTryCount : st.firstTryCount;
-          st.lastUpdated = payload.lastUpdated || st.lastUpdated;
-        } else {
-          // Recalculate from merged attemptsLog if out-of-order
-          st.answeredCount = Object.values(st.attemptsLog).filter(a => a && a.correct).length;
-          st.firstTryCount = Object.values(st.attemptsLog).filter(a => a && a.firstTry).length;
-        }
-
-        saveTeacherCache();
-        return stName;
+        return studentsMap[phoneKey].studentInfo.name;
       }
 
-      // Legacy full-state format
-      if (payload.studentInfo && payload.studentInfo.name) {
+      if (payload.studentInfo && payload.studentInfo.phone) {
         return mergeFullStudentData(payload);
       }
 
@@ -694,44 +721,39 @@
     }
 
     function mergeFullStudentData(data) {
-      const stName = data.studentInfo.name.trim();
-      const existing = studentsMap[stName];
-      const incomingCount = Object.keys(data.attemptsLog || {}).length;
-      const existingCount = existing ? Object.keys(existing.attemptsLog || {}).length : -1;
+      const phoneKey = String(data.studentInfo.phone).trim();
+      const existing = studentsMap[phoneKey];
+      const mergedLog = Object.assign({}, existing ? existing.attemptsLog : {}, data.attemptsLog || {});
 
-      if (!existing || incomingCount >= existingCount) {
-        studentsMap[stName] = {
-          studentInfo: { name: stName, group: data.studentInfo.group || 'غير محدد' },
-          totalMistakes: data.totalMistakes || 0,
-          answeredCount: data.answeredCount || Object.values(data.attemptsLog || {}).filter(a => a && a.correct).length,
-          firstTryCount: data.firstTryCount || Object.values(data.attemptsLog || {}).filter(a => a && a.firstTry).length,
-          attemptsLog: Object.assign({}, existing ? existing.attemptsLog : {}, data.attemptsLog || {}),
-          lastUpdated: data.lastUpdated || new Date().toISOString()
-        };
-        saveTeacherCache();
-      }
-      return stName;
+      studentsMap[phoneKey] = {
+        studentInfo: {
+          phone: phoneKey,
+          name: (data.studentInfo.name || 'طالب').trim(),
+          group: data.studentInfo.group || 'غير محدد'
+        },
+        totalMistakes: Math.max(data.totalMistakes || 0, existing ? (existing.totalMistakes || 0) : 0),
+        answeredCount: Object.values(mergedLog).filter(a => a && a.correct).length,
+        firstTryCount: Object.values(mergedLog).filter(a => a && a.firstTry).length,
+        attemptsLog: mergedLog,
+        lastUpdated: data.lastUpdated || new Date().toISOString()
+      };
+      saveTeacherCache();
+      return studentsMap[phoneKey].studentInfo.name;
     }
 
     function processNtfyMessageObj(msgObj) {
-      if (!msgObj) return;
-
-      // Case 1: Inline JSON in msgObj.message
+      if (!msgObj) return null;
       if (msgObj.message && msgObj.message.trim().startsWith('{')) {
         try {
           const payload = JSON.parse(msgObj.message);
-          const updatedName = mergeIncomingPayload(payload);
-          if (updatedName) return updatedName;
+          return mergeIncomingPayload(payload);
         } catch(e) {}
       }
-
-      // Case 2: Large legacy message turned into attachment file by ntfy.sh
       if (msgObj.attachment && msgObj.attachment.url) {
         fetch(msgObj.attachment.url)
           .then(r => r.json())
           .then(payload => {
-            const updatedName = mergeIncomingPayload(payload);
-            if (updatedName) renderDashboard();
+            if (mergeIncomingPayload(payload)) renderDashboard();
           })
           .catch(() => {});
       }
@@ -751,12 +773,10 @@
             }
           } catch(e) {}
         };
-
         sse.onerror = () => {
           document.getElementById('server-status-pill').className = 'tag-status tag-yellow';
           document.getElementById('server-status-pill').innerText = '🟡 متصل (وضع الاستطلاع الدوري)';
         };
-
         sse.onopen = () => {
           document.getElementById('server-status-pill').className = 'tag-status tag-green';
           document.getElementById('server-status-pill').innerText = '🟢 متصل بالبث المباشر (لايف)';
@@ -796,12 +816,29 @@
               } catch(e) {}
             }
           });
-
           renderDashboard();
         })
         .catch(() => {
           loadLocalStorageStudents();
         });
+    }
+
+    function importSyncCodePrompt() {
+      const code = prompt('الصق كود التقرير المنسوخ من الطالب هنا:');
+      if (!code || !code.trim()) return;
+      try {
+        const jsonStr = decodeURIComponent(escape(atob(code.trim())));
+        const payload = JSON.parse(jsonStr);
+        const name = mergeIncomingPayload(payload);
+        if (name) {
+          renderDashboard();
+          alert(`✔ تم استيراد بيانات الطالب (${name}) بنجاح!`);
+        } else {
+          alert('❌ الكود غير صالح.');
+        }
+      } catch(e) {
+        alert('❌ تعذر قراءة الكود، تأكد من نسخه بالكامل.');
+      }
     }
 
     function switchTab(tab) {
@@ -846,14 +883,15 @@
       const allStudents = Object.values(studentsMap);
       const filtered = allStudents.filter(s => {
         const name = (s.studentInfo && s.studentInfo.name) || '';
+        const phone = (s.studentInfo && s.studentInfo.phone) || '';
         const group = (s.studentInfo && s.studentInfo.group) || '';
-        return name.toLowerCase().includes(query) || group.toLowerCase().includes(query);
+        return name.toLowerCase().includes(query) || phone.includes(query) || group.toLowerCase().includes(query);
       });
 
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="7" style="text-align: center; padding: 30px; color: var(--text-muted);">
+            <td colspan="8" style="text-align: center; padding: 30px; color: var(--text-muted);">
               لا توجد نتائج مطابقة للبحث أو لم يبدأ أي طالب بعد.
             </td>
           </tr>
@@ -865,9 +903,10 @@
 
       filtered.forEach(s => {
         const tr = document.createElement('tr');
+        const stPhone = (s.studentInfo && s.studentInfo.phone) || '';
         const stName = (s.studentInfo && s.studentInfo.name) || 'طالب';
         const stGroup = (s.studentInfo && s.studentInfo.group) || 'غير محدد';
-        const answered = s.answeredCount || Object.keys(s.attemptsLog || {}).length || 0;
+        const answered = s.answeredCount || Object.values(s.attemptsLog || {}).filter(a => a && a.correct).length || 0;
         const accuracy = (answered > 0) ? Math.round(((s.firstTryCount || 0) / answered) * 100) : 0;
         const timeAgo = formatTimeAgo(s.lastUpdated);
 
@@ -875,6 +914,12 @@
         tdName.style.fontWeight = '800';
         tdName.style.color = 'var(--purple)';
         tdName.textContent = stName;
+
+        const tdPhone = document.createElement('td');
+        tdPhone.style.fontFamily = "'JetBrains Mono', monospace";
+        tdPhone.style.direction = 'ltr';
+        tdPhone.style.textAlign = 'right';
+        tdPhone.textContent = stPhone;
 
         const tdGroup = document.createElement('td');
         const spanGroup = document.createElement('span');
@@ -907,10 +952,11 @@
         btn.style.fontSize = '12px';
         btn.style.padding = '6px 12px';
         btn.textContent = '🔍 تفاصيل الأداء';
-        btn.addEventListener('click', () => inspectStudentDetails(stName));
+        btn.addEventListener('click', () => inspectStudentDetails(stPhone));
         tdAction.appendChild(btn);
 
         tr.appendChild(tdName);
+        tr.appendChild(tdPhone);
         tr.appendChild(tdGroup);
         tr.appendChild(tdAns);
         tr.appendChild(tdAcc);
@@ -930,27 +976,24 @@
       return `منذ ${Math.floor(diffSec/86400)} يوم`;
     }
 
-    function inspectStudentDetails(studentName) {
-      const studentData = studentsMap[studentName];
+    function inspectStudentDetails(phoneKey) {
+      const studentData = studentsMap[phoneKey];
       if (!studentData) return;
 
-      document.getElementById('modal-student-name').innerText = `تفاصيل أداء الطالب: ${studentName}`;
-      document.getElementById('modal-student-meta').innerText = `المجموعة: ${(studentData.studentInfo && studentData.studentInfo.group) || 'غير محدد'} | آخر نشاط: ${formatTimeAgo(studentData.lastUpdated)}`;
+      const stName = studentData.studentInfo.name;
+      const stPhone = studentData.studentInfo.phone;
+      const stGroup = studentData.studentInfo.group || 'غير محدد';
+
+      document.getElementById('modal-student-name').innerText = `تفاصيل أداء الطالب: ${stName}`;
+      document.getElementById('modal-student-meta').innerText = `📱 ${stPhone} | المجموعة: ${stGroup} | آخر نشاط: ${formatTimeAgo(studentData.lastUpdated)}`;
 
       const modalList = document.getElementById('modal-questions-list');
       modalList.innerHTML = '';
 
       const log = studentData.attemptsLog || {};
-      const questionsMap = {};
+      const questionsMap = buildQuestionsLookup();
 
-      if (typeof REVISION_DATA !== 'undefined') {
-        REVISION_DATA.essential_questions.forEach(q => { questionsMap[q.id] = q; });
-        Object.values(REVISION_DATA.adaptive_bank).forEach(arr => {
-          arr.forEach(q => { questionsMap[q.id] = q; });
-        });
-      }
-
-      const qIds = Object.keys(log);
+      const qIds = Object.keys(log).sort();
       if (qIds.length === 0) {
         modalList.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 20px;">لم يقم الطالب بحل أي سؤال بعد.</div>';
         document.getElementById('inspect-modal').style.display = 'flex';
@@ -994,8 +1037,8 @@
         }
 
         item.innerHTML = `
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <span style="font-weight: 900; color: var(--purple);">سؤال ${index + 1}: ${qInfo.question}</span>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+            <span style="font-weight: 900; color: var(--purple);">${qId} — ${qInfo.question}</span>
             ${statusBadge}
           </div>
           ${qInfo.code ? `<div class="code-preview"></div>` : ''}

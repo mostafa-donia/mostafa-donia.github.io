@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Genie Tech — منصة المراجعة التفاعلية الشاملة (Python 101 & 102)</title>
+  <title>Genie Tech — مراجعة المتسلسلات بالـ While Loop</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,6 +58,8 @@
       top: 0;
       z-index: 100;
       box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
     .header-brand {
@@ -175,7 +177,7 @@
       border: 2px solid var(--border);
       border-radius: 10px;
       margin-top: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       background: #FAF9F6;
       transition: border-color 0.2s;
     }
@@ -183,6 +185,15 @@
       outline: none;
       border-color: var(--purple);
       background: #FFFFFF;
+    }
+
+    .input-error {
+      color: var(--red);
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: -8px;
+      margin-bottom: 12px;
+      display: none;
     }
 
     .resume-box {
@@ -254,6 +265,37 @@
       margin-bottom: 16px;
       flex-wrap: wrap;
       gap: 10px;
+    }
+
+    /* Timer Badge */
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 900;
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--purple-light);
+      color: var(--purple);
+      border: 2px solid var(--purple);
+      transition: all 0.25s;
+    }
+    .timer-pill.warning {
+      background: var(--gold-light);
+      color: var(--gold-dark);
+      border-color: var(--gold);
+    }
+    .timer-pill.danger {
+      background: var(--red-light);
+      color: var(--red);
+      border-color: var(--red);
+      animation: pulseTimer 0.8s infinite;
+    }
+    @keyframes pulseTimer {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
     }
 
     .badge-tag {
@@ -443,13 +485,12 @@
 </head>
 <body>
 
-  <!-- Top Header -->
   <header class="top-header">
     <div class="header-brand">
       <img src="logo.png" alt="Genie Tech Logo" class="header-logo" onerror="this.style.display='none'">
       <div>
         <h1 style="font-size: 16px; font-weight: 900; color: var(--purple);">Genie Tech</h1>
-        <p style="font-size: 11px; color: var(--gold-dark); font-weight: 700;">مراجعة Python 101 & 102 الشاملة</p>
+        <p style="font-size: 11px; color: var(--gold-dark); font-weight: 700;">تحدي المتسلسلات بالـ While Loop (90 ثانية / سؤال)</p>
       </div>
     </div>
 
@@ -464,14 +505,14 @@
 
   <main class="container">
 
-    <!-- Screen 1: Welcome & Name Input -->
+    <!-- Screen 1: Phone Login & Name -->
     <section id="screen-welcome" class="card">
       <div style="text-align: center; margin-bottom: 24px;">
-        <span style="font-size: 40px; display: block; margin-bottom: 10px;">🚀</span>
-        <h2 style="font-size: 24px; font-weight: 900; color: var(--purple);">مرحباً بك في مراجعة بايثون التفاعلية!</h2>
+        <span style="font-size: 40px; display: block; margin-bottom: 10px;">⏱️</span>
+        <h2 style="font-size: 24px; font-weight: 900; color: var(--purple);">مراجعة المتسلسلات بالـ While Loop</h2>
         <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">
-          المراجعة مكونة من 50 سؤالاً أساسياً مقسمة إلى 5 أجزاء لتثبيت مفاهيم Python 101 & 102.<br>
-          كل إجابة تختارها تُحفظ وترسل إلى لوحة تحكم المعلم فوراً بعد كل سؤال!
+          50 سؤالاً جديداً على المتسلسلات (Sequences) بالـ while loop — كل سؤال له <strong>تيمر 90 ثانية</strong>!<br>
+          سجل دخولك برقم التليفون (11 رقم على الأقل) لحفظ إجاباتك ومتابعتها مع المعلم في أي وقت.
         </p>
       </div>
 
@@ -481,8 +522,12 @@
           <div id="resume-notice-desc" style="font-size: 13px;">تم استرجاع تقدمك السابق بنجاح.</div>
         </div>
 
+        <label style="font-weight: 800; font-size: 14px; color: var(--purple);">رقم التليفون (11 رقم على الأقل):</label>
+        <input type="tel" id="input-student-phone" class="input-field" style="direction: ltr; text-align: left; font-family: 'JetBrains Mono', monospace;" placeholder="01012345678" inputmode="numeric" oninput="onPhoneInput()">
+        <div id="phone-error-msg" class="input-error">❌ رقم التليفون غير صحيح! يجب إدخال 11 رقم على الأقل (أرقام فقط).</div>
+
         <label style="font-weight: 800; font-size: 14px; color: var(--purple);">اسمك ثلاثي (كما هو مسجل في Genie Tech):</label>
-        <input type="text" id="input-student-name" class="input-field" placeholder="مثال: أحمد محمد علي" autocomplete="name" oninput="checkExistingStudentName()">
+        <input type="text" id="input-student-name" class="input-field" placeholder="مثال: أحمد محمد علي" autocomplete="name">
 
         <label style="font-weight: 800; font-size: 14px; color: var(--purple);">المجموعة / اليوم:</label>
         <input type="text" id="input-student-group" class="input-field" placeholder="مثال: Python 102 (السبت) أو Nov 11">
@@ -497,10 +542,13 @@
     <section id="screen-parts" class="card" style="display: none;">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
         <div>
-          <h2 style="font-size: 20px; font-weight: 900; color: var(--purple);">خريطة أجزاء المراجعة (5 أجزاء)</h2>
-          <p style="font-size: 13px; color: var(--text-muted);">اختر الجزء الذي ترغب في حله. يمكنك حل الأسئلة على فترات، وإجاباتك تظهر للمعلم أولاً بأول.</p>
+          <h2 style="font-size: 20px; font-weight: 900; color: var(--purple);">خريطة أجزاء المتسلسلات (5 أجزاء)</h2>
+          <p style="font-size: 13px; color: var(--text-muted);">كل سؤال له 90 ثانية، وإجاباتك بتوصل للمعلم تلقائياً بعد كل سؤال.</p>
         </div>
-        <div style="display: flex; gap: 8px;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-outline" style="font-size: 13px; padding: 6px 14px;" onclick="copySyncCode()">
+            📋 نسخ كود التقرير
+          </button>
           <button class="btn btn-outline" style="font-size: 13px; padding: 6px 14px;" onclick="switchStudentAccount()">
             👤 تبديل الطالب
           </button>
@@ -521,8 +569,9 @@
           <span class="badge-tag badge-essential" id="q-badge-type">سؤال أساسي</span>
           <span style="font-size: 13px; color: var(--text-muted); font-weight: 700; margin-right: 8px;" id="q-part-label">الجزء 1</span>
         </div>
-        <div style="font-size: 13px; font-weight: 800; color: var(--purple);" id="q-counter">
-          سؤال 1 من 10
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="timer-pill" id="question-timer-pill">⏱️ 01:30</div>
+          <div style="font-size: 13px; font-weight: 800; color: var(--purple);" id="q-counter">سؤال 1 من 10</div>
         </div>
       </div>
 
@@ -568,7 +617,7 @@
     <!-- Screen 4: Final Report -->
     <section id="screen-report" class="card" style="display: none; text-align: center;">
       <span style="font-size: 50px; display: block; margin-bottom: 12px;">🎉</span>
-      <h2 style="font-size: 24px; font-weight: 900; color: var(--purple);">ألف مبروك! أنهيت المراجعة بنجاح</h2>
+      <h2 style="font-size: 24px; font-weight: 900; color: var(--purple);">ألف مبروك! أنهيت مراجعة المتسلسلات بنجاح</h2>
       <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">
         تم تسجيل جميع إجاباتك ومحاولاتك في لوحة تحكم المعلم بنجاح تام.
       </p>
@@ -596,8 +645,11 @@
         <button class="btn btn-purple" onclick="sendReportWhatsApp()">
           📲 إرسال التقرير للمعلم عبر واتساب
         </button>
+        <button class="btn btn-outline" onclick="copySyncCode()">
+          📋 نسخ كود التقرير
+        </button>
         <button class="btn btn-gold" onclick="backToPartsMenu()">
-          📋 متابعة باقي الأجزاء
+          📋 مراجعة الأجزاء
         </button>
       </div>
     </section>
@@ -607,11 +659,12 @@
   <script src="questions_data.js"></script>
 
   <script>
-    const SYNC_TOPIC = 'genietech_python_rev_sub_8923';
+    const SYNC_TOPIC = 'genietech_py_seq_v3_9941';
     const SYNC_URL = `https://ntfy.sh/${SYNC_TOPIC}`;
-    const PENDING_QUEUE_KEY = 'genie_pending_sync_v2';
+    const PENDING_QUEUE_KEY = 'genie_seq_pending_v3';
+    const QUESTION_TIME_SEC = 90;
 
-    let studentInfo = { name: '', group: '' };
+    let studentInfo = { phone: '', name: '', group: '' };
     let totalMistakes = 0;
     let attemptsLog = {};
     let partsCompleted = {};
@@ -619,72 +672,87 @@
     let queue = [];
     let currentIndex = 0;
 
+    let timerInterval = null;
+    let secondsLeft = QUESTION_TIME_SEC;
+    let syncTimeout = null;
+
     const PARTS_META = [
-      { id: 1, part_id: 'part1', title: 'المتغيرات والطباعة ودوال الإدخال', desc: 'Variables, print, input, data types (10 أسئلة)' },
-      { id: 2, part_id: 'part2', title: 'العمليات الحسابية والأنواع والتحويل', desc: 'Arithmetic, //, %, concatenation & types (10 أسئلة)' },
-      { id: 3, part_id: 'part3', title: 'الجمل الشرطية واتخاذ القرار', desc: 'If, elif, else & comparisons (10 أسئلة)' },
-      { id: 4, part_id: 'part4', title: 'التكرار بالـ While Loops والمكتبات', desc: 'While loop, counters, break & random (10 أسئلة)' },
-      { id: 5, part_id: 'part5', title: 'اختبارات الكتابة وصيد الأخطاء المطبعية', desc: 'Typo hunting, colons & fixing bugs (10 أسئلة)' }
+      { id: 1, part_id: 'part1', title: 'أساسيات المتسلسلات التصاعدية بالـ while', desc: 'العد من 0 أو 1، القفز بـ 2 و 3 و 5 و 10، والفرق بين < و <=' },
+      { id: 2, part_id: 'part2', title: 'المتسلسلات التنازلية والضرب والقسمة', desc: 'العد التنازلي (-)، الضرب (* 2, * 3, * 10)، والقسمة (// 2)' },
+      { id: 3, part_id: 'part3', title: 'تجميع المتسلسلات والعدادات (s = s + x)', desc: 'مجموع المتسلسلة، حاصل الضرب، حساب عدد اللفات' },
+      { id: 4, part_id: 'part4', title: 'المتسلسلات مع الشروط و break', desc: 'إيقاف اللوب بـ break، الزوجي والفردي، والمضاعفات' },
+      { id: 5, part_id: 'part5', title: 'صيد الأخطاء وكتابة كود المتسلسلات', desc: 'تصحيح الأخطاء الإملائية، النقطتين (:), وخطوات المتسلسلة' }
     ];
 
-    function getStorageKey(name) {
-      const clean = (name || '').trim().toLowerCase().replace(/\s+/g, '_');
-      return clean ? `genie_python_rev_st_${clean}` : 'genie_python_rev_state_v1';
+    function normalizePhone(raw) {
+      const arabicNums = '٠١٢٣٤٥٦٧٨٩';
+      let converted = (raw || '').replace(/[٠-٩]/g, d => arabicNums.indexOf(d));
+      return converted.replace(/[^0-9]/g, '');
+    }
+
+    function getStorageKey(phone) {
+      return `genie_seq_v3_st_${normalizePhone(phone)}`;
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       flushPendingQueue();
-      const lastStudentName = localStorage.getItem('genie_last_active_student');
-      if (lastStudentName) {
-        document.getElementById('input-student-name').value = lastStudentName;
-        loadStudentState(lastStudentName);
+      const lastPhone = localStorage.getItem('genie_seq_v3_last_phone');
+      if (lastPhone && lastPhone.length >= 11) {
+        document.getElementById('input-student-phone').value = lastPhone;
+        loadStudentState(lastPhone);
       }
     });
 
-    function checkExistingStudentName() {
-      const name = document.getElementById('input-student-name').value.trim();
+    function onPhoneInput() {
+      const inp = document.getElementById('input-student-phone');
+      const digits = normalizePhone(inp.value);
+      const errEl = document.getElementById('phone-error-msg');
       const noticeBox = document.getElementById('resume-notice');
       const startBtn = document.getElementById('btn-start-action');
 
-      if (!name) {
-        noticeBox.style.display = 'none';
-        startBtn.innerText = 'ابدأ المراجعة الآن 🎯';
-        return;
+      if (digits.length > 0 && digits.length < 11) {
+        errEl.style.display = 'block';
+      } else {
+        errEl.style.display = 'none';
       }
 
-      const key = getStorageKey(name);
-      const saved = localStorage.getItem(key);
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          const answered = Object.keys(parsed.attemptsLog || {}).length;
-          document.getElementById('resume-notice-title').innerText = `👋 أهلاً بك مجدداً يا ${name}!`;
-          document.getElementById('resume-notice-desc').innerText = `تم استرجاع تقدمك السابق بنجاح (${answered} سؤال مجاب، و ${parsed.totalMistakes || 0} أخطاء). يمكنك المتابعة من حيث توقفت.`;
-          noticeBox.style.display = 'block';
-          startBtn.innerText = 'استكمال المراجعة 🎯';
-          if (parsed.studentInfo && parsed.studentInfo.group && !document.getElementById('input-student-group').value) {
-            document.getElementById('input-student-group').value = parsed.studentInfo.group;
-          }
-          return;
-        } catch(e) {}
+      if (digits.length >= 11) {
+        const saved = localStorage.getItem(getStorageKey(digits));
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            const answered = Object.values(parsed.attemptsLog || {}).filter(a => a && a.correct).length;
+            document.getElementById('resume-notice-title').innerText = `👋 أهلاً بك مجدداً يا ${parsed.studentInfo.name}!`;
+            document.getElementById('resume-notice-desc').innerText = `تم استرجاع تقدمك السابق (${answered} سؤال مجاب، و ${parsed.totalMistakes || 0} أخطاء).`;
+            noticeBox.style.display = 'block';
+            startBtn.innerText = 'استكمال المراجعة 🎯';
+            if (parsed.studentInfo.name && !document.getElementById('input-student-name').value) {
+              document.getElementById('input-student-name').value = parsed.studentInfo.name;
+            }
+            if (parsed.studentInfo.group && !document.getElementById('input-student-group').value) {
+              document.getElementById('input-student-group').value = parsed.studentInfo.group;
+            }
+            return;
+          } catch(e) {}
+        }
       }
 
       noticeBox.style.display = 'none';
       startBtn.innerText = 'ابدأ المراجعة الآن 🎯';
     }
 
-    function loadStudentState(name) {
-      const key = getStorageKey(name);
-      const saved = localStorage.getItem(key);
+    function loadStudentState(phone) {
+      const digits = normalizePhone(phone);
+      const saved = localStorage.getItem(getStorageKey(digits));
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          studentInfo = parsed.studentInfo || { name: name, group: '' };
+          studentInfo = parsed.studentInfo || { phone: digits, name: '', group: '' };
           totalMistakes = parsed.totalMistakes || 0;
           attemptsLog = parsed.attemptsLog || {};
           partsCompleted = parsed.partsCompleted || {};
 
-          if (studentInfo.name) {
+          if (studentInfo.phone && studentInfo.name) {
             updateHeaderUserBadge();
             showPartsScreen();
           }
@@ -692,15 +760,45 @@
       }
     }
 
-    function saveStudentState(changedQId = null) {
-      if (!studentInfo.name) return;
+    function buildCompactNetworkPayload() {
+      const compactLog = {};
+      Object.keys(attemptsLog).forEach(qid => {
+        const att = attemptsLog[qid];
+        if (!att) return;
+        compactLog[qid] = {
+          a: att.idxAttempts || att.attempts || [],
+          c: att.correct ? 1 : 0,
+          f: att.firstTry ? 1 : 0,
+          to: att.timedOut ? 1 : 0
+        };
+      });
 
-      const answeredCount = Object.keys(attemptsLog).filter(k => attemptsLog[k] && attemptsLog[k].correct).length;
+      const answeredCount = Object.values(attemptsLog).filter(a => a && a.correct).length;
+      const firstTryCount = Object.values(attemptsLog).filter(a => a && a.firstTry).length;
+
+      return {
+        v: 3,
+        phone: studentInfo.phone,
+        name: studentInfo.name,
+        group: studentInfo.group || 'غير محدد',
+        m: totalMistakes,
+        ac: answeredCount,
+        fc: firstTryCount,
+        log: compactLog,
+        ts: new Date().toISOString()
+      };
+    }
+
+    function saveStudentState(immediate = false) {
+      if (!studentInfo.phone || !studentInfo.name) return;
+
+      const answeredCount = Object.values(attemptsLog).filter(a => a && a.correct).length;
       const firstTryCount = Object.values(attemptsLog).filter(a => a && a.firstTry).length;
       const nowIso = new Date().toISOString();
 
       const fullState = {
         studentInfo: {
+          phone: studentInfo.phone,
           name: studentInfo.name,
           group: studentInfo.group || 'غير محدد'
         },
@@ -712,29 +810,20 @@
         lastUpdated: nowIso
       };
 
-      const key = getStorageKey(studentInfo.name);
-      localStorage.setItem(key, JSON.stringify(fullState));
-      localStorage.setItem('genie_last_active_student', studentInfo.name);
-      localStorage.setItem('genie_python_rev_state_v1', JSON.stringify(fullState));
+      localStorage.setItem(getStorageKey(studentInfo.phone), JSON.stringify(fullState));
+      localStorage.setItem('genie_seq_v3_last_phone', studentInfo.phone);
 
-      // Build compact event (< 350 bytes) so ntfy NEVER turns it into a file attachment!
-      const compactEvent = {
-        v: 2,
-        type: changedQId ? 'answer' : 'login',
-        name: studentInfo.name,
-        group: studentInfo.group || 'غير محدد',
-        qid: changedQId,
-        att: changedQId ? attemptsLog[changedQId] : null,
-        totalMistakes: totalMistakes,
-        answeredCount: answeredCount,
-        firstTryCount: firstTryCount,
-        lastUpdated: nowIso
-      };
-
-      sendCompactEvent(compactEvent);
+      const compactPayload = buildCompactNetworkPayload();
+      if (immediate) {
+        if (syncTimeout) clearTimeout(syncTimeout);
+        sendSyncPayload(compactPayload);
+      } else {
+        if (syncTimeout) clearTimeout(syncTimeout);
+        syncTimeout = setTimeout(() => sendSyncPayload(compactPayload), 150);
+      }
     }
 
-    function sendCompactEvent(evt) {
+    function sendSyncPayload(payload) {
       const badge = document.getElementById('cloud-status-badge');
       if (badge) {
         badge.className = 'cloud-pill syncing';
@@ -745,10 +834,10 @@
         method: 'POST',
         keepalive: true,
         headers: {
-          'Title': `Genie: ${evt.name}`,
+          'Title': `Genie: ${payload.name} (${payload.phone})`,
           'Tags': 'student'
         },
-        body: JSON.stringify(evt)
+        body: JSON.stringify(payload)
       })
       .then(res => {
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -759,7 +848,7 @@
         flushPendingQueue();
       })
       .catch(() => {
-        queuePendingEvent(evt);
+        localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(payload));
         if (badge) {
           badge.className = 'cloud-pill';
           badge.innerText = '🟡 محفوظ محلياً وسيعاد الإرسال';
@@ -767,29 +856,21 @@
       });
     }
 
-    function queuePendingEvent(evt) {
-      try {
-        const list = JSON.parse(localStorage.getItem(PENDING_QUEUE_KEY) || '[]');
-        list.push(evt);
-        localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(list.slice(-50)));
-      } catch(e) {}
-    }
-
     function flushPendingQueue() {
       try {
-        const list = JSON.parse(localStorage.getItem(PENDING_QUEUE_KEY) || '[]');
-        if (list.length === 0) return;
-        localStorage.removeItem(PENDING_QUEUE_KEY);
-        list.forEach((evt, idx) => {
-          setTimeout(() => {
-            fetch(SYNC_URL, {
-              method: 'POST',
-              keepalive: true,
-              headers: { 'Title': `Genie Retry: ${evt.name}` },
-              body: JSON.stringify(evt)
-            }).catch(() => queuePendingEvent(evt));
-          }, idx * 250);
-        });
+        const pending = localStorage.getItem(PENDING_QUEUE_KEY);
+        if (!pending) return;
+        const payload = JSON.parse(pending);
+        fetch(SYNC_URL, {
+          method: 'POST',
+          keepalive: true,
+          headers: { 'Title': `Genie Retry: ${payload.name}` },
+          body: JSON.stringify(payload)
+        })
+        .then(res => {
+          if (res.ok) localStorage.removeItem(PENDING_QUEUE_KEY);
+        })
+        .catch(() => {});
       } catch(e) {}
     }
 
@@ -797,60 +878,77 @@
       const badge = document.getElementById('header-student-badge');
       const nameEl = document.getElementById('header-student-name');
       if (studentInfo.name) {
-        nameEl.innerText = studentInfo.name;
+        nameEl.innerText = `${studentInfo.name} (${studentInfo.phone})`;
         badge.style.display = 'flex';
       }
     }
 
     function switchStudentAccount() {
+      stopQuestionTimer();
       document.getElementById('screen-welcome').style.display = 'block';
       document.getElementById('screen-parts').style.display = 'none';
       document.getElementById('screen-question').style.display = 'none';
       document.getElementById('screen-report').style.display = 'none';
       document.getElementById('header-student-badge').style.display = 'none';
 
+      document.getElementById('input-student-phone').value = '';
       document.getElementById('input-student-name').value = '';
       document.getElementById('input-student-group').value = '';
+      document.getElementById('phone-error-msg').style.display = 'none';
       document.getElementById('resume-notice').style.display = 'none';
       document.getElementById('btn-start-action').innerText = 'ابدأ المراجعة الآن 🎯';
-      document.getElementById('input-student-name').focus();
+      document.getElementById('input-student-phone').focus();
     }
 
     function startOrResumeRevision() {
+      const rawPhone = document.getElementById('input-student-phone').value;
+      const phoneDigits = normalizePhone(rawPhone);
       const nameInp = document.getElementById('input-student-name').value.trim();
       const groupInp = document.getElementById('input-student-group').value.trim();
 
-      if (!nameInp) {
-        alert('من فضلك اكتب اسمك لبدء المراجعة!');
+      if (phoneDigits.length < 11) {
+        document.getElementById('phone-error-msg').style.display = 'block';
+        document.getElementById('input-student-phone').focus();
+        alert('رقم التليفون غير صحيح! يجب كتابة 11 رقم على الأقل.');
         return;
       }
 
-      const key = getStorageKey(nameInp);
+      if (!nameInp) {
+        alert('من فضلك اكتب اسمك ثلاثي لبدء المراجعة!');
+        document.getElementById('input-student-name').focus();
+        return;
+      }
+
+      const key = getStorageKey(phoneDigits);
       const saved = localStorage.getItem(key);
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          studentInfo = parsed.studentInfo || { name: nameInp, group: groupInp };
-          if (groupInp) studentInfo.group = groupInp;
+          studentInfo = {
+            phone: phoneDigits,
+            name: nameInp || parsed.studentInfo.name,
+            group: groupInp || parsed.studentInfo.group || ''
+          };
           totalMistakes = parsed.totalMistakes || 0;
           attemptsLog = parsed.attemptsLog || {};
           partsCompleted = parsed.partsCompleted || {};
         } catch(e) {
-          studentInfo = { name: nameInp, group: groupInp };
+          studentInfo = { phone: phoneDigits, name: nameInp, group: groupInp };
         }
       } else {
-        studentInfo = { name: nameInp, group: groupInp };
+        studentInfo = { phone: phoneDigits, name: nameInp, group: groupInp };
         totalMistakes = 0;
         attemptsLog = {};
         partsCompleted = {};
       }
 
       updateHeaderUserBadge();
-      saveStudentState(null);
+      saveStudentState(true);
       showPartsScreen();
     }
 
     function showPartsScreen() {
+      stopQuestionTimer();
       document.getElementById('screen-welcome').style.display = 'none';
       document.getElementById('screen-question').style.display = 'none';
       document.getElementById('screen-report').style.display = 'none';
@@ -926,11 +1024,82 @@
       renderCurrentQuestion();
     }
 
+    // ---------------------------------------------------------
+    // 90-SECOND TIMER LOGIC
+    // ---------------------------------------------------------
+    function stopQuestionTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startQuestionTimer() {
+      stopQuestionTimer();
+      secondsLeft = QUESTION_TIME_SEC;
+      updateTimerUI();
+
+      timerInterval = setInterval(() => {
+        secondsLeft -= 1;
+        updateTimerUI();
+        if (secondsLeft <= 0) {
+          stopQuestionTimer();
+          handleQuestionTimeout();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const pill = document.getElementById('question-timer-pill');
+      if (!pill) return;
+      const mins = Math.floor(secondsLeft / 60);
+      const secs = secondsLeft % 60;
+      const mm = String(mins).padStart(2, '0');
+      const ss = String(secs).padStart(2, '0');
+      pill.innerText = `⏱️ ${mm}:${ss}`;
+
+      if (secondsLeft <= 15) {
+        pill.className = 'timer-pill danger';
+      } else if (secondsLeft <= 30) {
+        pill.className = 'timer-pill warning';
+      } else {
+        pill.className = 'timer-pill';
+      }
+    }
+
+    function handleQuestionTimeout() {
+      const q = queue[currentIndex];
+      if (!q) return;
+      if (!attemptsLog[q.id]) {
+        attemptsLog[q.id] = { attempts: [], idxAttempts: [], correct: false, firstTry: false, timedOut: false };
+      }
+      const log = attemptsLog[q.id];
+      if (log.correct) return;
+
+      log.timedOut = true;
+      log.attempts.push('⏰ انتهى الوقت (90 ثانية)');
+      log.idxAttempts.push('TO');
+      totalMistakes += 1;
+
+      if (log.attempts.length === 1) {
+        triggerAdaptiveQuestions(q.concept_id);
+      }
+
+      const fb = document.getElementById('feedback-banner');
+      fb.className = 'feedback-banner error';
+      fb.innerHTML = `<strong>⏰ انتهى الوقت المحدد (90 ثانية)!</strong> تم تسجيل المحاولة، اقرأ التلميح وجرب الإجابة أو انتقل للسؤال التالي:<br>💡 ${q.explanation}`;
+      fb.style.display = 'block';
+
+      document.getElementById('btn-next-question').style.display = 'inline-flex';
+      saveStudentState(true);
+    }
+
     function renderCurrentQuestion() {
+      stopQuestionTimer();
       const q = queue[currentIndex];
       if (!q) {
         partsCompleted[currentPartId] = true;
-        saveStudentState(null);
+        saveStudentState(true);
         showPartsScreen();
         return;
       }
@@ -991,7 +1160,7 @@
           btn.id = `opt-btn-${idx}`;
           btn.innerHTML = `
             <span class="option-letter">${letters[idx] || (idx+1)}</span>
-            <span style="direction: ltr; text-align: left; font-family: ${opt.includes('(') || opt.includes('=') ? 'JetBrains Mono' : 'inherit'}; font-weight: 700;"></span>
+            <span style="direction: ltr; text-align: left; font-family: ${opt.includes('(') || opt.includes('=') || opt.includes('*') ? 'JetBrains Mono' : 'inherit'}; font-weight: 700;"></span>
           `;
           btn.querySelector('span:last-child').textContent = opt;
           btn.onclick = () => selectOption(idx);
@@ -1000,25 +1169,34 @@
       }
 
       if (attemptsLog[q.id] && attemptsLog[q.id].correct) {
+        const pill = document.getElementById('question-timer-pill');
+        if (pill) {
+          pill.className = 'timer-pill';
+          pill.innerText = '✔ تم الحل';
+        }
         fb.className = 'feedback-banner success';
         fb.innerHTML = `<strong>✔ تم حل هذا السؤال سابقاً بنجاح!</strong><br>${q.explanation}`;
         fb.style.display = 'block';
         document.getElementById('btn-next-question').style.display = 'inline-flex';
+      } else {
+        startQuestionTimer();
       }
     }
 
     function selectOption(selectedIdx) {
       const q = queue[currentIndex];
       if (!attemptsLog[q.id]) {
-        attemptsLog[q.id] = { attempts: [], correct: false, firstTry: false };
+        attemptsLog[q.id] = { attempts: [], idxAttempts: [], correct: false, firstTry: false, timedOut: false };
       }
 
       const log = attemptsLog[q.id];
       if (log.correct) return;
+      if (!log.idxAttempts) log.idxAttempts = [];
 
       const letters = ['أ', 'ب', 'ج', 'د'];
       const chosenText = `${letters[selectedIdx] || selectedIdx}: ${q.options[selectedIdx]}`;
       log.attempts.push(chosenText);
+      log.idxAttempts.push(selectedIdx);
 
       const targetCorrect = (q.correct_index !== undefined) ? q.correct_index : q.correct;
       const isCorrect = (selectedIdx === targetCorrect);
@@ -1026,6 +1204,7 @@
       const fb = document.getElementById('feedback-banner');
 
       if (isCorrect) {
+        stopQuestionTimer();
         if (chosenBtn) chosenBtn.className = 'option-btn selected-correct';
         log.correct = true;
         if (log.attempts.length === 1) {
@@ -1040,7 +1219,7 @@
         fb.style.display = 'block';
 
         document.getElementById('btn-next-question').style.display = 'inline-flex';
-        saveStudentState(q.id);
+        saveStudentState(true);
       } else {
         if (chosenBtn) chosenBtn.className = 'option-btn selected-wrong';
         totalMistakes += 1;
@@ -1052,7 +1231,7 @@
         if (log.attempts.length === 1) {
           triggerAdaptiveQuestions(q.concept_id);
         }
-        saveStudentState(q.id);
+        saveStudentState(true);
       }
     }
 
@@ -1067,12 +1246,14 @@
       }
 
       if (!attemptsLog[q.id]) {
-        attemptsLog[q.id] = { attempts: [], correct: false, firstTry: false };
+        attemptsLog[q.id] = { attempts: [], idxAttempts: [], correct: false, firstTry: false, timedOut: false };
       }
       const log = attemptsLog[q.id];
       if (log.correct) return;
+      if (!log.idxAttempts) log.idxAttempts = [];
 
       log.attempts.push(val);
+      log.idxAttempts.push(val);
 
       const accepted = (q.accepted_answers || []).map(a => a.trim().toLowerCase());
       if (q.target_word) accepted.push(q.target_word.trim().toLowerCase());
@@ -1083,6 +1264,7 @@
       const fb = document.getElementById('feedback-banner');
 
       if (isCorrect) {
+        stopQuestionTimer();
         inp.disabled = true;
         document.getElementById('btn-check-typo').disabled = true;
         log.correct = true;
@@ -1095,7 +1277,7 @@
         fb.style.display = 'block';
 
         document.getElementById('btn-next-question').style.display = 'inline-flex';
-        saveStudentState(q.id);
+        saveStudentState(true);
       } else {
         totalMistakes += 1;
 
@@ -1106,7 +1288,7 @@
         if (log.attempts.length === 1) {
           triggerAdaptiveQuestions(q.concept_id);
         }
-        saveStudentState(q.id);
+        saveStudentState(true);
       }
     }
 
@@ -1130,8 +1312,9 @@
     function nextQuestion() {
       currentIndex += 1;
       if (currentIndex >= queue.length) {
+        stopQuestionTimer();
         partsCompleted[currentPartId] = true;
-        saveStudentState(null);
+        saveStudentState(true);
 
         const allEssential = (typeof REVISION_DATA !== 'undefined') ? REVISION_DATA.essential_questions : [];
         const totalSolved = allEssential.filter(q => attemptsLog[q.id] && attemptsLog[q.id].correct).length;
@@ -1152,6 +1335,7 @@
     }
 
     function showFullCourseReport() {
+      stopQuestionTimer();
       document.getElementById('screen-welcome').style.display = 'none';
       document.getElementById('screen-parts').style.display = 'none';
       document.getElementById('screen-question').style.display = 'none';
@@ -1169,7 +1353,17 @@
       document.getElementById('rep-adaptive-done').innerText = adaptiveCount;
       document.getElementById('rep-mistakes').innerText = totalMistakes;
 
-      saveStudentState(null);
+      saveStudentState(true);
+    }
+
+    function copySyncCode() {
+      const payload = buildCompactNetworkPayload();
+      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      navigator.clipboard.writeText(b64).then(() => {
+        alert('✔ تم نسخ كود التقرير! يمكنك لصقه وإرساله للمعلم عبر واتساب إذا أردت.');
+      }).catch(() => {
+        prompt('انسخ الكود التالي وأرسله للمعلم:', b64);
+      });
     }
 
     function sendReportWhatsApp() {
@@ -1177,13 +1371,14 @@
       const totalAnswered = Object.values(attemptsLog).filter(a => a.correct).length;
       const accuracy = totalAnswered > 0 ? Math.round((firstTryCount / totalAnswered) * 100) : 0;
 
-      const text = `📊 *تقرير مراجعة بايثون (Genie Tech)*\n` +
+      const text = `📊 *تقرير مراجعة المتسلسلات بالـ While Loop (Genie Tech)*\n` +
                    `👤 *اسم الطالب:* ${studentInfo.name}\n` +
+                   `📱 *رقم التليفون:* ${studentInfo.phone}\n` +
                    `🏷️ *المجموعة:* ${studentInfo.group || 'غير محدد'}\n` +
                    `🎯 *نسبة الإتقان من أول مرة:* ${accuracy}%\n` +
-                   `✅ *الأسئلة الأساسية المجابة:* ${Object.keys(attemptsLog).length} / 50\n` +
-                   `❌ *إجمالي عدد الأخطاء:* ${totalMistakes}\n` +
-                   `🚀 تم حفظ التقدم سحابياً عبر منصة Genie Tech التفاعلية!`;
+                   `✅ *الأسئلة المجابة:* ${totalAnswered}\n` +
+                   `❌ *إجمالي الأخطاء:* ${totalMistakes}\n` +
+                   `🚀 تم حفظ التقدم سحابياً عبر منصة Genie Tech!`;
 
       const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
       window.open(url, '_blank');
