@@ -656,8 +656,10 @@
       if (!confirm(`هل أنت متأكد من مسح الطالب "${stName}" (${phoneKey}) من لوحة التحكم؟`)) {
         return;
       }
+      const existing = studentsMap[phoneKey];
+      const existingTs = existing ? new Date(existing.lastUpdated || 0).getTime() : 0;
       delete studentsMap[phoneKey];
-      deletedAt[phoneKey] = Date.now();
+      deletedAt[phoneKey] = Math.max(Date.now(), existingTs + 1000);
       saveTeacherCache();
       renderDashboard();
     }
@@ -702,14 +704,15 @@
       return fullLog;
     }
 
-    function mergeIncomingPayload(payload) {
+    function mergeIncomingPayload(payload, serverTsMs = 0) {
       if (!payload) return null;
 
       // Format v3: Full compact state keyed by phone
       if (payload.v === 3 && payload.phone) {
         const phoneKey = String(payload.phone).trim();
         const incomingTs = new Date(payload.ts || 0).getTime();
-        if (deletedAt[phoneKey] && incomingTs <= deletedAt[phoneKey]) {
+        const delTs = deletedAt[phoneKey] || 0;
+        if (delTs && (incomingTs <= delTs || (serverTsMs && serverTsMs <= delTs))) {
           return null;
         }
         const existing = studentsMap[phoneKey];
@@ -770,17 +773,18 @@
 
     function processNtfyMessageObj(msgObj) {
       if (!msgObj) return null;
+      const serverTsMs = msgObj.time ? msgObj.time * 1000 : 0;
       if (msgObj.message && msgObj.message.trim().startsWith('{')) {
         try {
           const payload = JSON.parse(msgObj.message);
-          return mergeIncomingPayload(payload);
+          return mergeIncomingPayload(payload, serverTsMs);
         } catch(e) {}
       }
       if (msgObj.attachment && msgObj.attachment.url) {
         fetch(msgObj.attachment.url)
           .then(r => r.json())
           .then(payload => {
-            if (mergeIncomingPayload(payload)) renderDashboard();
+            if (mergeIncomingPayload(payload, serverTsMs)) renderDashboard();
           })
           .catch(() => {});
       }
