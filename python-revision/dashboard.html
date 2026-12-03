@@ -158,6 +158,9 @@
     .btn-gold { background: var(--gold); color: #22201E; }
     .btn-gold:hover { background: var(--gold-dark); color: #FFFFFF; }
 
+    .btn-red { background: var(--red); color: #FFFFFF; }
+    .btn-red:hover { background: #c0392b; color: #FFFFFF; }
+
     .btn-outline {
       background: transparent;
       border: 2px solid var(--border);
@@ -603,8 +606,10 @@
     const SYNC_TOPIC = 'genietech_py_seq_v3_9941';
     const SYNC_URL = `https://ntfy.sh/${SYNC_TOPIC}`;
     const TEACHER_CACHE_KEY = 'genie_teacher_seq_cache_v3';
+    const TEACHER_DELETED_KEY = 'genie_teacher_deleted_v3';
 
     let studentsMap = {};
+    let deletedAt = {};
     let activeEditingQId = null;
 
     function buildQuestionsLookup() {
@@ -633,13 +638,28 @@
           const parsed = JSON.parse(cached);
           Object.assign(studentsMap, parsed);
         }
+        const del = localStorage.getItem(TEACHER_DELETED_KEY);
+        if (del) {
+          deletedAt = JSON.parse(del) || {};
+        }
       } catch(e) {}
     }
 
     function saveTeacherCache() {
       try {
         localStorage.setItem(TEACHER_CACHE_KEY, JSON.stringify(studentsMap));
+        localStorage.setItem(TEACHER_DELETED_KEY, JSON.stringify(deletedAt));
       } catch(e) {}
+    }
+
+    function deleteStudent(phoneKey, stName) {
+      if (!confirm(`هل أنت متأكد من مسح الطالب "${stName}" (${phoneKey}) من لوحة التحكم؟`)) {
+        return;
+      }
+      delete studentsMap[phoneKey];
+      deletedAt[phoneKey] = Date.now();
+      saveTeacherCache();
+      renderDashboard();
     }
 
     function loadLocalStorageStudents() {
@@ -688,11 +708,14 @@
       // Format v3: Full compact state keyed by phone
       if (payload.v === 3 && payload.phone) {
         const phoneKey = String(payload.phone).trim();
+        const incomingTs = new Date(payload.ts || 0).getTime();
+        if (deletedAt[phoneKey] && incomingTs <= deletedAt[phoneKey]) {
+          return null;
+        }
         const existing = studentsMap[phoneKey];
         const expandedLog = expandCompactLog(payload.log || {});
         const mergedLog = Object.assign({}, existing ? existing.attemptsLog : {}, expandedLog);
 
-        const incomingTs = new Date(payload.ts || 0).getTime();
         const existingTs = existing ? new Date(existing.lastUpdated || 0).getTime() : -1;
 
         if (!existing || incomingTs >= existingTs || Object.keys(mergedLog).length >= Object.keys(existing.attemptsLog || {}).length) {
@@ -722,6 +745,10 @@
 
     function mergeFullStudentData(data) {
       const phoneKey = String(data.studentInfo.phone).trim();
+      const incomingTs = new Date(data.lastUpdated || 0).getTime();
+      if (deletedAt[phoneKey] && incomingTs <= deletedAt[phoneKey]) {
+        return null;
+      }
       const existing = studentsMap[phoneKey];
       const mergedLog = Object.assign({}, existing ? existing.attemptsLog : {}, data.attemptsLog || {});
 
@@ -947,13 +974,26 @@
         tdTime.textContent = timeAgo;
 
         const tdAction = document.createElement('td');
+        tdAction.style.display = 'flex';
+        tdAction.style.gap = '6px';
+        tdAction.style.flexWrap = 'wrap';
+
         const btn = document.createElement('button');
         btn.className = 'btn btn-purple';
         btn.style.fontSize = '12px';
         btn.style.padding = '6px 12px';
         btn.textContent = '🔍 تفاصيل الأداء';
         btn.addEventListener('click', () => inspectStudentDetails(stPhone));
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn btn-red';
+        delBtn.style.fontSize = '12px';
+        delBtn.style.padding = '6px 10px';
+        delBtn.textContent = '🗑️ مسح';
+        delBtn.addEventListener('click', () => deleteStudent(stPhone, stName));
+
         tdAction.appendChild(btn);
+        tdAction.appendChild(delBtn);
 
         tr.appendChild(tdName);
         tr.appendChild(tdPhone);
