@@ -937,8 +937,12 @@
         const stPhone = (s.studentInfo && s.studentInfo.phone) || '';
         const stName = (s.studentInfo && s.studentInfo.name) || 'طالب';
         const stGroup = (s.studentInfo && s.studentInfo.group) || 'غير محدد';
-        const answered = s.answeredCount || Object.values(s.attemptsLog || {}).filter(a => a && a.correct).length || 0;
-        const accuracy = (answered > 0) ? Math.round(((s.firstTryCount || 0) / answered) * 100) : 0;
+        const logObj = s.attemptsLog || {};
+        const solvedKeys = Object.keys(logObj).filter(k => logObj[k] && logObj[k].correct);
+        const essentialSolved = solvedKeys.filter(k => !k.includes('_alt')).length;
+        const adaptiveSolved = solvedKeys.filter(k => k.includes('_alt')).length;
+        const totalSolved = solvedKeys.length;
+        const accuracy = (totalSolved > 0) ? Math.round(((s.firstTryCount || 0) / totalSolved) * 100) : 0;
         const timeAgo = formatTimeAgo(s.lastUpdated);
 
         const tdName = document.createElement('td');
@@ -960,7 +964,9 @@
         tdGroup.appendChild(spanGroup);
 
         const tdAns = document.createElement('td');
-        tdAns.innerHTML = `<strong>${answered} / 50</strong>`;
+        tdAns.innerHTML = adaptiveSolved > 0
+          ? `<strong>${essentialSolved} / 50</strong> <span style="font-size:12px; color:var(--purple); font-weight:800;">(+${adaptiveSolved} دعم = ${totalSolved})</span>`
+          : `<strong>${essentialSolved} / 50</strong>`;
 
         const tdAcc = document.createElement('td');
         tdAcc.style.fontWeight = '800';

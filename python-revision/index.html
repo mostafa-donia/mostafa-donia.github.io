@@ -158,6 +158,9 @@
     .btn-gold { background: var(--gold); color: #22201E; }
     .btn-gold:hover { background: var(--gold-dark); color: #FFFFFF; }
 
+    .btn-red { background: var(--red); color: #FFFFFF; }
+    .btn-red:hover { background: #c0392b; color: #FFFFFF; }
+
     .btn-outline {
       background: transparent;
       border: 2px solid var(--border);
@@ -765,12 +768,13 @@
       Object.keys(attemptsLog).forEach(qid => {
         const att = attemptsLog[qid];
         if (!att) return;
-        compactLog[qid] = {
+        const entry = {
           a: att.idxAttempts || att.attempts || [],
           c: att.correct ? 1 : 0,
-          f: att.firstTry ? 1 : 0,
-          to: att.timedOut ? 1 : 0
+          f: att.firstTry ? 1 : 0
         };
+        if (att.timedOut) entry.to = 1;
+        compactLog[qid] = entry;
       });
 
       const answeredCount = Object.values(attemptsLog).filter(a => a && a.correct).length;
@@ -834,7 +838,7 @@
         method: 'POST',
         keepalive: true,
         headers: {
-          'Title': `Genie: ${payload.name} (${payload.phone})`,
+          'Title': `GenieSync_${String(payload.phone || '').replace(/[^0-9]/g, '')}`,
           'Tags': 'student'
         },
         body: JSON.stringify(payload)
@@ -864,7 +868,7 @@
         fetch(SYNC_URL, {
           method: 'POST',
           keepalive: true,
-          headers: { 'Title': `Genie Retry: ${payload.name}` },
+          headers: { 'Title': `GenieRetry_${String(payload.phone || '').replace(/[^0-9]/g, '')}` },
           body: JSON.stringify(payload)
         })
         .then(res => {
@@ -970,18 +974,39 @@
       PARTS_META.forEach(p => {
         const partQuestions = getQuestionsForPart(p.id);
         const answeredInPart = partQuestions.filter(q => attemptsLog[q.id] && attemptsLog[q.id].correct).length;
-        const isDone = answeredInPart === partQuestions.length && partQuestions.length > 0;
+
+        // Also count any triggered adaptive (_alt) questions for this part
+        let adaptiveTotal = 0;
+        let adaptiveSolved = 0;
+        partQuestions.forEach(q => {
+          if (attemptsLog[q.id] && !attemptsLog[q.id].firstTry && attemptsLog[q.id].attempts && attemptsLog[q.id].attempts.length > 0) {
+            if (typeof REVISION_DATA !== 'undefined' && REVISION_DATA.adaptive_bank && REVISION_DATA.adaptive_bank[q.concept_id]) {
+              REVISION_DATA.adaptive_bank[q.concept_id].forEach(rem => {
+                adaptiveTotal += 1;
+                if (attemptsLog[rem.id] && attemptsLog[rem.id].correct) adaptiveSolved += 1;
+              });
+            }
+          }
+        });
+
+        const totalInPart = partQuestions.length + adaptiveTotal;
+        const totalSolvedInPart = answeredInPart + adaptiveSolved;
+        const isDone = totalSolvedInPart === totalInPart && partQuestions.length > 0;
 
         const card = document.createElement('div');
         card.className = `part-card ${isDone ? 'completed' : ''}`;
         card.onclick = () => launchPart(p.id);
+
+        const progressLabel = adaptiveTotal > 0
+          ? (isDone ? `✔ مكتمل (${totalSolvedInPart} / ${totalInPart})` : `التقدم: ${totalSolvedInPart} / ${totalInPart} (${answeredInPart}/${partQuestions.length} أساسي + ${adaptiveSolved}/${adaptiveTotal} دعم)`)
+          : (isDone ? `✔ مكتمل بالكامل (${answeredInPart} / ${partQuestions.length})` : `التقدم: ${answeredInPart} / ${partQuestions.length}`);
 
         card.innerHTML = `
           <span class="part-num">الجزء ${p.id}</span>
           <div class="part-title">${p.title}</div>
           <div class="part-meta" style="margin-bottom: 8px;">${p.desc}</div>
           <div style="font-size: 13px; font-weight: 800; color: ${isDone ? 'var(--green)' : 'var(--purple)'};">
-            ${isDone ? '✔ مكتمل بالكامل (10 / 10)' : `التقدم: ${answeredInPart} / ${partQuestions.length}`}
+            ${progressLabel}
           </div>
         `;
         container.appendChild(card);
