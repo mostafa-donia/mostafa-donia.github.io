@@ -699,12 +699,50 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       flushPendingQueue();
+      syncAllSavedStudentsOnLoad();
       const lastPhone = localStorage.getItem('genie_seq_v3_last_phone');
       if (lastPhone && lastPhone.length >= 11) {
         document.getElementById('input-student-phone').value = lastPhone;
         loadStudentState(lastPhone);
       }
     });
+
+    function syncAllSavedStudentsOnLoad() {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('genie_seq_v3_st_')) {
+            const parsed = JSON.parse(localStorage.getItem(k));
+            if (parsed && parsed.studentInfo && parsed.studentInfo.phone && Object.keys(parsed.attemptsLog || {}).length > 0) {
+              const compactLog = {};
+              Object.keys(parsed.attemptsLog).forEach(qid => {
+                const att = parsed.attemptsLog[qid];
+                if (!att) return;
+                const entry = {
+                  a: att.idxAttempts || att.attempts || [],
+                  c: att.correct ? 1 : 0,
+                  f: att.firstTry ? 1 : 0
+                };
+                if (att.timedOut) entry.to = 1;
+                compactLog[qid] = entry;
+              });
+              const payload = {
+                v: 3,
+                phone: parsed.studentInfo.phone,
+                name: parsed.studentInfo.name || 'طالب',
+                group: parsed.studentInfo.group || 'غير محدد',
+                m: parsed.totalMistakes || 0,
+                ac: Object.values(parsed.attemptsLog).filter(a => a && a.correct).length,
+                fc: Object.values(parsed.attemptsLog).filter(a => a && a.firstTry).length,
+                log: compactLog,
+                ts: parsed.lastUpdated || new Date().toISOString()
+              };
+              sendSyncPayload(payload);
+            }
+          }
+        }
+      } catch(e) {}
+    }
 
     function onPhoneInput() {
       const inp = document.getElementById('input-student-phone');
