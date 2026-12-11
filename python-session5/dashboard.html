@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Genie Tech — لوحة تحكم المعلم (واجب Session 5 والتقرير الشامل)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #FAF7F2; --card-bg: #FFFFFF; --border: #E5DFD5;
+      --purple: #5B2E91; --purple-dark: #3F1C69; --purple-light: #F2ECFA;
+      --gold: #F5A623; --gold-dark: #D48806; --gold-light: #FFF8EB;
+      --green: #27AE60; --green-light: #E8F8F0;
+      --red: #EB5757; --red-light: #FDEEEE;
+      --text: #22201E; --text-muted: #55504A; --code-bg: #151520;
+    }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg); color: var(--text); direction: rtl;
+      min-height: 100vh; font-size: 15px; line-height: 1.6;
+    }
+
+    .dashboard-header {
+      background: #FFFFFF; border-bottom: 2px solid var(--border);
+      padding: 14px 28px; display: flex; justify-content: space-between;
+      align-items: center; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03); flex-wrap: wrap; gap: 10px;
+    }
+    .dash-brand { display: flex; align-items: center; gap: 12px; }
+    .dash-logo { height: 42px; width: auto; object-fit: contain; }
+    .badge-admin {
+      background: var(--purple-light); color: var(--purple);
+      padding: 4px 12px; border-radius: 8px; font-size: 12px; font-weight: 800;
+      border: 1px solid var(--purple);
+    }
+    .tag-status { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
+    .tag-green { background: var(--green-light); color: var(--green); }
+    .tag-yellow { background: var(--gold-light); color: var(--gold-dark); }
+    .tag-red { background: var(--red-light); color: var(--red); }
+
+    .tabs-nav { background: #FFFFFF; border-bottom: 2px solid var(--border); padding: 0 28px; display: flex; gap: 20px; }
+    .tab-btn {
+      padding: 14px 16px; background: transparent; border: none; border-bottom: 3px solid transparent;
+      font-family: inherit; font-size: 15px; font-weight: 800; color: var(--text-muted);
+      cursor: pointer; display: flex; align-items: center; gap: 8px;
+    }
+    .tab-btn.active { color: var(--purple); border-bottom-color: var(--purple); }
+
+    .main-wrap { max-width: 1280px; margin: 0 auto; padding: 24px 20px; }
+    .card {
+      background: var(--card-bg); border: 2px solid var(--border);
+      border-radius: 16px; padding: 24px; margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-family: inherit; font-size: 14px; font-weight: 800;
+      padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer;
+      transition: all 0.2s ease; text-decoration: none;
+    }
+    .btn-purple { background: var(--purple); color: #FFFFFF; }
+    .btn-purple:hover { background: var(--purple-dark); }
+    .btn-gold { background: var(--gold); color: #22201E; }
+    .btn-gold:hover { background: var(--gold-dark); color: #FFFFFF; }
+    .btn-green { background: var(--green); color: #FFFFFF; }
+    .btn-red { background: var(--red); color: #FFFFFF; }
+    .btn-outline { background: transparent; border: 2px solid var(--border); color: var(--text); }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .metric-card { background: #FFFFFF; border: 2px solid var(--border); border-radius: 14px; padding: 18px; display: flex; align-items: center; gap: 14px; }
+    .metric-icon-box { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+    .metric-val { font-size: 24px; font-weight: 900; color: var(--purple); line-height: 1.1; }
+    .metric-lbl { font-size: 13px; color: var(--text-muted); font-weight: 700; margin-top: 4px; }
+
+    .data-table { width: 100%; border-collapse: collapse; text-align: right; }
+    .data-table th { background: #FAF7F2; padding: 14px 14px; font-size: 13px; font-weight: 900; color: var(--purple); border-bottom: 2px solid var(--border); }
+    .data-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 600; }
+    .data-table tr:hover { background: #FAF9F6; }
+
+    .filter-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .search-input { padding: 10px 16px; border: 2px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 14px; width: 280px; background: #FFFFFF; }
+    .search-input:focus { outline: none; border-color: var(--purple); }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+      z-index: 999; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: #FFFFFF; border-radius: 18px; max-width: 920px; width: 100%;
+      max-height: 92vh; overflow-y: auto; padding: 28px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 2px solid var(--border); padding-bottom: 16px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
+    }
+    .close-btn {
+      background: #FAF7F2; border: 1px solid var(--border); border-radius: 8px;
+      width: 34px; height: 34px; font-size: 18px; cursor: pointer; font-weight: 800;
+    }
+
+    .report-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi-box { background: #FAF7F2; border: 2px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+    .kpi-val { font-size: 22px; font-weight: 900; color: var(--purple); }
+    .kpi-lbl { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+
+    .part-breakdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .part-stat-card { background: #FFFFFF; border: 2px solid var(--border); border-radius: 12px; padding: 14px; }
+
+    .inspect-q-item { background: #FAF7F2; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .inspect-q-item.correct-first { border-right: 5px solid var(--green); }
+    .inspect-q-item.correct-multi { border-right: 5px solid var(--gold); }
+    .inspect-q-item.unsolved { border-right: 5px solid var(--red); }
+
+    .code-preview {
+      direction: ltr; text-align: left; font-family: 'JetBrains Mono', monospace;
+      font-size: 13px; background: var(--code-bg); color: #F8F8F2;
+      padding: 10px 14px; border-radius: 8px; margin: 8px 0; overflow-x: auto; white-space: pre-wrap;
+    }
+
+    .editor-q-card { background: #FFFFFF; border: 2px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .input-edit { width: 100%; padding: 10px 14px; font-family: inherit; font-size: 14px; font-weight: 600; border: 2px solid var(--border); border-radius: 8px; margin-top: 6px; margin-bottom: 12px; }
+    textarea.input-edit { font-family: 'JetBrains Mono', monospace; min-height: 80px; direction: ltr; text-align: left; }
+
+    @media print {
+      .dashboard-header, .tabs-nav, .main-wrap, .no-print { display: none !important; }
+      .modal-overlay { position: static !important; background: #fff !important; display: block !important; padding: 0 !important; }
+      .modal-box { max-height: none !important; box-shadow: none !important; max-width: 100% !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="dashboard-header">
+    <div class="dash-brand">
+      <img src="logo.png" alt="Genie Tech Logo" class="dash-logo" onerror="this.style.display='none'">
+      <div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <h1 style="font-size: 17px; font-weight: 900; color: var(--purple);">Genie Tech</h1>
+          <span class="badge-admin">👨‍🏫 لوحة تحكم المعلم — Session 5</span>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted); font-weight: 700;">تقارير الأداء الشاملة، الوقت المستغرق، ومتابعة المشاريع</p>
+      </div>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <span class="tag-status tag-green" id="server-status-pill">🟢 متصل بالسيرفر المباشر (لايف)</span>
+      <button class="btn btn-gold" onclick="importSyncCodePrompt()">📋 استيراد كود طالب</button>
+      <button class="btn btn-purple" onclick="refreshDashboardData()">🔄 تحديث الآن</button>
+    </div>
+  </header>
+
+  <nav class="tabs-nav">
+    <button class="tab-btn active" id="tab-btn-students" onclick="switchTab('students')">📊 نتائج وتقارير الطلاب</button>
+    <button class="tab-btn" id="tab-btn-questions" onclick="switchTab('questions')">📝 بنك أسئلة Session 5 (150 سؤال)</button>
+  </nav>
+
+  <main class="main-wrap">
+
+    <div id="tab-content-students">
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-icon-box" style="background: var(--purple-light); color: var(--purple);">👥</div>
+          <div><div class="metric-val" id="metric-total-students">0</div><div class="metric-lbl">إجمالي الطلاب</div></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon-box" style="background: var(--green-light); color: var(--green);">🎯</div>
+          <div><div class="metric-val" id="metric-avg-accuracy">0%</div><div class="metric-lbl">متوسط دقة أول محاولة</div></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon-box" style="background: var(--red-light); color: var(--red);">❌</div>
+          <div><div class="metric-val" id="metric-total-mistakes">0</div><div class="metric-lbl">إجمالي الأخطاء</div></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon-box" style="background: var(--gold-light); color: var(--gold-dark);">⏱️</div>
+          <div><div class="metric-val" id="metric-avg-time">0ث</div><div class="metric-lbl">متوسط وقت الحل</div></div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div>
+          <h2 style="font-size: 18px; font-weight: 900; color: var(--purple);">سجل الطلاب والوقت المستغرق</h2>
+          <p style="font-size: 13px; color: var(--text-muted);">اضغط "📊 التقرير الشامل" لعرض تحليل الأجزاء الخمسة، نقاط الضعف، ووقت كل سؤال.</p>
+        </div>
+        <input type="text" id="student-search-input" class="search-input" placeholder="🔍 بحث بالاسم، التليفون، أو المجموعة..." oninput="filterStudentsTable()">
+      </div>
+
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>اسم الطالب</th>
+                <th>رقم التليفون</th>
+                <th>المجموعة</th>
+                <th>الأسئلة المكتملة</th>
+                <th>دقة أول محاولة</th>
+                <th>الأخطاء</th>
+                <th>⏱️ الوقت المستغرق</th>
+                <th>آخر نشاط</th>
+                <th>الإجراء</th>
+              </tr>
+            </thead>
+            <tbody id="students-table-body">
+              <tr><td colspan="9" style="text-align: center; padding: 30px; color: var(--text-muted);">جاري جلب بيانات الطلاب...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-content-questions" style="display: none;">
+      <div class="filter-bar">
+        <div>
+          <h2 style="font-size: 18px; font-weight: 900; color: var(--purple);">بنك أسئلة Session 5 (150 سؤال)</h2>
+          <p style="font-size: 13px; color: var(--text-muted);">يمكنك مراجعة الأسئلة أو تعديلها وتصدير ملف questions_data.js.</p>
+        </div>
+        <button class="btn btn-gold" onclick="downloadQuestionsFile()">💾 تحميل questions_data.js</button>
+      </div>
+
+      <div class="card" style="padding: 16px; margin-bottom: 20px;">
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+          <select id="qb-filter-part" class="search-input" style="width: auto;" onchange="renderQuestionsManager()">
+            <option value="all">كل الأجزاء (1 - 5)</option>
+            <option value="part1">الجزء 1: المعادلات والقوائم</option>
+            <option value="part2">الجزء 2: لعبة التخمين و while...else</option>
+            <option value="part3">الجزء 3: for loop و range()</option>
+            <option value="part4">الجزء 4: مشروع 1 (القرعة والصراحة)</option>
+            <option value="part5">الجزء 5: مشروع 2 (تخمين الرقم)</option>
+          </select>
+          <select id="qb-filter-type" class="search-input" style="width: auto;" onchange="renderQuestionsManager()">
+            <option value="all">الكل (أساسي ودعم ذكي)</option>
+            <option value="essential">الأساسية فقط (50)</option>
+            <option value="adaptive">الدعم الذكي فقط (100)</option>
+          </select>
+          <input type="text" id="qb-search-input" class="search-input" placeholder="🔍 بحث في الأسئلة..." style="flex: 1;" oninput="renderQuestionsManager()">
+        </div>
+      </div>
+      <div id="questions-editor-list"></div>
+    </div>
+
+  </main>
+
+  <!-- FULL PERFORMANCE REPORT MODAL -->
+  <div class="modal-overlay" id="inspect-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size: 20px; font-weight: 900; color: var(--purple);" id="modal-student-name">التقرير الشامل للطالب</h2>
+          <span style="font-size: 13px; color: var(--text-muted);" id="modal-student-meta"></span>
+        </div>
+        <div class="no-print" style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-green" style="font-size: 12px; padding: 6px 12px;" id="btn-modal-wa">📲 إرسال واتساب</button>
+          <button class="btn btn-gold" style="font-size: 12px; padding: 6px 12px;" onclick="window.print()">🖨️ طباعة / PDF</button>
+          <button class="close-btn" onclick="closeInspectModal()">&times;</button>
+        </div>
+      </div>
+
+      <div id="modal-report-kpis" class="report-kpis"></div>
+      <div id="modal-weakness-box" style="margin-bottom: 18px;"></div>
+
+      <h3 style="font-size: 15px; font-weight: 900; color: var(--purple); margin-bottom: 10px;">📊 تحليل الأداء حسب الأجزاء والمشاريع:</h3>
+      <div id="modal-part-breakdown" class="part-breakdown-grid"></div>
+
+      <h3 style="font-size: 15px; font-weight: 900; color: var(--purple); margin-bottom: 10px;">📋 تفاصيل كل سؤال والوقت المستغرق:</h3>
+      <div id="modal-questions-list"></div>
+    </div>
+  </div>
+
+  <!-- EDIT QUESTION MODAL -->
+  <div class="modal-overlay" id="edit-q-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 style="font-size: 20px; font-weight: 900; color: var(--purple);" id="edit-modal-title">تعديل السؤال</h2>
+        <button class="close-btn" onclick="closeEditModal()">&times;</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <label style="font-weight: 800; font-size: 13px;">نص السؤال:</label>
+        <textarea id="edit-q-prompt" class="input-edit" style="direction: rtl;"></textarea>
+        <label style="font-weight: 800; font-size: 13px;">كود بايثون:</label>
+        <textarea id="edit-q-code" class="input-edit"></textarea>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <input type="text" id="edit-opt-0" class="input-edit" placeholder="خيار أ">
+          <input type="text" id="edit-opt-1" class="input-edit" placeholder="خيار ب">
+          <input type="text" id="edit-opt-2" class="input-edit" placeholder="خيار ج">
+          <input type="text" id="edit-opt-3" class="input-edit" placeholder="خيار د">
+        </div>
+        <select id="edit-q-correct" class="input-edit" style="width: 200px;">
+          <option value="0">خيار أ</option><option value="1">خيار ب</option><option value="2">خيار ج</option><option value="3">خيار د</option>
+        </select>
+        <textarea id="edit-q-explanation" class="input-edit" style="direction: rtl;" placeholder="الشرح"></textarea>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button class="btn btn-outline" onclick="closeEditModal()">إلغاء</button>
+          <button class="btn btn-purple" onclick="saveEditedQuestion()">💾 حفظ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="questions_data.js"></script>
+
+  <script>
+    const SYNC_TOPIC = 'genietech_py_s5_v1_8821';
+    const SYNC_URL = `https://ntfy.sh/${SYNC_TOPIC}`;
+    const TEACHER_CACHE_KEY = 'genie_teacher_s5_cache_v1';
+    const TEACHER_DELETED_KEY = 'genie_teacher_s5_deleted_v1';
+
+    let studentsMap = {};
+    let deletedAt = {};
+    let activeEditingQId = null;
+
+    function formatDuration(sec) {
+      sec = Math.max(0, Math.round(sec || 0));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      if (m === 0) return `${s} ثانية`;
+      return `${m}د ${s}ث`;
+    }
+
+    function buildQuestionsLookup() {
+      const map = {};
+      if (typeof REVISION_DATA !== 'undefined') {
+        REVISION_DATA.essential_questions.forEach(q => { map[q.id] = q; });
+        Object.values(REVISION_DATA.adaptive_bank).forEach(arr => arr.forEach(q => { map[q.id] = q; }));
+      }
+      return map;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadTeacherCache();
+      loadLocalStorageStudents();
+      refreshDashboardData();
+      initRealtimeListener();
+      setInterval(refreshDashboardData, 15000);
+    });
+
+    function loadTeacherCache() {
+      try {
+        const cached = localStorage.getItem(TEACHER_CACHE_KEY);
+        if (cached) Object.assign(studentsMap, JSON.parse(cached));
+        const del = localStorage.getItem(TEACHER_DELETED_KEY);
+        if (del) deletedAt = JSON.parse(del) || {};
+      } catch(e) {}
+    }
+
+    function saveTeacherCache() {
+      try {
+        localStorage.setItem(TEACHER_CACHE_KEY, JSON.stringify(studentsMap));
+        localStorage.setItem(TEACHER_DELETED_KEY, JSON.stringify(deletedAt));
+      } catch(e) {}
+    }
+
+    function deleteStudent(phoneKey, stName) {
+      if (!confirm(`هل أنت متأكد من مسح الطالب "${stName}" (${phoneKey}) من لوحة التحكم؟`)) return;
+      const existing = studentsMap[phoneKey];
+      const existingTs = existing ? new Date(existing.lastUpdated || 0).getTime() : 0;
+      delete studentsMap[phoneKey];
+      deletedAt[phoneKey] = Math.max(Date.now(), existingTs + 1000);
+      saveTeacherCache();
+      renderDashboard();
+    }
+
+    function loadLocalStorageStudents() {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('genie_s5_v1_st_')) {
+          try {
+            const data = JSON.parse(localStorage.getItem(k));
+            if (data && data.studentInfo && data.studentInfo.phone) mergeFullStudentData(data);
+          } catch(e) {}
+        }
+      }
+      renderDashboard();
+    }
+
+    function expandCompactLog(compactLog) {
+      const qMap = buildQuestionsLookup();
+      const letters = ['أ', 'ب', 'ج', 'د'];
+      const fullLog = {};
+      Object.keys(compactLog || {}).forEach(qid => {
+        const c = compactLog[qid];
+        const qInfo = qMap[qid];
+        const readableAttempts = (c.a || []).map(item => {
+          if (item === 'TO') return '⏰ انتهى الوقت (90 ثانية)';
+          if (typeof item === 'number' && qInfo && qInfo.options && qInfo.options[item] !== undefined) {
+            return `${letters[item] || item}: ${qInfo.options[item]}`;
+          }
+          return String(item);
+        });
+        fullLog[qid] = {
+          attempts: readableAttempts,
+          correct: !!c.c,
+          firstTry: !!c.f,
+          timedOut: !!c.to,
+          sec: c.s || 0
+        };
+      });
+      return fullLog;
+    }
+
+    function mergeIncomingPayload(payload, serverTsMs = 0) {
+      if (!payload) return null;
+      if ((payload.v === 4 || payload.v === 3) && payload.phone) {
+        const phoneKey = String(payload.phone).trim();
+        const incomingTs = new Date(payload.ts || 0).getTime();
+        const delTs = deletedAt[phoneKey] || 0;
+        if (delTs && (incomingTs <= delTs || (serverTsMs && serverTsMs <= delTs))) return null;
+
+        const existing = studentsMap[phoneKey];
+        const expandedLog = expandCompactLog(payload.log || {});
+        const mergedLog = Object.assign({}, existing ? existing.attemptsLog : {}, expandedLog);
+        const existingTs = existing ? new Date(existing.lastUpdated || 0).getTime() : -1;
+
+        if (!existing || incomingTs >= existingTs || Object.keys(mergedLog).length >= Object.keys(existing.attemptsLog || {}).length) {
+          const calcTime = Object.values(mergedLog).reduce((sum, a) => sum + (a && a.sec ? a.sec : 0), 0);
+          studentsMap[phoneKey] = {
+            studentInfo: {
+              phone: phoneKey,
+              name: (payload.name || (existing && existing.studentInfo.name) || 'طالب').trim(),
+              group: (payload.group && payload.group !== 'غير محدد') ? payload.group : ((existing && existing.studentInfo.group) || 'غير محدد')
+            },
+            totalMistakes: Math.max(payload.m || 0, existing ? (existing.totalMistakes || 0) : 0),
+            totalTimeSec: Math.max(payload.tt || 0, calcTime, existing ? (existing.totalTimeSec || 0) : 0),
+            answeredCount: Object.values(mergedLog).filter(a => a && a.correct).length,
+            firstTryCount: Object.values(mergedLog).filter(a => a && a.firstTry).length,
+            attemptsLog: mergedLog,
+            lastUpdated: payload.ts || new Date().toISOString()
+          };
+          saveTeacherCache();
+        }
+        return studentsMap[phoneKey].studentInfo.name;
+      }
+      if (payload.studentInfo && payload.studentInfo.phone) return mergeFullStudentData(payload);
+      return null;
+    }
+
+    function mergeFullStudentData(data) {
+      const phoneKey = String(data.studentInfo.phone).trim();
+      const incomingTs = new Date(data.lastUpdated || 0).getTime();
+      if (deletedAt[phoneKey] && incomingTs <= deletedAt[phoneKey]) return null;
+      const existing = studentsMap[phoneKey];
+      const mergedLog = Object.assign({}, existing ? existing.attemptsLog : {}, data.attemptsLog || {});
+      const calcTime = Object.values(mergedLog).reduce((sum, a) => sum + (a && a.sec ? a.sec : 0), 0);
+      studentsMap[phoneKey] = {
+        studentInfo: { phone: phoneKey, name: (data.studentInfo.name || 'طالب').trim(), group: data.studentInfo.group || 'غير محدد' },
+        totalMistakes: Math.max(data.totalMistakes || 0, existing ? (existing.totalMistakes || 0) : 0),
+        totalTimeSec: Math.max(data.totalTimeSec || 0, calcTime, existing ? (existing.totalTimeSec || 0) : 0),
+        answeredCount: Object.values(mergedLog).filter(a => a && a.correct).length,
+        firstTryCount: Object.values(mergedLog).filter(a => a && a.firstTry).length,
+        attemptsLog: mergedLog,
+        lastUpdated: data.lastUpdated || new Date().toISOString()
+      };
+      saveTeacherCache();
+      return studentsMap[phoneKey].studentInfo.name;
+    }
+
+    function processNtfyMessageObj(msgObj) {
+      if (!msgObj) return null;
+      const serverTsMs = msgObj.time ? msgObj.time * 1000 : 0;
+      if (msgObj.message && msgObj.message.trim().startsWith('{')) {
+        try { return mergeIncomingPayload(JSON.parse(msgObj.message), serverTsMs); } catch(e) {}
+      }
+      if (msgObj.attachment && msgObj.attachment.url) {
+        fetch(msgObj.attachment.url).then(r => r.json()).then(p => { if (mergeIncomingPayload(p, serverTsMs)) renderDashboard(); }).catch(() => {});
+      }
+      return null;
+    }
+
+    function initRealtimeListener() {
+      try {
+        const sse = new EventSource(`${SYNC_URL}/sse`);
+        sse.onmessage = ev => {
+          try {
+            const updatedName = processNtfyMessageObj(JSON.parse(ev.data));
+            if (updatedName) { renderDashboard(); showLiveToast(updatedName); }
+          } catch(e) {}
+        };
+      } catch(e) {}
+    }
+
+    function showLiveToast(studentName) {
+      const pill = document.getElementById('server-status-pill');
+      if (pill) {
+        pill.innerText = `⚡ تحديث جديد من: ${studentName}!`;
+        pill.className = 'tag-status tag-yellow';
+        setTimeout(() => { pill.innerText = '🟢 متصل بالبث المباشر (لايف)'; pill.className = 'tag-status tag-green'; }, 3000);
+      }
+    }
+
+    function refreshDashboardData() {
+      const pill = document.getElementById('server-status-pill');
+      pill.className = 'tag-status tag-yellow'; pill.innerText = '🟡 جاري التحديث...';
+      fetch(`${SYNC_URL}/json?poll=1&since=all`)
+        .then(res => res.text())
+        .then(rawText => {
+          pill.className = 'tag-status tag-green'; pill.innerText = '🟢 متصل بالبث المباشر (لايف)';
+          rawText.trim().split('\n').forEach(line => {
+            if (line.trim()) { try { processNtfyMessageObj(JSON.parse(line)); } catch(e) {} }
+          });
+          renderDashboard();
+        })
+        .catch(() => loadLocalStorageStudents());
+    }
+
+    function importSyncCodePrompt() {
+      const code = prompt('الصق كود التقرير المنسوخ من الطالب هنا:');
+      if (!code || !code.trim()) return;
+      try {
+        const payload = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+        const name = mergeIncomingPayload(payload);
+        if (name) { renderDashboard(); alert(`✔ تم استيراد بيانات الطالب (${name}) بنجاح!`); }
+        else alert('❌ الكود غير صالح.');
+      } catch(e) { alert('❌ تعذر قراءة الكود.'); }
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tab-btn-students').className = `tab-btn ${tab === 'students' ? 'active' : ''}`;
+      document.getElementById('tab-btn-questions').className = `tab-btn ${tab === 'questions' ? 'active' : ''}`;
+      document.getElementById('tab-content-students').style.display = tab === 'students' ? 'block' : 'none';
+      document.getElementById('tab-content-questions').style.display = tab === 'questions' ? 'block' : 'none';
+      if (tab === 'questions') renderQuestionsManager();
+    }
+
+    function renderDashboard() {
+      const allStudents = Object.values(studentsMap);
+      document.getElementById('metric-total-students').innerText = allStudents.length;
+
+      let totalMistakes = 0, totalFirstTry = 0, totalAnswered = 0, totalTime = 0;
+      allStudents.forEach(s => {
+        totalMistakes += (s.totalMistakes || 0);
+        totalFirstTry += (s.firstTryCount || 0);
+        totalAnswered += (s.answeredCount || 0);
+        totalTime += (s.totalTimeSec || 0);
+      });
+
+      document.getElementById('metric-avg-accuracy').innerText = totalAnswered > 0 ? `${Math.round((totalFirstTry / totalAnswered) * 100)}%` : '0%';
+      document.getElementById('metric-total-mistakes').innerText = totalMistakes;
+      document.getElementById('metric-avg-time').innerText = allStudents.length > 0 ? formatDuration(totalTime / allStudents.length) : '0ث';
+      filterStudentsTable();
+    }
+
+    function filterStudentsTable() {
+      const query = (document.getElementById('student-search-input').value || '').trim().toLowerCase();
+      const tbody = document.getElementById('students-table-body');
+      tbody.innerHTML = '';
+
+      const filtered = Object.values(studentsMap).filter(s => {
+        const name = (s.studentInfo && s.studentInfo.name) || '';
+        const phone = (s.studentInfo && s.studentInfo.phone) || '';
+        const group = (s.studentInfo && s.studentInfo.group) || '';
+        return name.toLowerCase().includes(query) || phone.includes(query) || group.toLowerCase().includes(query);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 30px; color: var(--text-muted);">لا يوجد طلاب مسجلون بعد.</td></tr>';
+        return;
+      }
+
+      filtered.sort((a, b) => new Date(b.lastUpdated || 0) - new Date(a.lastUpdated || 0));
+
+      filtered.forEach(s => {
+        const tr = document.createElement('tr');
+        const stPhone = s.studentInfo.phone || '';
+        const stName = s.studentInfo.name || 'طالب';
+        const stGroup = s.studentInfo.group || 'غير محدد';
+
+        const logObj = s.attemptsLog || {};
+        const solvedKeys = Object.keys(logObj).filter(k => logObj[k] && logObj[k].correct);
+        const essentialSolved = solvedKeys.filter(k => !k.includes('_alt')).length;
+        const adaptiveSolved = solvedKeys.filter(k => k.includes('_alt')).length;
+        const totalSolved = solvedKeys.length;
+        const accuracy = totalSolved > 0 ? Math.round(((s.firstTryCount || 0) / totalSolved) * 100) : 0;
+
+        tr.innerHTML = `
+          <td style="font-weight:800; color:var(--purple);"></td>
+          <td style="font-family:'JetBrains Mono'; direction:ltr; text-align:right;"></td>
+          <td><span class="badge-admin" style="border:none;"></span></td>
+          <td></td>
+          <td style="font-weight:800; color:${accuracy >= 80 ? 'var(--green)' : (accuracy >= 50 ? 'var(--gold-dark)' : 'var(--red)')};">${accuracy}%</td>
+          <td style="font-weight:800; color:${(s.totalMistakes || 0) > 5 ? 'var(--red)' : 'inherit'};">${s.totalMistakes || 0}</td>
+          <td style="font-weight:800; color:var(--purple);">⏱️ ${formatDuration(s.totalTimeSec || 0)}</td>
+          <td style="font-size:12px; color:var(--text-muted);">${formatTimeAgo(s.lastUpdated)}</td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;"></td>
+        `;
+        tr.children[0].textContent = stName;
+        tr.children[1].textContent = stPhone;
+        tr.children[2].querySelector('span').textContent = stGroup;
+        tr.children[3].innerHTML = adaptiveSolved > 0
+          ? `<strong>${essentialSolved} / 50</strong> <span style="font-size:12px; color:var(--purple);">(+${adaptiveSolved} دعم = ${totalSolved})</span>`
+          : `<strong>${essentialSolved} / 50</strong>`;
+
+        const tdAction = tr.children[8];
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-purple';
+        btn.style.cssText = 'font-size:12px; padding:6px 12px;';
+        btn.textContent = '📊 التقرير الشامل';
+        btn.onclick = () => inspectStudentDetails(stPhone);
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn btn-red';
+        delBtn.style.cssText = 'font-size:12px; padding:6px 10px;';
+        delBtn.textContent = '🗑️ مسح';
+        delBtn.onclick = () => deleteStudent(stPhone, stName);
+
+        tdAction.appendChild(btn);
+        tdAction.appendChild(delBtn);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function formatTimeAgo(isoString) {
+      if (!isoString) return 'منذ لحظات';
+      const diffSec = Math.floor((new Date() - new Date(isoString)) / 1000);
+      if (diffSec < 45) return 'الآن لايف ⚡';
+      if (diffSec < 3600) return `منذ ${Math.floor(diffSec/60)} دقيقة`;
+      if (diffSec < 86400) return `منذ ${Math.floor(diffSec/3600)} ساعة`;
+      return `منذ ${Math.floor(diffSec/86400)} يوم`;
+    }
+
+    function inspectStudentDetails(phoneKey) {
+      const studentData = studentsMap[phoneKey];
+      if (!studentData) return;
+
+      const stName = studentData.studentInfo.name;
+      const stPhone = studentData.studentInfo.phone;
+      const stGroup = studentData.studentInfo.group || 'غير محدد';
+      const log = studentData.attemptsLog || {};
+      const qMap = buildQuestionsLookup();
+
+      document.getElementById('modal-student-name').innerText = `📊 التقرير الشامل للطالب: ${stName}`;
+      document.getElementById('modal-student-meta').innerText = `📱 ${stPhone} | المجموعة: ${stGroup} | آخر نشاط: ${formatTimeAgo(studentData.lastUpdated)}`;
+
+      const solvedKeys = Object.keys(log).filter(k => log[k] && log[k].correct);
+      const essentialSolved = solvedKeys.filter(k => !k.includes('_alt')).length;
+      const adaptiveSolved = solvedKeys.filter(k => k.includes('_alt')).length;
+      const totalSolved = solvedKeys.length;
+      const firstTry = Object.values(log).filter(a => a && a.firstTry).length;
+      const accuracy = totalSolved > 0 ? Math.round((firstTry / totalSolved) * 100) : 0;
+      const totalSec = studentData.totalTimeSec || Object.values(log).reduce((s, a) => s + (a.sec || 0), 0);
+      const avgSec = totalSolved > 0 ? Math.round(totalSec / totalSolved) : 0;
+
+      const levelLabel = accuracy >= 85 ? 'ممتاز 🌟' : (accuracy >= 70 ? 'جيد جداً 👍' : (accuracy >= 50 ? 'جيد 👌' : 'يحتاج مراجعة ⚠️'));
+
+      document.getElementById('modal-report-kpis').innerHTML = `
+        <div class="kpi-box"><div class="kpi-val">${levelLabel}</div><div class="kpi-lbl">تقدير المستوى (${accuracy}%)</div></div>
+        <div class="kpi-box"><div class="kpi-val">⏱️ ${formatDuration(totalSec)}</div><div class="kpi-lbl">إجمالي الوقت (متوسط ${avgSec}ث/سؤال)</div></div>
+        <div class="kpi-box"><div class="kpi-val">${essentialSolved} / 50</div><div class="kpi-lbl">الأساسي (+${adaptiveSolved} دعم)</div></div>
+        <div class="kpi-box"><div class="kpi-val" style="color:${(studentData.totalMistakes || 0) > 5 ? 'var(--red)' : 'var(--purple)'};">${studentData.totalMistakes || 0}</div><div class="kpi-lbl">إجمالي الأخطاء</div></div>
+      `;
+
+      // Part-by-Part Breakdown + Weak Topics
+      const partNames = {
+        part1: '1. المعادلات والقوائم',
+        part2: '2. التخمين و while...else',
+        part3: '3. for loop و range',
+        part4: '4. مشروع الصراحة والقرعة',
+        part5: '5. مشروع تخمين الرقم'
+      };
+      const partStats = {};
+      Object.keys(partNames).forEach(pid => { partStats[pid] = { solved: 0, first: 0, mistakes: 0, sec: 0 }; });
+      const weakTopics = [];
+
+      Object.keys(log).forEach(qid => {
+        const att = log[qid];
+        const qInfo = qMap[qid];
+        if (!qInfo) return;
+        const pid = qInfo.part_id || 'part1';
+        if (!partStats[pid]) partStats[pid] = { solved: 0, first: 0, mistakes: 0, sec: 0 };
+        if (att.correct) partStats[pid].solved += 1;
+        if (att.firstTry) partStats[pid].first += 1;
+        const wrongCount = (att.attempts ? att.attempts.length : 1) - (att.correct ? 1 : 0);
+        partStats[pid].mistakes += Math.max(0, wrongCount);
+        partStats[pid].sec += (att.sec || 0);
+        if (wrongCount > 0 && qInfo.topic && !weakTopics.includes(qInfo.topic)) {
+          weakTopics.push(qInfo.topic);
+        }
+      });
+
+      const weakBox = document.getElementById('modal-weakness-box');
+      if (weakTopics.length > 0) {
+        weakBox.innerHTML = `<div style="background:var(--gold-light); border:2px solid var(--gold); border-radius:12px; padding:12px 16px; font-size:13px;">
+          <strong>⚠️ نقاط تحتاج مراجعة (${weakTopics.length}):</strong> ${weakTopics.join(' • ')}
+        </div>`;
+      } else if (totalSolved > 0) {
+        weakBox.innerHTML = `<div style="background:var(--green-light); border:2px solid var(--green); border-radius:12px; padding:12px 16px; font-size:13px;">
+          <strong>🌟 أداء رائع بدون أي أخطاء مسجلة حتى الآن!</strong>
+        </div>`;
+      } else {
+        weakBox.innerHTML = '';
+      }
+
+      const partGrid = document.getElementById('modal-part-breakdown');
+      partGrid.innerHTML = '';
+      Object.keys(partNames).forEach(pid => {
+        const st = partStats[pid];
+        const pAcc = st.solved > 0 ? Math.round((st.first / st.solved) * 100) : 0;
+        const div = document.createElement('div');
+        div.className = 'part-stat-card';
+        div.innerHTML = `
+          <div style="font-weight:900; color:var(--purple); font-size:13px; margin-bottom:4px;">${partNames[pid]}</div>
+          <div style="font-size:13px;">المجاب: <strong>${st.solved}</strong> | الدقة: <strong>${pAcc}%</strong></div>
+          <div style="font-size:12px; color:var(--text-muted);">الأخطاء: ${st.mistakes} | ⏱️ ${formatDuration(st.sec)}</div>
+        `;
+        partGrid.appendChild(div);
+      });
+
+      // WhatsApp Summary button
+      document.getElementById('btn-modal-wa').onclick = () => {
+        const msg = `📊 *تقرير أداء الطالب — Genie Tech (Session 5)*\n` +
+                    `👤 *الطالب:* ${stName} (${stPhone})\n` +
+                    `🏆 *المستوى العام:* ${levelLabel} (${accuracy}%)\n` +
+                    `✅ *الأسئلة الأساسية:* ${essentialSolved}/50 (+${adaptiveSolved} دعم)\n` +
+                    `❌ *الأخطاء:* ${studentData.totalMistakes || 0}\n` +
+                    `⏱️ *إجمالي الوقت:* ${formatDuration(totalSec)}` +
+                    (weakTopics.length ? `\n⚠️ *موضوعات للمراجعة:* ${weakTopics.slice(0, 4).join('، ')}` : '');
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      };
+
+      // Question-by-question list
+      const modalList = document.getElementById('modal-questions-list');
+      modalList.innerHTML = '';
+      const qIds = Object.keys(log).sort();
+      if (!qIds.length) {
+        modalList.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-muted);">لم يحل الطالب أي سؤال بعد.</div>';
+      } else {
+        qIds.forEach(qId => {
+          const att = log[qId];
+          const qInfo = qMap[qId] || { question: `سؤال #${qId}`, code: '', explanation: '' };
+          const attemptsCount = att.attempts ? att.attempts.length : 1;
+
+          let statusClass = 'inspect-q-item unsolved';
+          let statusBadge = '<span class="tag-status tag-red">❌ لم يحل بعد</span>';
+          if (att.correct && att.firstTry) {
+            statusClass = 'inspect-q-item correct-first';
+            statusBadge = '<span class="tag-status tag-green">✔ صحيحة من أول محاولة</span>';
+          } else if (att.correct) {
+            statusClass = 'inspect-q-item correct-multi';
+            statusBadge = `<span class="tag-status tag-yellow">⚠️ صحيحة بعد ${attemptsCount} محاولات</span>`;
+          }
+
+          const item = document.createElement('div');
+          item.className = statusClass;
+
+          let attemptsHtml = '';
+          if (att.attempts && att.attempts.length) {
+            attemptsHtml = '<div style="margin-top:8px; font-size:13px;"><strong>سجل الاختيارات:</strong><ul style="padding-right:20px;">';
+            att.attempts.forEach((choice, idx) => {
+              const isLast = (idx === att.attempts.length - 1 && att.correct);
+              attemptsHtml += `<li style="color:${isLast ? 'var(--green)' : 'var(--red)'}; font-weight:700;">المحاولة ${idx+1}: ${choice} ${isLast ? '✔' : '❌'}</li>`;
+            });
+            attemptsHtml += '</ul></div>';
+          }
+
+          item.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+              <span style="font-weight:900; color:var(--purple);">${qId} — ${qInfo.question}</span>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="tag-status" style="background:var(--purple-light); color:var(--purple);">⏱️ ${att.sec || 0}ث</span>
+                ${statusBadge}
+              </div>
+            </div>
+            ${qInfo.code ? '<div class="code-preview"></div>' : ''}
+            ${attemptsHtml}
+          `;
+          if (qInfo.code) item.querySelector('.code-preview').textContent = qInfo.code;
+          modalList.appendChild(item);
+        });
+      }
+
+      document.getElementById('inspect-modal').style.display = 'flex';
+    }
+
+    function closeInspectModal() { document.getElementById('inspect-modal').style.display = 'none'; }
+
+    // Question Bank Manager
+    function renderQuestionsManager() {
+      const container = document.getElementById('questions-editor-list');
+      container.innerHTML = '';
+      if (typeof REVISION_DATA === 'undefined') return;
+
+      const partFilter = document.getElementById('qb-filter-part').value;
+      const typeFilter = document.getElementById('qb-filter-type').value;
+      const search = (document.getElementById('qb-search-input').value || '').trim().toLowerCase();
+
+      let list = [];
+      if (typeFilter === 'all' || typeFilter === 'essential') list = list.concat(REVISION_DATA.essential_questions);
+      if (typeFilter === 'all' || typeFilter === 'adaptive') Object.values(REVISION_DATA.adaptive_bank).forEach(arr => list = list.concat(arr));
+      if (partFilter !== 'all') list = list.filter(q => q.part_id === partFilter);
+      if (search) list = list.filter(q => (q.question || '').toLowerCase().includes(search) || (q.code || '').toLowerCase().includes(search));
+
+      list.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'editor-q-card';
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-weight:800; color:var(--purple);">${q.is_essential ? 'سؤال أساسي' : '💡 دعم ذكي'} — ${q.id}</span>
+            <button class="btn btn-purple" style="font-size:12px; padding:6px 12px;" onclick="openEditModal('${q.id}')">✏️ تعديل</button>
+          </div>
+          <div style="font-weight:800; margin-bottom:8px; white-space:pre-line;">${idx+1}. ${q.question}</div>
+          ${q.code ? '<div class="code-preview"></div>' : ''}
+          <div style="font-size:13px; color:var(--text-muted); margin-top:6px;">💡 ${q.explanation}</div>
+        `;
+        if (q.code) card.querySelector('.code-preview').textContent = q.code;
+        container.appendChild(card);
+      });
+    }
+
+    function findQuestionById(qid) {
+      if (typeof REVISION_DATA === 'undefined') return null;
+      let f = REVISION_DATA.essential_questions.find(q => q.id === qid);
+      if (f) return f;
+      for (let arr of Object.values(REVISION_DATA.adaptive_bank)) {
+        f = arr.find(q => q.id === qid);
+        if (f) return f;
+      }
+      return null;
+    }
+
+    function openEditModal(qid) {
+      activeEditingQId = qid;
+      const q = findQuestionById(qid);
+      if (!q) return;
+      document.getElementById('edit-q-prompt').value = q.question || '';
+      document.getElementById('edit-q-code').value = q.code || '';
+      document.getElementById('edit-q-explanation').value = q.explanation || '';
+      for (let i = 0; i < 4; i++) document.getElementById(`edit-opt-${i}`).value = (q.options && q.options[i]) || '';
+      document.getElementById('edit-q-correct').value = q.correct_index || 0;
+      document.getElementById('edit-q-modal').style.display = 'flex';
+    }
+
+    function closeEditModal() { document.getElementById('edit-q-modal').style.display = 'none'; activeEditingQId = null; }
+
+    function saveEditedQuestion() {
+      const q = findQuestionById(activeEditingQId);
+      if (!q) return;
+      q.question = document.getElementById('edit-q-prompt').value.trim();
+      q.code = document.getElementById('edit-q-code').value;
+      q.explanation = document.getElementById('edit-q-explanation').value.trim();
+      q.options = [0,1,2,3].map(i => document.getElementById(`edit-opt-${i}`).value.trim());
+      q.correct_index = parseInt(document.getElementById('edit-q-correct').value);
+      closeEditModal();
+      renderQuestionsManager();
+    }
+
+    function downloadQuestionsFile() {
+      if (typeof REVISION_DATA === 'undefined') return;
+      const blob = new Blob(["const REVISION_DATA = " + JSON.stringify(REVISION_DATA, null, 2) + ";\n"], { type: 'application/javascript;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'questions_data.js';
+      a.click();
+    }
+  </script>
+</body>
+</html>

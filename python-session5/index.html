@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Genie Tech — واجب Session 5 التفاعلي (المعادلات، القوائم، التخمين، و for)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #FAF7F2; --card-bg: #FFFFFF; --border: #E5DFD5;
+      --purple: #5B2E91; --purple-dark: #3F1C69; --purple-light: #F2ECFA;
+      --gold: #F5A623; --gold-dark: #D48806; --gold-light: #FFF8EB;
+      --green: #27AE60; --green-light: #E8F8F0;
+      --red: #EB5757; --red-light: #FDEEEE;
+      --text: #22201E; --text-muted: #55504A; --code-bg: #151520;
+    }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg); color: var(--text); direction: rtl;
+      min-height: 100vh; display: flex; flex-direction: column;
+      font-size: 15px; line-height: 1.6;
+    }
+
+    .top-header {
+      background: #FFFFFF; border-bottom: 2px solid var(--border);
+      padding: 12px 24px; display: flex; justify-content: space-between;
+      align-items: center; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03); flex-wrap: wrap; gap: 10px;
+    }
+    .header-brand { display: flex; align-items: center; gap: 12px; }
+    .header-logo { height: 42px; width: auto; object-fit: contain; }
+
+    .cloud-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 800;
+      background: var(--green-light); color: var(--green);
+    }
+    .cloud-pill.syncing { background: var(--gold-light); color: var(--gold-dark); }
+
+    .student-badge {
+      background: var(--purple-light); color: var(--purple);
+      padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: 800;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .btn-switch-user {
+      background: transparent; border: 1px solid var(--purple); color: var(--purple);
+      border-radius: 6px; padding: 2px 8px; font-size: 11px; font-weight: 800;
+      cursor: pointer; font-family: inherit;
+    }
+    .btn-switch-user:hover { background: var(--purple); color: #FFFFFF; }
+
+    .container { max-width: 860px; width: 100%; margin: 0 auto; padding: 24px 16px; flex: 1; }
+    .card {
+      background: var(--card-bg); border: 2px solid var(--border);
+      border-radius: 16px; padding: 24px; margin-bottom: 20px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-family: inherit; font-size: 15px; font-weight: 800;
+      padding: 12px 22px; border-radius: 10px; border: none;
+      cursor: pointer; transition: all 0.2s ease; text-decoration: none;
+    }
+    .btn-purple { background: var(--purple); color: #FFFFFF; }
+    .btn-purple:hover { background: var(--purple-dark); transform: translateY(-1px); }
+    .btn-gold { background: var(--gold); color: #22201E; }
+    .btn-gold:hover { background: var(--gold-dark); color: #FFFFFF; }
+    .btn-outline { background: transparent; border: 2px solid var(--border); color: var(--text-muted); }
+    .btn-outline:hover { border-color: var(--purple); color: var(--purple); }
+
+    .input-field {
+      width: 100%; padding: 12px 16px; font-family: inherit; font-size: 15px; font-weight: 600;
+      border: 2px solid var(--border); border-radius: 10px; margin-top: 8px; margin-bottom: 14px;
+      background: #FAF9F6; transition: border-color 0.2s;
+    }
+    .input-field:focus { outline: none; border-color: var(--purple); background: #FFFFFF; }
+    .input-error { color: var(--red); font-size: 13px; font-weight: 800; margin-top: -8px; margin-bottom: 12px; display: none; }
+
+    .resume-box {
+      background: var(--gold-light); border: 2px solid var(--gold);
+      border-radius: 12px; padding: 14px 18px; margin-bottom: 16px;
+      font-size: 14px; color: #7B5200; display: none;
+    }
+
+    .parts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
+    .part-card {
+      background: #FFFFFF; border: 2px solid var(--border); border-radius: 14px;
+      padding: 20px; cursor: pointer; transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .part-card:hover { border-color: var(--purple); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(91,46,145,0.08); }
+    .part-card.completed { border-color: var(--green); background: var(--green-light); }
+    .part-num {
+      display: inline-block; font-size: 12px; font-weight: 900;
+      color: var(--purple); background: var(--purple-light);
+      padding: 3px 10px; border-radius: 6px; margin-bottom: 8px;
+    }
+    .part-title { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+    .part-meta { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+
+    .question-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+    }
+    .timer-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 20px; font-size: 14px; font-weight: 900;
+      font-family: 'JetBrains Mono', monospace; background: var(--purple-light);
+      color: var(--purple); border: 2px solid var(--purple); transition: all 0.25s;
+    }
+    .timer-pill.warning { background: var(--gold-light); color: var(--gold-dark); border-color: var(--gold); }
+    .timer-pill.danger { background: var(--red-light); color: var(--red); border-color: var(--red); animation: pulseTimer 0.8s infinite; }
+    @keyframes pulseTimer { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+    .badge-tag { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 6px; }
+    .badge-essential { background: var(--purple-light); color: var(--purple); }
+    .badge-adaptive { background: #FFF0F5; color: #C71585; border: 1px solid #FFB6C1; }
+
+    .code-box {
+      direction: ltr; text-align: left; background: var(--code-bg); color: #F8F8F2;
+      font-family: 'JetBrains Mono', monospace; font-size: 14px;
+      padding: 16px 20px; border-radius: 12px; margin: 16px 0; overflow-x: auto;
+      border: 2px solid #28283E; line-height: 1.5; white-space: pre-wrap;
+    }
+
+    .options-list { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; }
+    .option-btn {
+      width: 100%; text-align: right; padding: 14px 18px; background: #FFFFFF;
+      border: 2px solid var(--border); border-radius: 12px; font-family: inherit;
+      font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s ease;
+      display: flex; align-items: center; gap: 12px; direction: rtl;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--purple); background: var(--purple-light); transform: translateX(-4px); }
+    .option-btn.selected-correct { background: var(--green-light); border-color: var(--green); color: #155724; }
+    .option-btn.selected-wrong { background: var(--red-light); border-color: var(--red); color: #721c24; animation: shake 0.3s; }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(6px); } 75% { transform: translateX(-6px); } }
+
+    .option-letter {
+      width: 28px; height: 28px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 6px; display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800; flex-shrink: 0;
+    }
+
+    .feedback-banner { padding: 16px 20px; border-radius: 12px; margin-top: 16px; display: none; font-size: 14px; line-height: 1.6; }
+    .feedback-banner.success { background: var(--green-light); border: 2px solid var(--green); color: #145A32; }
+    .feedback-banner.error { background: var(--red-light); border: 2px solid var(--red); color: #78281F; }
+
+    .adaptive-alert {
+      background: #FFF8E1; border: 2px solid var(--gold); color: #856404;
+      padding: 12px 16px; border-radius: 10px; margin-top: 14px;
+      font-size: 13px; font-weight: 700; display: none; align-items: center; gap: 10px;
+    }
+
+    .progress-bar-wrap { width: 100%; height: 8px; background: #EAE6DF; border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--purple)); width: 0%; transition: width 0.3s ease; }
+
+    .report-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 24px 0; }
+    .report-stat-box { background: #FAF7F2; border: 2px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+    .report-stat-val { font-size: 28px; font-weight: 900; color: var(--purple); margin-bottom: 4px; }
+    .report-stat-lbl { font-size: 13px; color: var(--text-muted); font-weight: 700; }
+
+    @media (max-width: 600px) {
+      .top-header { padding: 10px 16px; }
+      .container { padding: 16px 12px; }
+      .card { padding: 18px 14px; }
+      .code-box { font-size: 13px; padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-header">
+    <div class="header-brand">
+      <img src="logo.png" alt="Genie Tech Logo" class="header-logo" onerror="this.style.display='none'">
+      <div>
+        <h1 style="font-size: 16px; font-weight: 900; color: var(--purple);">Genie Tech</h1>
+        <p style="font-size: 11px; color: var(--gold-dark); font-weight: 700;">واجب Session 5 + مشاريع خطوة بخطوة (90 ثانية / سؤال)</p>
+      </div>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span class="cloud-pill" id="cloud-status-badge">🟢 المزامنة المباشرة مفعلة</span>
+      <div class="student-badge" id="header-student-badge" style="display: none;">
+        <span>👤 <strong id="header-student-name">طالب</strong></span>
+        <button class="btn-switch-user" onclick="switchStudentAccount()" title="تبديل الطالب">تبديل</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Screen 1: Phone Login -->
+    <section id="screen-welcome" class="card">
+      <div style="text-align: center; margin-bottom: 24px;">
+        <span style="font-size: 40px; display: block; margin-bottom: 10px;">🚀</span>
+        <h2 style="font-size: 24px; font-weight: 900; color: var(--purple);">واجب Session 5 + بناء المشاريع التفاعلي</h2>
+        <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">
+          50 سؤالاً أساسياً (تصل إلى 150 عند الأخطاء) — تشمل المعادلات والقوائم و <code>for</code> + <strong>بناء مشروعين كاملين من العربي للكود خطوة بخطوة!</strong><br>
+          كل سؤال له <strong>90 ثانية</strong> ويتم حساب الوقت المستغرق بدقة وإرساله للمعلم.
+        </p>
+      </div>
+
+      <div style="max-width: 440px; margin: 0 auto;">
+        <div id="resume-notice" class="resume-box">
+          <div style="font-weight: 800; margin-bottom: 4px;" id="resume-notice-title">👋 أهلاً بك مجدداً!</div>
+          <div id="resume-notice-desc" style="font-size: 13px;">تم استرجاع تقدمك السابق بنجاح.</div>
+        </div>
+
+        <label style="font-weight: 800; font-size: 14px; color: var(--purple);">رقم التليفون (11 رقم على الأقل):</label>
+        <input type="tel" id="input-student-phone" class="input-field" style="direction: ltr; text-align: left; font-family: 'JetBrains Mono', monospace;" placeholder="01012345678" inputmode="numeric" oninput="onPhoneInput()">
+        <div id="phone-error-msg" class="input-error">❌ رقم التليفون غير صحيح! يجب إدخال 11 رقم على الأقل (أرقام فقط).</div>
+
+        <label style="font-weight: 800; font-size: 14px; color: var(--purple);">اسمك ثلاثي (كما هو مسجل في Genie Tech):</label>
+        <input type="text" id="input-student-name" class="input-field" placeholder="مثال: أحمد محمد علي" autocomplete="name">
+
+        <label style="font-weight: 800; font-size: 14px; color: var(--purple);">المجموعة / اليوم:</label>
+        <input type="text" id="input-student-group" class="input-field" placeholder="مثال: Python 102 (الأربعاء)">
+
+        <button class="btn btn-purple" id="btn-start-action" style="width: 100%; margin-top: 10px;" onclick="startOrResumeRevision()">
+          ابدأ الواجب الآن 🎯
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen 2: Parts Dashboard -->
+    <section id="screen-parts" class="card" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+        <div>
+          <h2 style="font-size: 20px; font-weight: 900; color: var(--purple);">خريطة أجزاء واجب Session 5</h2>
+          <p style="font-size: 13px; color: var(--text-muted);">ابدأ بأي جزء، ووقتك وإجاباتك بتوصل للمعلم تلقائياً بعد كل سؤال.</p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-outline" style="font-size: 13px; padding: 6px 14px;" onclick="copySyncCode()">📋 نسخ كود التقرير</button>
+          <button class="btn btn-outline" style="font-size: 13px; padding: 6px 14px;" onclick="switchStudentAccount()">👤 تبديل الطالب</button>
+        </div>
+      </div>
+
+      <div class="parts-grid" id="parts-grid-container"></div>
+    </section>
+
+    <!-- Screen 3: Question Solver -->
+    <section id="screen-question" class="card" style="display: none;">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="question-progress-fill"></div>
+      </div>
+
+      <div class="question-header">
+        <div>
+          <span class="badge-tag badge-essential" id="q-badge-type">سؤال أساسي</span>
+          <span style="font-size: 13px; color: var(--text-muted); font-weight: 700; margin-right: 8px;" id="q-part-label">الجزء 1</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="timer-pill" id="question-timer-pill">⏱️ 01:30</div>
+          <div style="font-size: 13px; font-weight: 800; color: var(--purple);" id="q-counter">سؤال 1 من 10</div>
+        </div>
+      </div>
+
+      <h3 id="q-title" style="font-size: 17px; font-weight: 800; margin-bottom: 12px; color: var(--text); white-space: pre-line;">
+        عنوان السؤال
+      </h3>
+
+      <div id="q-code-box" class="code-box" style="display: none;"></div>
+
+      <div id="q-options-container" class="options-list"></div>
+
+      <div id="adaptive-alert-box" class="adaptive-alert">
+        <span>💡</span>
+        <div>
+          <strong>تم تفعيل أسئلة الدعم الذكي!</strong><br>
+          تمت إضافة سؤالين تدريبيين إضافيين لتثبيت هذا المفهوم وفهمه بشكل عملي ومبسط.
+        </div>
+      </div>
+
+      <div id="feedback-banner" class="feedback-banner"></div>
+
+      <div style="margin-top: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <button class="btn btn-outline" onclick="backToPartsMenu()">📋 العودة لقائمة الأجزاء</button>
+        <button class="btn btn-gold" id="btn-next-question" style="display: none;" onclick="nextQuestion()">السؤال التالي ⬅</button>
+      </div>
+    </section>
+
+    <!-- Screen 4: Final Report -->
+    <section id="screen-report" class="card" style="display: none; text-align: center;">
+      <span style="font-size: 50px; display: block; margin-bottom: 12px;">🎉</span>
+      <h2 style="font-size: 24px; font-weight: 900; color: var(--purple);">ألف مبروك! أنهيت واجب Session 5 بنجاح</h2>
+      <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">
+        تم تسجيل جميع إجاباتك ووقتك المستغرق في لوحة تحكم المعلم بنجاح تام.
+      </p>
+
+      <div class="report-stat-grid">
+        <div class="report-stat-box">
+          <div class="report-stat-val" id="rep-accuracy">0%</div>
+          <div class="report-stat-lbl">دقة أول محاولة</div>
+        </div>
+        <div class="report-stat-box">
+          <div class="report-stat-val" id="rep-essential-done">0 / 50</div>
+          <div class="report-stat-lbl">الأسئلة الأساسية</div>
+        </div>
+        <div class="report-stat-box">
+          <div class="report-stat-val" id="rep-adaptive-done">0</div>
+          <div class="report-stat-lbl">أسئلة الدعم الإضافية</div>
+        </div>
+        <div class="report-stat-box">
+          <div class="report-stat-val" id="rep-mistakes">0</div>
+          <div class="report-stat-lbl">إجمالي الأخطاء</div>
+        </div>
+        <div class="report-stat-box">
+          <div class="report-stat-val" id="rep-time">0ث</div>
+          <div class="report-stat-lbl">إجمالي الوقت</div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 24px;">
+        <button class="btn btn-purple" onclick="sendReportWhatsApp()">📲 إرسال التقرير للمعلم عبر واتساب</button>
+        <button class="btn btn-outline" onclick="copySyncCode()">📋 نسخ كود التقرير</button>
+        <button class="btn btn-gold" onclick="backToPartsMenu()">📋 مراجعة الأجزاء</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="questions_data.js"></script>
+
+  <script>
+    const SYNC_TOPIC = 'genietech_py_s5_v1_8821';
+    const SYNC_URL = `https://ntfy.sh/${SYNC_TOPIC}`;
+    const PENDING_QUEUE_KEY = 'genie_s5_pending_v1';
+    const QUESTION_TIME_SEC = 90;
+
+    let studentInfo = { phone: '', name: '', group: '' };
+    let totalMistakes = 0;
+    let totalTimeSec = 0;
+    let attemptsLog = {};
+    let partsCompleted = {};
+    let currentPartId = 1;
+    let queue = [];
+    let currentIndex = 0;
+
+    let timerInterval = null;
+    let secondsLeft = QUESTION_TIME_SEC;
+    let questionOpenedAt = Date.now();
+
+    const PARTS_META = [
+      { id: 1, part_id: 'part1', title: 'المتسلسلات بالمعادلات والقوائم', desc: 'c*c, c*c-2, Lists [], random.choice(), len()' },
+      { id: 2, part_id: 'part2', title: 'لعبة التخمين والمحاولات و while...else', desc: 't = 15, t = t - 1, break, while...else' },
+      { id: 3, part_id: 'part3', title: 'مقدمة في for loop ودالة range()', desc: 'for n in range(1, 11), step, countdown' },
+      { id: 4, part_id: 'part4', title: 'مشروع 1: لعبة الصراحة والقرعة خطوة بخطوة', desc: 'تحويل المطلوب بالعربي إلى كود بايثون سطراً بسطر' },
+      { id: 5, part_id: 'part5', title: 'مشروع 2: لعبة تخمين الرقم بـ 5 محاولات', desc: 'بناء المشروع كاملاً من العربي للكود سطراً بسطر' }
+    ];
+
+    function normalizePhone(raw) {
+      const arabicNums = '٠١٢٣٤٥٦٧٨٩';
+      let converted = (raw || '').replace(/[٠-٩]/g, d => arabicNums.indexOf(d));
+      return converted.replace(/[^0-9]/g, '');
+    }
+
+    function getStorageKey(phone) {
+      return `genie_s5_v1_st_${normalizePhone(phone)}`;
+    }
+
+    function formatDurationShort(sec) {
+      sec = Math.max(0, Math.round(sec || 0));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      if (m === 0) return `${s}ث`;
+      return `${m}د ${s}ث`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      flushPendingQueue();
+      syncAllSavedStudentsOnLoad();
+      const lastPhone = localStorage.getItem('genie_s5_v1_last_phone');
+      if (lastPhone && lastPhone.length >= 11) {
+        document.getElementById('input-student-phone').value = lastPhone;
+        loadStudentState(lastPhone);
+      }
+    });
+
+    function syncAllSavedStudentsOnLoad() {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('genie_s5_v1_st_')) {
+            const parsed = JSON.parse(localStorage.getItem(k));
+            if (parsed && parsed.studentInfo && parsed.studentInfo.phone && Object.keys(parsed.attemptsLog || {}).length > 0) {
+              sendSyncPayload(buildCompactFromState(parsed));
+            }
+          }
+        }
+      } catch(e) {}
+    }
+
+    function buildCompactFromState(stObj) {
+      const log = stObj.attemptsLog || {};
+      const compactLog = {};
+      Object.keys(log).forEach(qid => {
+        const att = log[qid];
+        if (!att) return;
+        const entry = {
+          a: att.idxAttempts || att.attempts || [],
+          c: att.correct ? 1 : 0,
+          f: att.firstTry ? 1 : 0,
+          s: att.sec || 0
+        };
+        if (att.timedOut) entry.to = 1;
+        compactLog[qid] = entry;
+      });
+      return {
+        v: 4,
+        phone: stObj.studentInfo.phone,
+        name: stObj.studentInfo.name || 'طالب',
+        group: stObj.studentInfo.group || 'غير محدد',
+        m: stObj.totalMistakes || 0,
+        tt: stObj.totalTimeSec || 0,
+        ac: Object.values(log).filter(a => a && a.correct).length,
+        fc: Object.values(log).filter(a => a && a.firstTry).length,
+        log: compactLog,
+        ts: stObj.lastUpdated || new Date().toISOString()
+      };
+    }
+
+    function onPhoneInput() {
+      const inp = document.getElementById('input-student-phone');
+      const digits = normalizePhone(inp.value);
+      const errEl = document.getElementById('phone-error-msg');
+      const noticeBox = document.getElementById('resume-notice');
+      const startBtn = document.getElementById('btn-start-action');
+
+      errEl.style.display = (digits.length > 0 && digits.length < 11) ? 'block' : 'none';
+
+      if (digits.length >= 11) {
+        const saved = localStorage.getItem(getStorageKey(digits));
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            const answered = Object.values(parsed.attemptsLog || {}).filter(a => a && a.correct).length;
+            document.getElementById('resume-notice-title').innerText = `👋 أهلاً بك مجدداً يا ${parsed.studentInfo.name}!`;
+            document.getElementById('resume-notice-desc').innerText = `تم استرجاع تقدمك (${answered} سؤال مجاب، و ${parsed.totalMistakes || 0} أخطاء).`;
+            noticeBox.style.display = 'block';
+            startBtn.innerText = 'استكمال الواجب 🎯';
+            if (parsed.studentInfo.name && !document.getElementById('input-student-name').value) {
+              document.getElementById('input-student-name').value = parsed.studentInfo.name;
+            }
+            if (parsed.studentInfo.group && !document.getElementById('input-student-group').value) {
+              document.getElementById('input-student-group').value = parsed.studentInfo.group;
+            }
+            return;
+          } catch(e) {}
+        }
+      }
+      noticeBox.style.display = 'none';
+      startBtn.innerText = 'ابدأ الواجب الآن 🎯';
+    }
+
+    function loadStudentState(phone) {
+      const digits = normalizePhone(phone);
+      const saved = localStorage.getItem(getStorageKey(digits));
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          studentInfo = parsed.studentInfo || { phone: digits, name: '', group: '' };
+          totalMistakes = parsed.totalMistakes || 0;
+          totalTimeSec = parsed.totalTimeSec || 0;
+          attemptsLog = parsed.attemptsLog || {};
+          partsCompleted = parsed.partsCompleted || {};
+          if (studentInfo.phone && studentInfo.name) {
+            updateHeaderUserBadge();
+            showPartsScreen();
+          }
+        } catch (e) {}
+      }
+    }
+
+    function saveStudentState() {
+      if (!studentInfo.phone || !studentInfo.name) return;
+
+      const answeredCount = Object.values(attemptsLog).filter(a => a && a.correct).length;
+      const firstTryCount = Object.values(attemptsLog).filter(a => a && a.firstTry).length;
+      const nowIso = new Date().toISOString();
+
+      const fullState = {
+        studentInfo: {
+          phone: studentInfo.phone,
+          name: studentInfo.name,
+          group: studentInfo.group || 'غير محدد'
+        },
+        totalMistakes: totalMistakes,
+        totalTimeSec: totalTimeSec,
+        answeredCount: answeredCount,
+        firstTryCount: firstTryCount,
+        attemptsLog: attemptsLog,
+        partsCompleted: partsCompleted,
+        lastUpdated: nowIso
+      };
+
+      localStorage.setItem(getStorageKey(studentInfo.phone), JSON.stringify(fullState));
+      localStorage.setItem('genie_s5_v1_last_phone', studentInfo.phone);
+
+      sendSyncPayload(buildCompactFromState(fullState));
+    }
+
+    function sendSyncPayload(payload) {
+      const badge = document.getElementById('cloud-status-badge');
+      if (badge) { badge.className = 'cloud-pill syncing'; badge.innerText = '🟡 جاري الإرسال للمعلم...'; }
+
+      fetch(SYNC_URL, {
+        method: 'POST',
+        keepalive: true,
+        headers: {
+          'Title': `GenieS5_${String(payload.phone || '').replace(/[^0-9]/g, '')}`,
+          'Tags': 'student'
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (badge) { badge.className = 'cloud-pill'; badge.innerText = '🟢 تم الإرسال للمعلم مباشرة'; }
+        flushPendingQueue();
+      })
+      .catch(() => {
+        localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(payload));
+        if (badge) { badge.className = 'cloud-pill'; badge.innerText = '🟡 محفوظ محلياً وسيعاد الإرسال'; }
+      });
+    }
+
+    function flushPendingQueue() {
+      try {
+        const pending = localStorage.getItem(PENDING_QUEUE_KEY);
+        if (!pending) return;
+        const payload = JSON.parse(pending);
+        fetch(SYNC_URL, {
+          method: 'POST',
+          keepalive: true,
+          headers: { 'Title': `GenieS5Retry_${String(payload.phone || '').replace(/[^0-9]/g, '')}` },
+          body: JSON.stringify(payload)
+        })
+        .then(res => { if (res.ok) localStorage.removeItem(PENDING_QUEUE_KEY); })
+        .catch(() => {});
+      } catch(e) {}
+    }
+
+    function updateHeaderUserBadge() {
+      const badge = document.getElementById('header-student-badge');
+      const nameEl = document.getElementById('header-student-name');
+      if (studentInfo.name) {
+        nameEl.innerText = `${studentInfo.name} (${studentInfo.phone})`;
+        badge.style.display = 'flex';
+      }
+    }
+
+    function switchStudentAccount() {
+      stopQuestionTimer();
+      document.getElementById('screen-welcome').style.display = 'block';
+      document.getElementById('screen-parts').style.display = 'none';
+      document.getElementById('screen-question').style.display = 'none';
+      document.getElementById('screen-report').style.display = 'none';
+      document.getElementById('header-student-badge').style.display = 'none';
+      document.getElementById('input-student-phone').value = '';
+      document.getElementById('input-student-name').value = '';
+      document.getElementById('input-student-group').value = '';
+      document.getElementById('phone-error-msg').style.display = 'none';
+      document.getElementById('resume-notice').style.display = 'none';
+      document.getElementById('btn-start-action').innerText = 'ابدأ الواجب الآن 🎯';
+      document.getElementById('input-student-phone').focus();
+    }
+
+    function startOrResumeRevision() {
+      const phoneDigits = normalizePhone(document.getElementById('input-student-phone').value);
+      const nameInp = document.getElementById('input-student-name').value.trim();
+      const groupInp = document.getElementById('input-student-group').value.trim();
+
+      if (phoneDigits.length < 11) {
+        document.getElementById('phone-error-msg').style.display = 'block';
+        alert('رقم التليفون غير صحيح! يجب كتابة 11 رقم على الأقل.');
+        return;
+      }
+      if (!nameInp) {
+        alert('من فضلك اكتب اسمك ثلاثي لبدء الواجب!');
+        return;
+      }
+
+      const saved = localStorage.getItem(getStorageKey(phoneDigits));
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          studentInfo = { phone: phoneDigits, name: nameInp || parsed.studentInfo.name, group: groupInp || parsed.studentInfo.group || '' };
+          totalMistakes = parsed.totalMistakes || 0;
+          totalTimeSec = parsed.totalTimeSec || 0;
+          attemptsLog = parsed.attemptsLog || {};
+          partsCompleted = parsed.partsCompleted || {};
+        } catch(e) {
+          studentInfo = { phone: phoneDigits, name: nameInp, group: groupInp };
+        }
+      } else {
+        studentInfo = { phone: phoneDigits, name: nameInp, group: groupInp };
+        totalMistakes = 0; totalTimeSec = 0; attemptsLog = {}; partsCompleted = {};
+      }
+
+      updateHeaderUserBadge();
+      saveStudentState();
+      showPartsScreen();
+    }
+
+    function showPartsScreen() {
+      stopQuestionTimer();
+      document.getElementById('screen-welcome').style.display = 'none';
+      document.getElementById('screen-question').style.display = 'none';
+      document.getElementById('screen-report').style.display = 'none';
+      document.getElementById('screen-parts').style.display = 'block';
+      renderPartsGrid();
+    }
+
+    function getQuestionsForPart(partNum) {
+      if (typeof REVISION_DATA === 'undefined' || !REVISION_DATA.essential_questions) return [];
+      const pid = 'part' + partNum;
+      return REVISION_DATA.essential_questions.filter(q => q.part_id === pid || q.part === partNum);
+    }
+
+    function renderPartsGrid() {
+      const container = document.getElementById('parts-grid-container');
+      container.innerHTML = '';
+
+      PARTS_META.forEach(p => {
+        const partQuestions = getQuestionsForPart(p.id);
+        const answeredInPart = partQuestions.filter(q => attemptsLog[q.id] && attemptsLog[q.id].correct).length;
+
+        let adaptiveTotal = 0;
+        let adaptiveSolved = 0;
+        partQuestions.forEach(q => {
+          if (attemptsLog[q.id] && !attemptsLog[q.id].firstTry && attemptsLog[q.id].attempts && attemptsLog[q.id].attempts.length > 0) {
+            if (typeof REVISION_DATA !== 'undefined' && REVISION_DATA.adaptive_bank && REVISION_DATA.adaptive_bank[q.concept_id]) {
+              REVISION_DATA.adaptive_bank[q.concept_id].forEach(rem => {
+                adaptiveTotal += 1;
+                if (attemptsLog[rem.id] && attemptsLog[rem.id].correct) adaptiveSolved += 1;
+              });
+            }
+          }
+        });
+
+        const totalInPart = partQuestions.length + adaptiveTotal;
+        const totalSolvedInPart = answeredInPart + adaptiveSolved;
+        const isDone = totalSolvedInPart === totalInPart && partQuestions.length > 0;
+
+        const card = document.createElement('div');
+        card.className = `part-card ${isDone ? 'completed' : ''}`;
+        card.onclick = () => launchPart(p.id);
+
+        const progressLabel = adaptiveTotal > 0
+          ? (isDone ? `✔ مكتمل (${totalSolvedInPart} / ${totalInPart})` : `التقدم: ${totalSolvedInPart} / ${totalInPart} (${answeredInPart}/${partQuestions.length} أساسي + ${adaptiveSolved}/${adaptiveTotal} دعم)`)
+          : (isDone ? `✔ مكتمل بالكامل (${answeredInPart} / ${partQuestions.length})` : `التقدم: ${answeredInPart} / ${partQuestions.length}`);
+
+        card.innerHTML = `
+          <span class="part-num">الجزء ${p.id}</span>
+          <div class="part-title">${p.title}</div>
+          <div class="part-meta" style="margin-bottom: 8px;">${p.desc}</div>
+          <div style="font-size: 13px; font-weight: 800; color: ${isDone ? 'var(--green)' : 'var(--purple)'};">${progressLabel}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function launchPart(partId) {
+      currentPartId = partId;
+      if (typeof REVISION_DATA === 'undefined') {
+        alert('بنك الأسئلة قيد التحميل...');
+        return;
+      }
+      const partQuestions = getQuestionsForPart(partId);
+      queue = [];
+      partQuestions.forEach(q => {
+        queue.push(q);
+        if (attemptsLog[q.id] && !attemptsLog[q.id].firstTry && attemptsLog[q.id].attempts && attemptsLog[q.id].attempts.length > 0) {
+          if (REVISION_DATA.adaptive_bank && REVISION_DATA.adaptive_bank[q.concept_id]) {
+            REVISION_DATA.adaptive_bank[q.concept_id].forEach(rem => {
+              if (!queue.some(item => item.id === rem.id)) queue.push(rem);
+            });
+          }
+        }
+      });
+
+      const firstUnanswered = queue.findIndex(q => !attemptsLog[q.id] || !attemptsLog[q.id].correct);
+      currentIndex = (firstUnanswered !== -1) ? firstUnanswered : 0;
+
+      document.getElementById('screen-welcome').style.display = 'none';
+      document.getElementById('screen-parts').style.display = 'none';
+      document.getElementById('screen-report').style.display = 'none';
+      document.getElementById('screen-question').style.display = 'block';
+      renderCurrentQuestion();
+    }
+
+    function stopQuestionTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    }
+
+    function startQuestionTimer() {
+      stopQuestionTimer();
+      secondsLeft = QUESTION_TIME_SEC;
+      questionOpenedAt = Date.now();
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        secondsLeft -= 1;
+        updateTimerUI();
+        if (secondsLeft <= 0) {
+          stopQuestionTimer();
+          handleQuestionTimeout();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const pill = document.getElementById('question-timer-pill');
+      if (!pill) return;
+      const mm = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+      const ss = String(secondsLeft % 60).padStart(2, '0');
+      pill.innerText = `⏱️ ${mm}:${ss}`;
+      pill.className = secondsLeft <= 15 ? 'timer-pill danger' : (secondsLeft <= 30 ? 'timer-pill warning' : 'timer-pill');
+    }
+
+    function handleQuestionTimeout() {
+      const q = queue[currentIndex];
+      if (!q) return;
+      if (!attemptsLog[q.id]) {
+        attemptsLog[q.id] = { attempts: [], idxAttempts: [], correct: false, firstTry: false, timedOut: false, sec: 0 };
+      }
+      const log = attemptsLog[q.id];
+      if (log.correct) return;
+
+      log.timedOut = true;
+      log.sec = (log.sec || 0) + 90;
+      totalTimeSec += 90;
+      log.attempts.push('⏰ انتهى الوقت (90 ثانية)');
+      log.idxAttempts.push('TO');
+      totalMistakes += 1;
+
+      if (log.attempts.length === 1) triggerAdaptiveQuestions(q.concept_id);
+
+      const fb = document.getElementById('feedback-banner');
+      fb.className = 'feedback-banner error';
+      fb.innerHTML = `<strong>⏰ انتهى الوقت المحدد (90 ثانية)!</strong> تم تسجيل المحاولة، اقرأ التلميح وجرب الإجابة أو انتقل للسؤال التالي:<br>💡 ${q.explanation}`;
+      fb.style.display = 'block';
+      document.getElementById('btn-next-question').style.display = 'inline-flex';
+      saveStudentState();
+    }
+
+    function renderCurrentQuestion() {
+      stopQuestionTimer();
+      const q = queue[currentIndex];
+      if (!q) {
+        partsCompleted[currentPartId] = true;
+        saveStudentState();
+        showPartsScreen();
+        return;
+      }
+
+      document.getElementById('question-progress-fill').style.width = Math.round((currentIndex / queue.length) * 100) + '%';
+
+      const badgeType = document.getElementById('q-badge-type');
+      badgeType.className = q.is_essential ? 'badge-tag badge-essential' : 'badge-tag badge-adaptive';
+      badgeType.innerText = q.is_essential ? 'سؤال أساسي' : '💡 سؤال تدريب إضافي (تثبيت المفهوم)';
+
+      document.getElementById('q-part-label').innerText = `الجزء ${currentPartId}`;
+      document.getElementById('q-counter').innerText = `سؤال ${currentIndex + 1} من ${queue.length}`;
+      document.getElementById('q-title').innerText = q.question;
+
+      const codeBox = document.getElementById('q-code-box');
+      if (q.code && q.code.trim()) {
+        codeBox.innerText = q.code;
+        codeBox.style.display = 'block';
+      } else {
+        codeBox.style.display = 'none';
+      }
+
+      const fb = document.getElementById('feedback-banner');
+      fb.style.display = 'none';
+      document.getElementById('adaptive-alert-box').style.display = 'none';
+      document.getElementById('btn-next-question').style.display = 'none';
+
+      const optionsBox = document.getElementById('q-options-container');
+      optionsBox.innerHTML = '';
+      const letters = ['أ', 'ب', 'ج', 'د'];
+      (q.options || []).forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.id = `opt-btn-${idx}`;
+        const isCodeOpt = opt.includes('\n') || opt.includes('(') || opt.includes('=') || opt.includes('print') || opt.includes('while') || opt.includes('for') || opt.includes('if') || opt.includes('elif') || opt.includes('else') || opt.includes('import');
+        btn.innerHTML = `
+          <span class="option-letter">${letters[idx] || (idx+1)}</span>
+          <span style="direction: ${isCodeOpt ? 'ltr' : 'rtl'}; text-align: ${isCodeOpt ? 'left' : 'right'}; font-family: ${isCodeOpt ? "'JetBrains Mono', monospace" : 'inherit'}; font-weight: 700; white-space: pre-wrap; flex: 1;"></span>
+        `;
+        btn.querySelector('span:last-child').textContent = opt;
+        btn.onclick = () => selectOption(idx);
+        optionsBox.appendChild(btn);
+      });
+
+      if (attemptsLog[q.id] && attemptsLog[q.id].correct) {
+        const pill = document.getElementById('question-timer-pill');
+        if (pill) { pill.className = 'timer-pill'; pill.innerText = `✔ ${attemptsLog[q.id].sec || 0}ث`; }
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = `<strong>✔ تم حل هذا السؤال سابقاً بنجاح!</strong><br>${q.explanation}`;
+        fb.style.display = 'block';
+        document.getElementById('btn-next-question').style.display = 'inline-flex';
+      } else {
+        startQuestionTimer();
+      }
+    }
+
+    function selectOption(selectedIdx) {
+      const q = queue[currentIndex];
+      if (!attemptsLog[q.id]) {
+        attemptsLog[q.id] = { attempts: [], idxAttempts: [], correct: false, firstTry: false, timedOut: false, sec: 0 };
+      }
+      const log = attemptsLog[q.id];
+      if (log.correct) return;
+      if (!log.idxAttempts) log.idxAttempts = [];
+
+      const letters = ['أ', 'ب', 'ج', 'د'];
+      log.attempts.push(`${letters[selectedIdx] || selectedIdx}: ${q.options[selectedIdx]}`);
+      log.idxAttempts.push(selectedIdx);
+
+      const targetCorrect = (q.correct_index !== undefined) ? q.correct_index : q.correct;
+      const isCorrect = (selectedIdx === targetCorrect);
+      const chosenBtn = document.getElementById(`opt-btn-${selectedIdx}`);
+      const fb = document.getElementById('feedback-banner');
+
+      if (isCorrect) {
+        stopQuestionTimer();
+        const elapsed = Math.max(1, Math.round((Date.now() - questionOpenedAt) / 1000));
+        log.sec = (log.sec || 0) + elapsed;
+        totalTimeSec += elapsed;
+
+        if (chosenBtn) chosenBtn.className = 'option-btn selected-correct';
+        log.correct = true;
+        if (log.attempts.length === 1) log.firstTry = true;
+
+        document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = `<strong>✔ إجابة صحيحة وممتازة! (في ${log.sec} ثانية)</strong><br>${q.explanation}`;
+        fb.style.display = 'block';
+        document.getElementById('btn-next-question').style.display = 'inline-flex';
+        saveStudentState();
+      } else {
+        if (chosenBtn) chosenBtn.className = 'option-btn selected-wrong';
+        totalMistakes += 1;
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = `<strong>❌ إجابة غير دقيقة!</strong> فكر مرة أخرى وجرب اختياراً آخر.<br>تلميح: ${q.explanation}`;
+        fb.style.display = 'block';
+
+        if (log.attempts.length === 1) triggerAdaptiveQuestions(q.concept_id);
+        saveStudentState();
+      }
+    }
+
+    function triggerAdaptiveQuestions(conceptId) {
+      if (typeof REVISION_DATA !== 'undefined' && REVISION_DATA.adaptive_bank && REVISION_DATA.adaptive_bank[conceptId]) {
+        let addedCount = 0;
+        REVISION_DATA.adaptive_bank[conceptId].forEach(item => {
+          if (!queue.some(existing => existing.id === item.id)) {
+            queue.push(item);
+            addedCount++;
+          }
+        });
+        if (addedCount > 0) document.getElementById('adaptive-alert-box').style.display = 'flex';
+      }
+    }
+
+    function nextQuestion() {
+      currentIndex += 1;
+      if (currentIndex >= queue.length) {
+        stopQuestionTimer();
+        partsCompleted[currentPartId] = true;
+        saveStudentState();
+
+        const allEssential = (typeof REVISION_DATA !== 'undefined') ? REVISION_DATA.essential_questions : [];
+        const totalSolved = allEssential.filter(q => attemptsLog[q.id] && attemptsLog[q.id].correct).length;
+        if (totalSolved >= 50) {
+          showFullCourseReport();
+        } else {
+          showPartsScreen();
+          alert(`🎉 ممتاز جداً! أنهيت الجزء ${currentPartId} بنجاح. تم حفظ تقدمك ووقتك وإرسالهم للمعلم.`);
+        }
+      } else {
+        renderCurrentQuestion();
+      }
+    }
+
+    function backToPartsMenu() { showPartsScreen(); }
+
+    function showFullCourseReport() {
+      stopQuestionTimer();
+      document.getElementById('screen-welcome').style.display = 'none';
+      document.getElementById('screen-parts').style.display = 'none';
+      document.getElementById('screen-question').style.display = 'none';
+      document.getElementById('screen-report').style.display = 'block';
+
+      const essentialCount = Object.keys(attemptsLog).filter(k => k.startsWith('Q') && !k.includes('_alt') && attemptsLog[k].correct).length;
+      const adaptiveCount = Object.keys(attemptsLog).filter(k => k.includes('_alt') && attemptsLog[k].correct).length;
+      const firstTryCount = Object.values(attemptsLog).filter(a => a.firstTry).length;
+      const totalAnswered = Object.values(attemptsLog).filter(a => a.correct).length;
+      const accuracy = totalAnswered > 0 ? Math.round((firstTryCount / totalAnswered) * 100) : 0;
+
+      document.getElementById('rep-accuracy').innerText = accuracy + '%';
+      document.getElementById('rep-essential-done').innerText = `${essentialCount} / 50`;
+      document.getElementById('rep-adaptive-done').innerText = adaptiveCount;
+      document.getElementById('rep-mistakes').innerText = totalMistakes;
+      document.getElementById('rep-time').innerText = formatDurationShort(totalTimeSec);
+      saveStudentState();
+    }
+
+    function copySyncCode() {
+      const fullState = JSON.parse(localStorage.getItem(getStorageKey(studentInfo.phone)) || '{}');
+      const payload = buildCompactFromState(fullState.studentInfo ? fullState : { studentInfo, attemptsLog, totalMistakes, totalTimeSec });
+      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      navigator.clipboard.writeText(b64).then(() => {
+        alert('✔ تم نسخ كود التقرير! يمكنك إرساله للمعلم عبر واتساب.');
+      }).catch(() => prompt('انسخ الكود التالي وأرسله للمعلم:', b64));
+    }
+
+    function sendReportWhatsApp() {
+      const firstTryCount = Object.values(attemptsLog).filter(a => a.firstTry).length;
+      const totalAnswered = Object.values(attemptsLog).filter(a => a.correct).length;
+      const accuracy = totalAnswered > 0 ? Math.round((firstTryCount / totalAnswered) * 100) : 0;
+      const text = `📊 *تقرير واجب Session 5 (Genie Tech)*\n` +
+                   `👤 *الطالب:* ${studentInfo.name}\n` +
+                   `📱 *التليفون:* ${studentInfo.phone}\n` +
+                   `🎯 *دقة أول محاولة:* ${accuracy}%\n` +
+                   `⏱️ *الوقت المستغرق:* ${formatDurationShort(totalTimeSec)}\n` +
+                   `✅ *الأسئلة المجابة:* ${totalAnswered}\n` +
+                   `❌ *الأخطاء:* ${totalMistakes}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+  </script>
+</body>
+</html>
