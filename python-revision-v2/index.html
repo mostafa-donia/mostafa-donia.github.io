@@ -422,9 +422,10 @@
               <h3 style="font-size: 18px; font-weight: 900; color: var(--purple);">📲 متابعة إرسال WhatsApp_Bulk_Pro المباشر</h3>
               <p style="font-size: 13px; color: var(--text-muted);">يتصل بالسيرفر المحلي <code>http://127.0.0.1:5077</code> لإرسال الرسائل تلقائياً عبر WhatsApp Desktop.</p>
             </div>
-            <div style="display: flex; gap: 8px;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <a href="http://127.0.0.1:5077" target="_blank" class="btn btn-outline btn-sm">⚙️ فتح واجهة WhatsApp_Bulk_Pro (للمعايرة)</a>
               <button class="btn btn-purple btn-sm" onclick="checkWaBridgeStatus()">🔄 فحص الاتصال</button>
+              <button class="btn btn-red btn-sm" onclick="stopWhatsAppDispatch()">⛔ إيقاف فوري (Ctrl+K)</button>
             </div>
           </div>
 
@@ -641,6 +642,19 @@
         })
         .catch(() => {});
     }
+
+    function stopWhatsAppDispatch() {
+      fetch(`${WA_BRIDGE_URL}/api/lms/stop`, { method: 'POST' })
+        .then(() => { pollWaDispatchLogs(); })
+        .catch(() => {});
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        stopWhatsAppDispatch();
+      }
+    });
 
     function dispatchWhatsAppCampaign(groupSearchName, groupMessage, privateMessages) {
       fetch(`${WA_BRIDGE_URL}/api/lms/dispatch`, {
