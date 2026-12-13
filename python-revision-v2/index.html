@@ -286,8 +286,11 @@
 
       <!-- TAB 2: ASSIGNMENTS PER SESSION + AUTO WHATSAPP -->
       <div id="inst-panel-assignments" style="display: none;">
-        <div class="card">
-          <h3 style="font-size: 18px; font-weight: 900; color: var(--purple); margin-bottom: 14px;">➕ إنشاء واجب لسيشن جديدة</h3>
+        <div class="card" id="asg-builder-card">
+          <h3 id="asg-builder-heading" style="font-size: 18px; font-weight: 900; color: var(--purple); margin-bottom: 14px;">➕ إنشاء واجب لسيشن جديدة</h3>
+          <div id="asg-edit-banner" style="display:none; background:#FEF9E7; border:2px solid var(--gold); border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:13px; font-weight:800; color:#7D6608;">
+            ✏️ وضع تعديل واجب موجود: يمكنك تعديل البيانات أو رفع ملف أسئلة جديد ثم الضغط على حفظ التعديلات.
+          </div>
           <div class="grid-3">
             <div>
               <label style="font-size: 13px; font-weight: 800;">السيشن (Session): *</label>
@@ -318,10 +321,16 @@
                 <button type="button" class="btn btn-purple btn-sm" onclick="document.getElementById('q-import-file').click()">📥 رفع ملف أسئلة</button>
               </div>
             </div>
-            <label style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 800; cursor: pointer;">
-              <input type="checkbox" id="chk-import-adaptive" style="width: 16px; height: 16px;">
-              تضمين الأسئلة الإضافية (adaptive_bank) أيضاً
-            </label>
+            <div style="display:flex; gap:16px; flex-wrap:wrap; margin-top:10px;">
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; cursor: pointer;">
+                <input type="checkbox" id="chk-import-adaptive" style="width: 16px; height: 16px;">
+                إضافة الأسئلة الإضافية (adaptive_bank) لقائمة الواجب مباشرة (اختياري — وإلا تُضاف تلقائياً عند الخطأ)
+              </label>
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; cursor: pointer;">
+                <input type="checkbox" id="chk-import-replace" style="width: 16px; height: 16px;">
+                🔄 استبدال الأسئلة الحالية بالملف الجديد
+              </label>
+            </div>
             <div id="q-import-status" style="font-size: 12px; font-weight: 800; color: var(--green); margin-top: 6px; display: none;"></div>
           </div>
 
@@ -384,8 +393,8 @@
           </div>
 
           <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
-            <button class="btn btn-green" onclick="saveAssignment()">🚀 حفظ ونشر الواجب (+ إرسال واتساب)</button>
-            <button class="btn btn-outline" onclick="resetAssignmentBuilder()">مسح المسودة</button>
+            <button class="btn btn-green" id="btn-save-asg" onclick="saveAssignment()">🚀 حفظ ونشر الواجب (+ إرسال واتساب)</button>
+            <button class="btn btn-outline" onclick="resetAssignmentBuilder()">مسح المسودة / إلغاء التعديل</button>
           </div>
         </div>
 
@@ -477,6 +486,7 @@
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
           <div>
             <span class="pill pill-purple" id="solver-asg-session"></span>
+            <span class="pill pill-gold" id="solver-q-timer" style="margin-right:6px;">⏱️ 00:00</span>
             <h3 style="font-size: 18px; font-weight: 900; color: var(--purple); margin-top: 4px;" id="solver-asg-title"></h3>
             <span style="font-size: 13px; color: var(--text-muted); font-weight: 700;" id="solver-q-counter"></span>
           </div>
@@ -556,12 +566,17 @@
 
     let currentSession = null;
     let draftQuestions = [];
+    let draftAdaptiveBank = {};
+    let editingAssignmentId = null;
     let draftBuilderImg = '';
     let waBridgeConnected = false;
     let waStatusPollTimer = null;
 
     let activeSolverAsg = null;
     let activeSolverIdx = 0;
+    let solverTimerInterval = null;
+    let solverQuestionStartMs = 0;
+    let solverCurrentQId = null;
 
     function normalizePhone(raw) {
       const ar = '٠١٢٣٤٥٦٧٨٩';
@@ -1153,7 +1168,7 @@
       renderDraftQuestions();
     }
 
-    function normalizeImportedQuestion(raw, idx) {
+    function normalizeImportedQuestion(raw, idx, isAdaptiveFlag) {
       const qtype = (raw.type === 'code') ? 'code' : 'mcq';
       const promptTxt = (raw.prompt || raw.question || '').trim();
       if (!promptTxt) return null;
@@ -1162,7 +1177,9 @@
         type: qtype,
         prompt: promptTxt,
         code: raw.code || '',
-        image: raw.image || ''
+        image: raw.image || '',
+        conceptId: raw.concept_id || raw.conceptId || '',
+        isAdaptive: Boolean(isAdaptiveFlag || raw.isAdaptive)
       };
       if (qtype === 'mcq') {
         const opts = Array.isArray(raw.options) ? raw.options.map(o => String(o)) : [];
@@ -1194,34 +1211,51 @@
         try {
           const parsed = parseRevisionFileText(e.target.result);
           const includeAdaptive = document.getElementById('chk-import-adaptive').checked;
+          const replaceExisting = document.getElementById('chk-import-replace').checked;
           let rawList = [];
+          let newBank = {};
 
           if (Array.isArray(parsed)) {
             rawList = parsed;
           } else if (parsed && Array.isArray(parsed.essential_questions)) {
             rawList = rawList.concat(parsed.essential_questions);
-            if (includeAdaptive && parsed.adaptive_bank && typeof parsed.adaptive_bank === 'object') {
-              Object.values(parsed.adaptive_bank).forEach(arr => {
-                if (Array.isArray(arr)) rawList = rawList.concat(arr);
+            if (parsed.adaptive_bank && typeof parsed.adaptive_bank === 'object') {
+              Object.entries(parsed.adaptive_bank).forEach(([cid, arr]) => {
+                if (Array.isArray(arr)) {
+                  const normArr = arr.map((r, i) => normalizeImportedQuestion(r, i, true)).filter(Boolean);
+                  if (normArr.length) newBank[cid] = normArr;
+                  if (includeAdaptive) rawList = rawList.concat(arr);
+                }
               });
             }
           } else if (parsed && Array.isArray(parsed.questions)) {
             rawList = parsed.questions;
+            if (parsed.adaptiveBank && typeof parsed.adaptiveBank === 'object') {
+              newBank = parsed.adaptiveBank;
+            }
           } else {
             return alert('صيغة الملف غير مدعومة! تأكد إنه يحتوي على essential_questions أو questions أو مصفوفة أسئلة.');
           }
 
-          const imported = rawList.map((r, i) => normalizeImportedQuestion(r, i)).filter(Boolean);
+          const imported = rawList.map((r, i) => normalizeImportedQuestion(r, i, false)).filter(Boolean);
           if (!imported.length) return alert('لم يتم العثور على أسئلة صالحة داخل الملف!');
 
-          draftQuestions = draftQuestions.concat(imported);
+          if (replaceExisting) {
+            draftQuestions = imported;
+            draftAdaptiveBank = newBank;
+          } else {
+            draftQuestions = draftQuestions.concat(imported);
+            draftAdaptiveBank = Object.assign({}, draftAdaptiveBank, newBank);
+          }
+
           const titleInput = document.getElementById('asg-title');
           if (!titleInput.value.trim() && parsed && parsed.description) {
             titleInput.value = parsed.description;
           }
           const stEl = document.getElementById('q-import-status');
           stEl.style.display = 'block';
-          stEl.innerText = `✅ تم استيراد ${imported.length} سؤال من (${file.name}) بنجاح!`;
+          const bankCount = Object.values(newBank).reduce((acc, a) => acc + a.length, 0);
+          stEl.innerText = `✅ تم استيراد ${imported.length} سؤال أساسي` + (bankCount ? ` (+ ${bankCount} سؤال تدريبي في adaptive_bank تلقائياً عند الخطأ)` : '') + ` من (${file.name})!`;
           renderDraftQuestions();
         } catch (err) {
           alert('❌ تعذر قراءة الملف: ' + err.message);
@@ -1246,10 +1280,39 @@
 
     function resetAssignmentBuilder() {
       draftQuestions = [];
+      draftAdaptiveBank = {};
+      editingAssignmentId = null;
       ['asg-session','asg-title','asg-desc'].forEach(id => document.getElementById(id).value = '');
       const stEl = document.getElementById('q-import-status');
       if (stEl) { stEl.style.display = 'none'; stEl.innerText = ''; }
+      const heading = document.getElementById('asg-builder-heading');
+      if (heading) heading.innerText = '➕ إنشاء واجب لسيشن جديدة';
+      const banner = document.getElementById('asg-edit-banner');
+      if (banner) banner.style.display = 'none';
+      const btnSave = document.getElementById('btn-save-asg');
+      if (btnSave) btnSave.innerText = '🚀 حفظ ونشر الواجب (+ إرسال واتساب)';
+      const chkRep = document.getElementById('chk-import-replace');
+      if (chkRep) chkRep.checked = false;
       clearBuilderImage(); renderDraftQuestions();
+    }
+
+    function editAssignment(asgId) {
+      const a = db.assignments.find(x => x.id === asgId);
+      if (!a) return;
+      editingAssignmentId = a.id;
+      document.getElementById('asg-session').value = a.sessionName || '';
+      document.getElementById('asg-title').value = a.title || '';
+      document.getElementById('asg-desc').value = a.desc || '';
+      document.getElementById('asg-group').value = a.groupId || 'all';
+      draftQuestions = (a.questions || []).slice();
+      draftAdaptiveBank = a.adaptiveBank ? JSON.parse(JSON.stringify(a.adaptiveBank)) : {};
+
+      document.getElementById('asg-builder-heading').innerText = `✏️ تعديل الواجب: ${a.title}`;
+      document.getElementById('asg-edit-banner').style.display = 'block';
+      document.getElementById('btn-save-asg').innerText = '💾 حفظ التعديلات على الواجب';
+      document.getElementById('chk-import-replace').checked = true;
+      renderDraftQuestions();
+      document.getElementById('asg-builder-card').scrollIntoView({ behavior: 'smooth' });
     }
 
     function saveAssignment() {
@@ -1260,17 +1323,40 @@
       if (!title) return alert('اكتب عنوان الواجب!');
       if (!draftQuestions.length) return alert('أضف سؤالاً واحداً على الأقل للواجب!');
 
-      const newAsg = { id: 'asg_' + Date.now(), sessionName, title, desc, groupId, questions: draftQuestions.slice(), createdAt: new Date().toISOString() };
-      db.assignments.unshift(newAsg);
+      let savedAsg = null;
+      const isEdit = Boolean(editingAssignmentId);
+      if (isEdit) {
+        const idx = db.assignments.findIndex(a => a.id === editingAssignmentId);
+        if (idx !== -1) {
+          db.assignments[idx] = {
+            ...db.assignments[idx],
+            sessionName, title, desc, groupId,
+            questions: draftQuestions.slice(),
+            adaptiveBank: draftAdaptiveBank,
+            updatedAt: new Date().toISOString()
+          };
+          savedAsg = db.assignments[idx];
+        }
+      }
+      if (!savedAsg) {
+        savedAsg = {
+          id: 'asg_' + Date.now(),
+          sessionName, title, desc, groupId,
+          questions: draftQuestions.slice(),
+          adaptiveBank: draftAdaptiveBank,
+          createdAt: new Date().toISOString()
+        };
+        db.assignments.unshift(savedAsg);
+      }
 
       const autoWa = document.getElementById('chk-auto-whatsapp').checked;
       resetAssignmentBuilder();
       renderAssignmentsList(); renderSubmissionsDropdowns(); pushInstructorState();
 
       if (autoWa) {
-        triggerAssignmentWhatsApp(newAsg);
+        triggerAssignmentWhatsApp(savedAsg);
       } else {
-        alert('🚀 تم حفظ ونشر الواجب للمجموعة بنجاح!');
+        alert(isEdit ? '💾 تم حفظ التعديلات على الواجب بنجاح!' : '🚀 تم حفظ ونشر الواجب للمجموعة بنجاح!');
       }
     }
 
@@ -1318,6 +1404,7 @@
             </div>
             <div style="display:flex; flex-direction:column; gap:6px;">
               <button class="btn btn-green btn-sm" onclick="triggerAssignmentWhatsApp(db.assignments.find(x=>x.id==='${a.id}'))">📲 إرسال واتساب</button>
+              <button class="btn btn-purple btn-sm" onclick="editAssignment('${a.id}')">✏️ تعديل / تحديث بملف</button>
               <button class="btn btn-red btn-sm" onclick="deleteAssignment('${a.id}')">🗑️</button>
             </div>
           </div>
@@ -1381,6 +1468,31 @@
       });
     }
 
+    function getSolverQuestions(asg, sub) {
+      if (!asg) return [];
+      const base = asg.questions || [];
+      const extras = (sub && Array.isArray(sub.extraQuestions)) ? sub.extraQuestions : [];
+      if (!extras.length) return base;
+      const merged = [];
+      base.forEach(q => {
+        merged.push(q);
+        extras.forEach(ex => {
+          if (ex.triggeredBy === q.id) merged.push(ex);
+        });
+      });
+      extras.forEach(ex => {
+        if (!base.some(q => q.id === ex.triggeredBy)) merged.push(ex);
+      });
+      return merged;
+    }
+
+    function fmtSec(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
     function openGradeModal(subKey) {
       const sub = db.submissions[subKey];
       if (!sub) return;
@@ -1391,10 +1503,40 @@
       const body = document.getElementById('grade-modal-body');
       body.innerHTML = '';
 
-      (asg ? asg.questions : []).forEach((q, idx) => {
+      const allQs = getSolverQuestions(asg, sub);
+      let totalWrong = 0;
+      let totalTime = 0;
+      allQs.forEach(q => {
+        const ans = (sub.answers && sub.answers[q.id]) || {};
+        totalWrong += (ans.wrongAttempts || 0);
+        totalTime += (ans.timeSpentSec || 0);
+      });
+      const extraCount = (sub.extraQuestions || []).length;
+
+      const summaryBar = document.createElement('div');
+      summaryBar.className = 'item-card';
+      summaryBar.style.cssText = 'margin-bottom:14px; background:#F4ECF7; border-color:var(--purple); display:flex; gap:12px; flex-wrap:wrap; align-items:center;';
+      summaryBar.innerHTML = `
+        <span class="pill pill-purple">⏱️ إجمالي الوقت: ${fmtSec(sub.totalTimeSec || totalTime)} (${sub.totalTimeSec || totalTime} ث)</span>
+        <span class="pill ${totalWrong > 0 ? 'pill-red' : 'pill-green'}">❌ إجمالي المحاولات الخاطئة: ${totalWrong}</span>
+        ${extraCount ? `<span class="pill pill-gold">💡 أسئلة تدريبية مضافة عند الخطأ: ${extraCount}</span>` : ''}
+      `;
+      body.appendChild(summaryBar);
+
+      allQs.forEach((q, idx) => {
         const ans = (sub.answers && sub.answers[q.id]) || {};
         const card = document.createElement('div');
         card.className = 'item-card'; card.style.marginBottom = '12px';
+
+        const qWrong = ans.wrongAttempts || 0;
+        const qTime = ans.timeSpentSec || 0;
+        const metaBadges = `
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin:6px 0;">
+            <span class="pill pill-purple">⏱️ ${qTime} ثانية</span>
+            <span class="pill ${qWrong > 0 ? 'pill-red' : 'pill-green'}">❌ محاولات خاطئة: ${qWrong}</span>
+            ${q.isAdaptive ? '<span class="pill pill-gold">💡 سؤال تدريبي إضافي</span>' : ''}
+          </div>
+        `;
 
         let ansHtml = '';
         if (q.type === 'mcq') {
@@ -1406,7 +1548,7 @@
           ansHtml = `<div style="margin-top:8px; font-weight:800;">كود الطالب:</div><div class="code-box"></div>`;
         }
 
-        card.innerHTML = `<div style="font-weight:900; color:var(--purple);">${idx+1}. ${q.prompt}</div>${q.image ? `<img src="${q.image}" class="q-image-preview" style="max-height:180px;">` : ''}${ansHtml}`;
+        card.innerHTML = `<div style="font-weight:900; color:var(--purple);">${idx+1}. ${q.prompt}</div>${metaBadges}${q.image ? `<img src="${q.image}" class="q-image-preview" style="max-height:180px;">` : ''}${ansHtml}`;
         if (q.type === 'code') card.querySelector('.code-box').textContent = ans.code || '# لم يكتب كوداً';
         body.appendChild(card);
       });
@@ -1512,16 +1654,55 @@
       });
     }
 
+    function stopQuestionTimer() {
+      if (solverTimerInterval) {
+        clearInterval(solverTimerInterval);
+        solverTimerInterval = null;
+      }
+    }
+
+    function flushQuestionTimer() {
+      if (!activeSolverAsg || !solverCurrentQId || !solverQuestionStartMs) return;
+      const elapsed = Math.floor((Date.now() - solverQuestionStartMs) / 1000);
+      solverQuestionStartMs = Date.now();
+      if (elapsed <= 0) return;
+      const sub = getOrCreateSubmission(activeSolverAsg.id);
+      const prev = sub.answers[solverCurrentQId] || {};
+      prev.timeSpentSec = (prev.timeSpentSec || 0) + elapsed;
+      sub.answers[solverCurrentQId] = prev;
+      sub.totalTimeSec = Object.values(sub.answers).reduce((acc, a) => acc + (a.timeSpentSec || 0), 0);
+    }
+
+    function startQuestionTimer(qid) {
+      stopQuestionTimer();
+      solverCurrentQId = qid;
+      solverQuestionStartMs = Date.now();
+      const updateBadge = () => {
+        const sub = getOrCreateSubmission(activeSolverAsg.id);
+        const baseSec = (sub.answers[qid] && sub.answers[qid].timeSpentSec) || 0;
+        const liveSec = baseSec + Math.floor((Date.now() - solverQuestionStartMs) / 1000);
+        const el = document.getElementById('solver-q-timer');
+        if (el) el.innerText = `⏱️ ${fmtSec(liveSec)}`;
+      };
+      updateBadge();
+      solverTimerInterval = setInterval(updateBadge, 1000);
+    }
+
     function openStudentSolver(asgId) {
       activeSolverAsg = db.assignments.find(a => a.id === asgId);
       if (!activeSolverAsg) return;
       activeSolverIdx = 0;
+      solverCurrentQId = null;
+      solverQuestionStartMs = 0;
       document.getElementById('student-home-view').style.display = 'none';
       document.getElementById('student-solver-view').style.display = 'block';
       renderSolverQuestion();
     }
 
     function closeStudentSolver() {
+      flushQuestionTimer();
+      stopQuestionTimer();
+      solverCurrentQId = null;
       document.getElementById('student-solver-view').style.display = 'none';
       document.getElementById('student-home-view').style.display = 'block';
       renderStudentHome();
@@ -1530,26 +1711,39 @@
     function getOrCreateSubmission(asgId) {
       const key = `${currentSession.username}__${asgId}`;
       if (!db.submissions[key]) {
-        db.submissions[key] = { username: currentSession.username, asgId, answers: {}, submitted: false, submittedAt: new Date().toISOString() };
+        db.submissions[key] = { username: currentSession.username, asgId, answers: {}, extraQuestions: [], injectedConcepts: {}, totalTimeSec: 0, submitted: false, submittedAt: new Date().toISOString() };
       }
       return db.submissions[key];
     }
 
     function renderSolverQuestion() {
-      const q = activeSolverAsg.questions[activeSolverIdx];
-      const total = activeSolverAsg.questions.length;
+      flushQuestionTimer();
+      const sub = getOrCreateSubmission(activeSolverAsg.id);
+      const allQs = getSolverQuestions(activeSolverAsg, sub);
+      if (activeSolverIdx >= allQs.length) activeSolverIdx = Math.max(0, allQs.length - 1);
+      const q = allQs[activeSolverIdx];
+      const total = allQs.length;
       document.getElementById('solver-asg-session').innerText = activeSolverAsg.sessionName || 'Session';
       document.getElementById('solver-asg-title').innerText = activeSolverAsg.title;
-      document.getElementById('solver-q-counter').innerText = `سؤال ${activeSolverIdx + 1} من ${total}`;
+      document.getElementById('solver-q-counter').innerText = `سؤال ${activeSolverIdx + 1} من ${total}` + (q.isAdaptive ? ' 💡 (سؤال تدريبي إضافي)' : '');
 
       document.getElementById('btn-solver-prev').style.visibility = activeSolverIdx > 0 ? 'visible' : 'hidden';
       document.getElementById('btn-solver-next').style.display = activeSolverIdx < total - 1 ? 'inline-flex' : 'none';
       document.getElementById('btn-solver-finish').style.display = activeSolverIdx === total - 1 ? 'inline-flex' : 'none';
 
-      const sub = getOrCreateSubmission(activeSolverAsg.id);
+      startQuestionTimer(q.id);
+
       const savedAns = sub.answers[q.id] || {};
       const box = document.getElementById('solver-q-container');
       box.innerHTML = '';
+
+      if (q.isAdaptive) {
+        const badge = document.createElement('div');
+        badge.className = 'pill pill-gold';
+        badge.style.marginBottom = '10px';
+        badge.textContent = '💡 سؤال تدريبي إضافي لتثبيت الفكرة';
+        box.appendChild(badge);
+      }
 
       const titleEl = document.createElement('h4');
       titleEl.style.cssText = 'font-size:17px; font-weight:800; margin-bottom:10px; white-space:pre-line;';
@@ -1578,13 +1772,50 @@
           btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span style="white-space:pre-wrap;"></span>`;
           btn.querySelector('span:last-child').textContent = opt;
           btn.onclick = () => {
-            sub.answers[q.id] = { selectedIndex: idx, correct: idx === q.correctIndex };
+            flushQuestionTimer();
+            const cur = sub.answers[q.id] || { wrongAttempts: 0, attempts: 0, timeSpentSec: 0 };
+            cur.attempts = (cur.attempts || 0) + 1;
+            const isCorrect = (idx === q.correctIndex);
+            if (!isCorrect) {
+              cur.wrongAttempts = (cur.wrongAttempts || 0) + 1;
+              if (!q.isAdaptive && q.conceptId && activeSolverAsg.adaptiveBank && Array.isArray(activeSolverAsg.adaptiveBank[q.conceptId])) {
+                sub.injectedConcepts = sub.injectedConcepts || {};
+                if (!sub.injectedConcepts[q.id]) {
+                  sub.injectedConcepts[q.id] = true;
+                  sub.extraQuestions = sub.extraQuestions || [];
+                  activeSolverAsg.adaptiveBank[q.conceptId].forEach((aq, aIdx) => {
+                    sub.extraQuestions.push({
+                      ...aq,
+                      id: aq.id || (`${q.id}_alt_${aIdx + 1}`),
+                      isAdaptive: true,
+                      triggeredBy: q.id
+                    });
+                  });
+                }
+              }
+            }
+            cur.selectedIndex = idx;
+            cur.correct = isCorrect;
+            sub.answers[q.id] = cur;
             sub.submittedAt = new Date().toISOString();
             pushStudentAction('submit_assignment', sub);
             renderSolverQuestion();
           };
           box.appendChild(btn);
         });
+
+        if (savedAns.selectedIndex !== undefined) {
+          const fb = document.createElement('div');
+          const ok = savedAns.selectedIndex === q.correctIndex;
+          fb.style.cssText = `margin-top:12px; padding:12px 14px; border-radius:10px; font-weight:800; font-size:13px; background:${ok ? 'var(--green-light)' : 'var(--red-light)'}; color:${ok ? '#145A32' : '#78281F'};`;
+          let fbTxt = ok ? `✅ إجابة صحيحة!${q.explanation ? ' — ' + q.explanation : ''}` : '❌ إجابة خاطئة! حاول مرة أخرى.';
+          if (!ok && sub.injectedConcepts && sub.injectedConcepts[q.id]) {
+            fbTxt += '\n💡 تم إضافة أسئلة تدريبية إضافية على نفس الفكرة بعد هذا السؤال!';
+          }
+          fb.style.whiteSpace = 'pre-line';
+          fb.textContent = fbTxt;
+          box.appendChild(fb);
+        }
       } else {
         const lbl = document.createElement('label');
         lbl.style.cssText = 'display:block; font-weight:800; font-size:14px; color:var(--purple); margin:10px 0 6px;';
@@ -1607,7 +1838,10 @@
         saveBtn.className = 'btn btn-purple'; saveBtn.style.marginTop = '10px';
         saveBtn.textContent = '💾 حفظ الكود';
         saveBtn.onclick = () => {
-          sub.answers[q.id] = { code: ta.value };
+          flushQuestionTimer();
+          const cur = sub.answers[q.id] || { wrongAttempts: 0, attempts: 0, timeSpentSec: 0 };
+          cur.code = ta.value;
+          sub.answers[q.id] = cur;
           sub.submittedAt = new Date().toISOString();
           pushStudentAction('submit_assignment', sub);
           alert('✔ تم حفظ الكود وإرساله للمعلم!');
@@ -1617,20 +1851,34 @@
     }
 
     function moveSolverQuestion(delta) {
-      const q = activeSolverAsg.questions[activeSolverIdx];
+      flushQuestionTimer();
+      const sub = getOrCreateSubmission(activeSolverAsg.id);
+      const allQs = getSolverQuestions(activeSolverAsg, sub);
+      const q = allQs[activeSolverIdx];
       if (q && q.type === 'code') {
         const ta = document.querySelector('#solver-q-container textarea');
-        if (ta) getOrCreateSubmission(activeSolverAsg.id).answers[q.id] = { code: ta.value };
+        if (ta) {
+          const cur = sub.answers[q.id] || {};
+          cur.code = ta.value;
+          sub.answers[q.id] = cur;
+        }
       }
       activeSolverIdx += delta; renderSolverQuestion();
     }
 
     function finishAssignmentSubmission() {
-      const q = activeSolverAsg.questions[activeSolverIdx];
+      flushQuestionTimer();
+      stopQuestionTimer();
       const sub = getOrCreateSubmission(activeSolverAsg.id);
+      const allQs = getSolverQuestions(activeSolverAsg, sub);
+      const q = allQs[activeSolverIdx];
       if (q && q.type === 'code') {
         const ta = document.querySelector('#solver-q-container textarea');
-        if (ta) sub.answers[q.id] = { code: ta.value };
+        if (ta) {
+          const cur = sub.answers[q.id] || {};
+          cur.code = ta.value;
+          sub.answers[q.id] = cur;
+        }
       }
       sub.submitted = true; sub.submittedAt = new Date().toISOString();
       pushStudentAction('submit_assignment', sub);
