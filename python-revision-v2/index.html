@@ -1555,15 +1555,122 @@
 
       const gradeBox = document.createElement('div');
       gradeBox.className = 'card'; gradeBox.style.background = '#FAF7F2';
+      const sendTargetsTxt = st.phone
+        ? (`الطالب (${st.phone})` + (st.parentPhone ? ` + ولي الأمر (${st.parentPhone})` : ''))
+        : (st.parentPhone ? `ولي الأمر (${st.parentPhone})` : 'لا يوجد رقم مسجل');
       gradeBox.innerHTML = `
         <label style="font-size:13px; font-weight:800;">الدرجة النهائية:</label>
-        <input type="text" id="grade-input-val" class="input-field" value="${sub.grade || ''}" placeholder="مثال: 10 / 10">
+        <input type="text" id="grade-input-val" class="input-field" value="${sub.grade || ''}" placeholder="مثال: 48 / 50" oninput="refreshReportPreview('${subKey}')">
         <label style="font-size:13px; font-weight:800;">ملاحظات المعلم:</label>
-        <textarea id="grade-input-fb" class="textarea-field" rows="2">${sub.feedback || ''}</textarea>
-        <button class="btn btn-green" onclick="saveGradeForSubmission('${subKey}')">💾 حفظ الدرجة والملاحظة</button>
+        <textarea id="grade-input-fb" class="textarea-field" rows="2" oninput="refreshReportPreview('${subKey}')">${sub.feedback || ''}</textarea>
+
+        <div style="margin:10px 0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label style="font-size:13px; font-weight:900; color:var(--purple);">📊 التقرير الكامل الجاهز للإرسال:</label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyReportPreview()">📋 نسخ التقرير</button>
+          </div>
+          <textarea id="grade-report-preview" class="textarea-field" rows="8" style="font-size:12px; line-height:1.6;"></textarea>
+        </div>
+
+        <label style="display:flex; align-items:center; gap:8px; margin-bottom:12px; font-size:13px; font-weight:800; color:#145A32; cursor:pointer;">
+          <input type="checkbox" id="chk-send-grade-wa" ${ (st.phone || st.parentPhone) ? 'checked' : '' } style="width:17px; height:17px;">
+          📲 إرسال التقرير تلقائياً على واتساب إلى: ${sendTargetsTxt}
+        </label>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-green" onclick="saveGradeForSubmission('${subKey}')">💾 حفظ الدرجة + إرسال التقرير</button>
+        </div>
       `;
       body.appendChild(gradeBox);
+      refreshReportPreview(subKey);
       document.getElementById('grade-modal').style.display = 'flex';
+    }
+
+    function buildStudentFullReport(subKey, gradeOverride, fbOverride) {
+      const sub = db.submissions[subKey];
+      if (!sub) return '';
+      const st = db.students[sub.username] || { name: sub.username, groupId: '' };
+      const asg = db.assignments.find(a => a.id === sub.asgId);
+      const allQs = getSolverQuestions(asg, sub);
+
+      let mcqTotal = 0, mcqCorrectNow = 0, firstTryOk = 0, codeTotal = 0, codeAnswered = 0;
+      let totalWrong = 0, totalTime = 0;
+      const mistakeLines = [];
+
+      allQs.forEach((q, idx) => {
+        const ans = (sub.answers && sub.answers[q.id]) || {};
+        const qWrong = ans.wrongAttempts || 0;
+        const qTime = ans.timeSpentSec || 0;
+        totalWrong += qWrong;
+        totalTime += qTime;
+
+        if (q.type === 'mcq') {
+          mcqTotal++;
+          const isOk = ans.selectedIndex === q.correctIndex;
+          if (isOk) {
+            mcqCorrectNow++;
+            if (qWrong === 0) firstTryOk++;
+          }
+          if (qWrong > 0 || !isOk) {
+            const shortPrompt = (q.prompt || '').replace(/\s+/g, ' ').slice(0, 45);
+            mistakeLines.push(`• س${idx + 1}: "${shortPrompt}..." — أخطاء: ${qWrong} | وقت: ${qTime}ث | ${isOk ? 'صححها ✔' : 'غير صحيحة ❌'}`);
+          }
+        } else {
+          codeTotal++;
+          if (ans.code && ans.code.trim()) codeAnswered++;
+        }
+      });
+
+      const effTime = sub.totalTimeSec || totalTime;
+      const gradeVal = (gradeOverride !== undefined ? gradeOverride : (sub.grade || '')).trim();
+      const fbVal = (fbOverride !== undefined ? fbOverride : (sub.feedback || '')).trim();
+      const extraCount = (sub.extraQuestions || []).length;
+
+      let lines = [
+        `📊 *تقرير أداء الطالب — Genie Tech*`,
+        `👤 *الطالب:* ${st.name}`,
+        `👥 *المجموعة:* ${getGroupName(st.groupId)}`,
+        `📘 *الواجب:* ${asg ? `${asg.sessionName || ''} — ${asg.title}` : sub.asgId}`,
+        `🏆 *الدرجة:* ${gradeVal || 'تم التصحيح'}`,
+        ``,
+        `📈 *ملخص الأداء:*`,
+        `• أسئلة الاختيار (MCQ): ${mcqCorrectNow} / ${mcqTotal} صحيحة (${firstTryOk} من أول محاولة)`,
+        ...(codeTotal ? [`• تاسكات الكود: ${codeAnswered} / ${codeTotal} مكتوبة`] : []),
+        `• إجمالي المحاولات الخاطئة: ${totalWrong}`,
+        `• إجمالي الوقت المستغرق: ${fmtSec(effTime)} (${effTime} ثانية)`,
+        ...(extraCount ? [`• أسئلة تدريبية إضافية عند الخطأ: ${extraCount}`] : []),
+      ];
+
+      if (fbVal) {
+        lines.push(``, `💬 *ملاحظة المعلم:* ${fbVal}`);
+      }
+
+      if (mistakeLines.length) {
+        lines.push(``, `📌 *تفاصيل الأسئلة التي احتاجت محاولات (${mistakeLines.length}):*`);
+        lines.push(...mistakeLines.slice(0, 15));
+        if (mistakeLines.length > 15) lines.push(`... وعدد ${mistakeLines.length - 15} أسئلة أخرى.`);
+      } else if (mcqTotal > 0) {
+        lines.push(``, `🌟 *ممتاز!* حل جميع الأسئلة بدون أي أخطاء.`);
+      }
+
+      lines.push(``, `🔗 *رابط المنصة:* ${PUBLIC_APP_URL}`);
+      return lines.join('\n');
+    }
+
+    function refreshReportPreview(subKey) {
+      const el = document.getElementById('grade-report-preview');
+      if (!el) return;
+      const g = document.getElementById('grade-input-val').value;
+      const fb = document.getElementById('grade-input-fb').value;
+      el.value = buildStudentFullReport(subKey, g, fb);
+    }
+
+    function copyReportPreview() {
+      const el = document.getElementById('grade-report-preview');
+      if (!el) return;
+      navigator.clipboard.writeText(el.value).then(() => alert('✔ تم نسخ التقرير!')).catch(() => {
+        el.select(); document.execCommand('copy'); alert('✔ تم نسخ التقرير!');
+      });
     }
 
     function saveGradeForSubmission(subKey) {
@@ -1571,9 +1678,31 @@
       if (!sub) return;
       sub.grade = document.getElementById('grade-input-val').value.trim();
       sub.feedback = document.getElementById('grade-input-fb').value.trim();
+      const reportText = (document.getElementById('grade-report-preview').value || '').trim() || buildStudentFullReport(subKey);
+      const sendWa = document.getElementById('chk-send-grade-wa').checked;
+
       document.getElementById('grade-modal').style.display = 'none';
       renderSubmissionsList(); pushInstructorState();
-      alert('✔ تم حفظ الدرجة وإرسالها للطالب!');
+
+      if (sendWa) {
+        const st = db.students[sub.username];
+        const pms = [];
+        if (st && st.phone) {
+          pms.push({ name: st.name, phone: st.phone, message: reportText });
+        }
+        if (st && st.parentPhone && st.parentPhone !== st.phone) {
+          pms.push({
+            name: `ولي أمر ${st.name}`,
+            phone: st.parentPhone,
+            message: `السلام عليكم ولي أمر الطالب/ة *${st.name}* المحترم 👋\nإليكم تقرير مستوى الطالب في الواجب:\n\n${reportText}`
+          });
+        }
+        if (pms.length) {
+          dispatchWhatsAppCampaign('', '', pms);
+          return;
+        }
+      }
+      alert('✔ تم حفظ الدرجة وإرسالها للطالب على المنصة!');
     }
 
     function changeInstructorPassword() {
