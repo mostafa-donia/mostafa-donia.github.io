@@ -307,6 +307,24 @@
 
           <hr style="border: none; border-top: 2px dashed var(--border); margin: 18px 0;">
 
+          <div style="background: #F4ECF7; border: 2px dashed var(--purple); border-radius: 12px; padding: 14px; margin-bottom: 18px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <h4 style="font-size: 15px; font-weight: 900; color: var(--purple); margin-bottom: 4px;">📂 استيراد أسئلة جاهزة من ملف (REVISION_DATA / JSON)</h4>
+                <div style="font-size: 12px; color: var(--text-muted); font-weight: 700;">يدعم ملفات <code>.js</code> (مثل <code>const REVISION_DATA = ...</code>) أو ملفات <code>.json</code></div>
+              </div>
+              <div>
+                <input type="file" id="q-import-file" accept=".js,.json,.txt" style="display:none;" onchange="importQuestionsFromFile(event)">
+                <button type="button" class="btn btn-purple btn-sm" onclick="document.getElementById('q-import-file').click()">📥 رفع ملف أسئلة</button>
+              </div>
+            </div>
+            <label style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 800; cursor: pointer;">
+              <input type="checkbox" id="chk-import-adaptive" style="width: 16px; height: 16px;">
+              تضمين الأسئلة الإضافية (adaptive_bank) أيضاً
+            </label>
+            <div id="q-import-status" style="font-size: 12px; font-weight: 800; color: var(--green); margin-top: 6px; display: none;"></div>
+          </div>
+
           <h4 style="font-size: 16px; font-weight: 900; color: var(--purple); margin-bottom: 12px;">🧩 إضافة سؤال أو تاسك للواجب:</h4>
           <div class="grid-2">
             <div>
@@ -1121,6 +1139,85 @@
       renderDraftQuestions();
     }
 
+    function normalizeImportedQuestion(raw, idx) {
+      const qtype = (raw.type === 'code') ? 'code' : 'mcq';
+      const promptTxt = (raw.prompt || raw.question || '').trim();
+      if (!promptTxt) return null;
+      const qObj = {
+        id: raw.id || ('q_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000)),
+        type: qtype,
+        prompt: promptTxt,
+        code: raw.code || '',
+        image: raw.image || ''
+      };
+      if (qtype === 'mcq') {
+        const opts = Array.isArray(raw.options) ? raw.options.map(o => String(o)) : [];
+        if (opts.length < 2) return null;
+        qObj.options = opts;
+        const ci = raw.correctIndex !== undefined ? raw.correctIndex : raw.correct_index;
+        qObj.correctIndex = Number.isInteger(ci) ? ci : (parseInt(ci, 10) || 0);
+        qObj.explanation = raw.explanation || '';
+      }
+      return qObj;
+    }
+
+    function parseRevisionFileText(rawText) {
+      let txt = (rawText || '').trim().replace(/^\uFEFF/, '');
+      txt = txt.replace(/^(?:export\s+default\s+|(?:const|let|var)\s+[A-Za-z_$][A-Za-z0-9_$]*\s*=\s*)/, '');
+      txt = txt.replace(/;\s*$/, '').trim();
+      try {
+        return JSON.parse(txt);
+      } catch (e) {
+        return (new Function('return (' + txt + ')'))();
+      }
+    }
+
+    function importQuestionsFromFile(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = parseRevisionFileText(e.target.result);
+          const includeAdaptive = document.getElementById('chk-import-adaptive').checked;
+          let rawList = [];
+
+          if (Array.isArray(parsed)) {
+            rawList = parsed;
+          } else if (parsed && Array.isArray(parsed.essential_questions)) {
+            rawList = rawList.concat(parsed.essential_questions);
+            if (includeAdaptive && parsed.adaptive_bank && typeof parsed.adaptive_bank === 'object') {
+              Object.values(parsed.adaptive_bank).forEach(arr => {
+                if (Array.isArray(arr)) rawList = rawList.concat(arr);
+              });
+            }
+          } else if (parsed && Array.isArray(parsed.questions)) {
+            rawList = parsed.questions;
+          } else {
+            return alert('صيغة الملف غير مدعومة! تأكد إنه يحتوي على essential_questions أو questions أو مصفوفة أسئلة.');
+          }
+
+          const imported = rawList.map((r, i) => normalizeImportedQuestion(r, i)).filter(Boolean);
+          if (!imported.length) return alert('لم يتم العثور على أسئلة صالحة داخل الملف!');
+
+          draftQuestions = draftQuestions.concat(imported);
+          const titleInput = document.getElementById('asg-title');
+          if (!titleInput.value.trim() && parsed && parsed.description) {
+            titleInput.value = parsed.description;
+          }
+          const stEl = document.getElementById('q-import-status');
+          stEl.style.display = 'block';
+          stEl.innerText = `✅ تم استيراد ${imported.length} سؤال من (${file.name}) بنجاح!`;
+          renderDraftQuestions();
+        } catch (err) {
+          alert('❌ تعذر قراءة الملف: ' + err.message);
+        } finally {
+          ev.target.value = '';
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
     function renderDraftQuestions() {
       const box = document.getElementById('draft-questions-list');
       if (!draftQuestions.length) { box.innerHTML = ''; return; }
@@ -1136,6 +1233,8 @@
     function resetAssignmentBuilder() {
       draftQuestions = [];
       ['asg-session','asg-title','asg-desc'].forEach(id => document.getElementById(id).value = '');
+      const stEl = document.getElementById('q-import-status');
+      if (stEl) { stEl.style.display = 'none'; stEl.innerText = ''; }
       clearBuilderImage(); renderDraftQuestions();
     }
 
