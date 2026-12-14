@@ -730,13 +730,18 @@
     }
 
     function processCloudMessage(msgObj) {
-      if (!msgObj) return;
+      if (!msgObj) return Promise.resolve();
       const serverTs = msgObj.time ? msgObj.time * 1000 : Date.now();
       if (msgObj.message && msgObj.message.trim().startsWith('{')) {
         try { applyCloudPayload(JSON.parse(msgObj.message), serverTs); } catch(e) {}
+        return Promise.resolve();
       } else if (msgObj.attachment && msgObj.attachment.url) {
-        fetch(msgObj.attachment.url).then(r => r.json()).then(p => applyCloudPayload(p, serverTs)).catch(() => {});
+        return fetch(msgObj.attachment.url)
+          .then(r => r.json())
+          .then(p => applyCloudPayload(p, serverTs))
+          .catch(() => {});
       }
+      return Promise.resolve();
     }
 
     function applyCloudPayload(payload, serverTs) {
@@ -782,12 +787,21 @@
     }
 
     function pollCloudNow() {
-      [TOPIC_INSTRUCTOR, TOPIC_STUDENTS].forEach(topic => {
+      const tasks = [TOPIC_INSTRUCTOR, TOPIC_STUDENTS].map(topic =>
         fetch(`https://ntfy.sh/${topic}/json?poll=1&since=all`)
           .then(r => r.text())
-          .then(txt => txt.trim().split('\n').forEach(l => { if (l.trim()) { try { processCloudMessage(JSON.parse(l)); } catch(e) {} } }))
-          .catch(() => {});
-      });
+          .then(txt => {
+            const subTasks = [];
+            txt.trim().split('\n').forEach(l => {
+              if (l.trim()) {
+                try { subTasks.push(processCloudMessage(JSON.parse(l))); } catch(e) {}
+              }
+            });
+            return Promise.all(subTasks);
+          })
+          .catch(() => {})
+      );
+      return Promise.all(tasks);
     }
 
     function initLiveStreams() {
@@ -820,7 +834,16 @@
       });
     }
 
-    function handleLogin() {
+    function findStudentAccount(unameInput) {
+      const clean = (unameInput || '').trim().toLowerCase();
+      const phoneNorm = normalizePhone(unameInput);
+      return Object.values(db.students).find(s =>
+        (s.username || '').trim().toLowerCase() === clean ||
+        (phoneNorm.length >= 10 && normalizePhone(s.phone) === phoneNorm)
+      ) || null;
+    }
+
+    async function handleLogin() {
       const uname = document.getElementById('login-username').value.trim();
       const pass  = document.getElementById('login-password').value.trim();
       const errEl = document.getElementById('login-error');
@@ -830,22 +853,50 @@
         errEl.innerText = '❌ من فضلك ادخل اسم المستخدم وكلمة المرور'; errEl.style.display = 'block'; return;
       }
 
-      if (uname.toLowerCase() === 'instructor' && pass === db.instructorPass) {
-        currentSession = { role: 'instructor', username: 'instructor' };
+      if (uname.toLowerCase() === 'instructor') {
+        if (pass === db.instructorPass) {
+          currentSession = { role: 'instructor', username: 'instructor' };
+          localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+          openCurrentRoleView();
+          return;
+        }
+        errEl.style.color = 'var(--purple)';
+        errEl.innerText = '⏳ جاري التحقق من السحابة...'; errEl.style.display = 'block';
+        await pollCloudNow();
+        if (pass === db.instructorPass) {
+          errEl.style.display = 'none';
+          currentSession = { role: 'instructor', username: 'instructor' };
+          localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+          openCurrentRoleView();
+          return;
+        }
+        errEl.style.color = 'var(--red)';
+        errEl.innerText = '❌ كلمة مرور المعلم غير صحيحة!';
+        return;
+      }
+
+      let st = findStudentAccount(uname);
+      if (!st) {
+        errEl.style.color = 'var(--purple)';
+        errEl.innerText = '⏳ جاري جلب بيانات الطلاب من السحابة...'; errEl.style.display = 'block';
+        await pollCloudNow();
+        st = findStudentAccount(uname);
+      }
+
+      if (st && String(st.password || '').trim() === pass) {
+        errEl.style.display = 'none';
+        currentSession = { role: 'student', username: st.username };
         localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
         openCurrentRoleView();
         return;
       }
 
-      const st = db.students[uname];
-      if (st && st.password === pass) {
-        currentSession = { role: 'student', username: uname };
-        localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
-        openCurrentRoleView();
-        return;
+      errEl.style.color = 'var(--red)';
+      if (!Object.keys(db.students).length) {
+        errEl.innerText = '⚠️ لم تصل بيانات الطلاب من السحابة بعد (تنتهي صلاحية السحابة كل 12 ساعة). اطلب من المعلم فتح لوحة التحكم لإعادة المزامنة.';
+      } else {
+        errEl.innerText = '❌ اسم المستخدم أو كلمة المرور غير صحيحة!';
       }
-
-      errEl.innerText = '❌ اسم المستخدم أو كلمة المرور غير صحيحة!';
       errEl.style.display = 'block';
     }
 
@@ -881,6 +932,17 @@
         document.getElementById('screen-student').style.display = 'none';
         checkWaBridgeStatus();
         refreshActiveView();
+        setTimeout(() => {
+          if (currentSession && currentSession.role === 'instructor' && (Object.keys(db.students).length || db.assignments.length)) {
+            pushInstructorState();
+          }
+        }, 2500);
+        if (!window._instHeartbeatStarted) {
+          window._instHeartbeatStarted = true;
+          setInterval(() => {
+            if (currentSession && currentSession.role === 'instructor') pushInstructorState();
+          }, 2 * 60 * 60 * 1000);
+        }
       } else {
         const st = db.students[currentSession.username];
         if (!st) { logout(); return; }
