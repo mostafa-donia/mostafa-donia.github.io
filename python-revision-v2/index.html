@@ -1481,11 +1481,13 @@
         if (!isAuto) alert('🎉 ممتاز! جميع طلاب المجموعة قاموا بتسليم هذا الواجب بالفعل.');
         return;
       }
-      if (!isAuto && !confirm(`سيتم إرسال تذكير خاص عبر واتساب لعدد (${pending.length}) طالب لم يكملوا تسليم "${asg.title}" بعد. هل تريد المتابعة؟`)) {
+      const parentCount = pending.filter(st => st.parentPhone && st.parentPhone !== st.phone).length;
+      if (!isAuto && !confirm(`سيتم إرسال تذكير خاص عبر واتساب لعدد (${pending.length}) طالب` + (parentCount ? ` + (${parentCount}) ولي أمر` : '') + ` لم يكملوا تسليم "${asg.title}" بعد. هل تريد المتابعة؟`)) {
         return;
       }
       const dlLine = asg.deadline ? `\n⏰ *الموعد النهائي:* ${formatDeadlineAr(asg.deadline)}` : '';
-      const privateMsgs = pending.map(st => {
+      const privateMsgs = [];
+      pending.forEach(st => {
         const sub = db.submissions[`${st.username}__${asg.id}`];
         const allQs = getSolverQuestions(asg, sub);
         let answeredCnt = 0;
@@ -1498,11 +1500,23 @@
         const statusTxt = answeredCnt > 0
           ? `أنت حلّيت حتى الآن *${answeredCnt} من ${allQs.length}* سؤال ولسه مكمّلتش التسليم.`
           : `لم تبدأ في حل الواجب بعد (${allQs.length} سؤال).`;
-        return {
-          name: st.name,
-          phone: st.phone,
-          message: `⏰ *تذكير بحل الواجب — Genie Tech*\nأهلاً يا ${st.name} 👋\nنذكرك بحل واجب *${asg.sessionName}*: ${asg.title}\n📌 ${statusTxt}${dlLine}\n🔗 *رابط المنصة:* ${PUBLIC_APP_URL}\n👤 *Username:* ${st.username}\n🔑 *Password:* ${st.password}`
-        };
+        if (st.phone) {
+          privateMsgs.push({
+            name: st.name,
+            phone: st.phone,
+            message: `⏰ *تذكير بحل الواجب — Genie Tech*\nأهلاً يا ${st.name} 👋\nنذكرك بحل واجب *${asg.sessionName}*: ${asg.title}\n📌 ${statusTxt}${dlLine}\n🔗 *رابط المنصة:* ${PUBLIC_APP_URL}\n👤 *Username:* ${st.username}\n🔑 *Password:* ${st.password}`
+          });
+        }
+        if (st.parentPhone && st.parentPhone !== st.phone) {
+          const parentStatusTxt = answeredCnt > 0
+            ? `الطالب حل حتى الآن *${answeredCnt} من ${allQs.length}* سؤال ولم يكمل التسليم بعد.`
+            : `الطالب لم يبدأ في حل الواجب بعد (${allQs.length} سؤال).`;
+          privateMsgs.push({
+            name: `ولي أمر ${st.name}`,
+            phone: st.parentPhone,
+            message: `⏰ *تذكير بحل الواجب — Genie Tech*\nالسلام عليكم ولي أمر الطالب/ة *${st.name}* المحترم 👋\nنود تذكيركم بمتابعة حل واجب *${asg.sessionName}*: ${asg.title}\n📌 ${parentStatusTxt}${dlLine}\n🔗 *رابط المنصة:* ${PUBLIC_APP_URL}\n👤 *Username:* ${st.username}\n🔑 *Password:* ${st.password}`
+          });
+        }
       });
 
       asg.reminderSentAt = new Date().toISOString();
