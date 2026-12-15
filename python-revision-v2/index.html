@@ -305,8 +305,16 @@
               <select id="asg-group" class="select-field"></select>
             </div>
           </div>
-          <label style="font-size: 13px; font-weight: 800;">تعليمات / ملاحظات (اختياري):</label>
-          <input type="text" id="asg-desc" class="input-field" placeholder="حل الأسئلة واكتب الكود المطلوب بدقة">
+          <div class="grid-2">
+            <div>
+              <label style="font-size: 13px; font-weight: 800;">تعليمات / ملاحظات (اختياري):</label>
+              <input type="text" id="asg-desc" class="input-field" placeholder="حل الأسئلة واكتب الكود المطلوب بدقة">
+            </div>
+            <div>
+              <label style="font-size: 13px; font-weight: 800;">⏰ الموعد النهائي للتسليم Deadline (اختياري — للتذكير قبلها بيوم):</label>
+              <input type="datetime-local" id="asg-deadline" class="input-field ltr-input">
+            </div>
+          </div>
 
           <hr style="border: none; border-top: 2px dashed var(--border); margin: 18px 0;">
 
@@ -936,12 +944,16 @@
           if (currentSession && currentSession.role === 'instructor' && (Object.keys(db.students).length || db.assignments.length)) {
             pushInstructorState();
           }
-        }, 2500);
+          if (currentSession && currentSession.role === 'instructor') checkDeadlineReminders();
+        }, 3000);
         if (!window._instHeartbeatStarted) {
           window._instHeartbeatStarted = true;
           setInterval(() => {
             if (currentSession && currentSession.role === 'instructor') pushInstructorState();
           }, 2 * 60 * 60 * 1000);
+          setInterval(() => {
+            if (currentSession && currentSession.role === 'instructor') checkDeadlineReminders();
+          }, 5 * 60 * 1000);
         }
       } else {
         const st = db.students[currentSession.username];
@@ -1344,7 +1356,7 @@
       draftQuestions = [];
       draftAdaptiveBank = {};
       editingAssignmentId = null;
-      ['asg-session','asg-title','asg-desc'].forEach(id => document.getElementById(id).value = '');
+      ['asg-session','asg-title','asg-desc','asg-deadline'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       const stEl = document.getElementById('q-import-status');
       if (stEl) { stEl.style.display = 'none'; stEl.innerText = ''; }
       const heading = document.getElementById('asg-builder-heading');
@@ -1365,6 +1377,7 @@
       document.getElementById('asg-session').value = a.sessionName || '';
       document.getElementById('asg-title').value = a.title || '';
       document.getElementById('asg-desc').value = a.desc || '';
+      document.getElementById('asg-deadline').value = a.deadline || '';
       document.getElementById('asg-group').value = a.groupId || 'all';
       draftQuestions = (a.questions || []).slice();
       draftAdaptiveBank = a.adaptiveBank ? JSON.parse(JSON.stringify(a.adaptiveBank)) : {};
@@ -1381,6 +1394,7 @@
       const sessionName = document.getElementById('asg-session').value.trim() || 'Session';
       const title = document.getElementById('asg-title').value.trim();
       const desc  = document.getElementById('asg-desc').value.trim();
+      const deadline = document.getElementById('asg-deadline').value || '';
       const groupId = document.getElementById('asg-group').value;
       if (!title) return alert('اكتب عنوان الواجب!');
       if (!draftQuestions.length) return alert('أضف سؤالاً واحداً على الأقل للواجب!');
@@ -1392,7 +1406,7 @@
         if (idx !== -1) {
           db.assignments[idx] = {
             ...db.assignments[idx],
-            sessionName, title, desc, groupId,
+            sessionName, title, desc, deadline, groupId,
             questions: draftQuestions.slice(),
             adaptiveBank: draftAdaptiveBank,
             updatedAt: new Date().toISOString()
@@ -1403,7 +1417,7 @@
       if (!savedAsg) {
         savedAsg = {
           id: 'asg_' + Date.now(),
-          sessionName, title, desc, groupId,
+          sessionName, title, desc, deadline, groupId,
           questions: draftQuestions.slice(),
           adaptiveBank: draftAdaptiveBank,
           createdAt: new Date().toISOString()
@@ -1422,23 +1436,97 @@
       }
     }
 
+    function formatDeadlineAr(dl) {
+      if (!dl) return '';
+      try {
+        const d = new Date(dl);
+        if (isNaN(d.getTime())) return dl;
+        return d.toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
+      } catch(e) { return dl; }
+    }
+
     function triggerAssignmentWhatsApp(asg) {
       const targetStudents = Object.values(db.students).filter(s => asg.groupId === 'all' || s.groupId === asg.groupId);
       const grp = getGroupObj(asg.groupId);
       const waGroupSearch = (asg.groupId !== 'all' && grp) ? (grp.waSearch || grp.name) : '';
+      const dlLine = asg.deadline ? `\n⏰ *آخر موعد للتسليم:* ${formatDeadlineAr(asg.deadline)}` : '';
 
       const groupMsg = `📢 *واجب جديد — ${asg.sessionName}* (${asg.title})\n` +
-                       `يا شباب تم رفع واجب جديد على منصة Genie Tech 🎯\n` +
+                       `يا شباب تم رفع واجب جديد على منصة Genie Tech 🎯${dlLine}\n` +
                        `🔗 *رابط الدخول:* ${PUBLIC_APP_URL}\n` +
                        `🔑 كل طالب هيدخل بـ Username و Password اللي وصلوه في رسالة خاصة.`;
 
       const privateMsgs = targetStudents.map(st => ({
         name: st.name,
         phone: st.phone,
-        message: `أهلاً يا ${st.name} 👋\nتم رفع واجب *${asg.sessionName}*: ${asg.title}\n🔗 *رابط المنصة:* ${PUBLIC_APP_URL}\n👤 *Username:* ${st.username}\n🔑 *Password:* ${st.password}`
+        message: `أهلاً يا ${st.name} 👋\nتم رفع واجب *${asg.sessionName}*: ${asg.title}${dlLine}\n🔗 *رابط المنصة:* ${PUBLIC_APP_URL}\n👤 *Username:* ${st.username}\n🔑 *Password:* ${st.password}`
       }));
 
       dispatchWhatsAppCampaign(waGroupSearch, waGroupSearch ? groupMsg : '', privateMsgs);
+    }
+
+    function getPendingStudentsForAssignment(asg) {
+      const targetStudents = Object.values(db.students).filter(s => asg.groupId === 'all' || s.groupId === asg.groupId);
+      return targetStudents.filter(st => {
+        const sub = db.submissions[`${st.username}__${asg.id}`];
+        return !(sub && sub.submitted);
+      });
+    }
+
+    function sendAssignmentReminder(asgId, isAuto) {
+      const asg = db.assignments.find(a => a.id === asgId);
+      if (!asg) return;
+      const pending = getPendingStudentsForAssignment(asg);
+      if (!pending.length) {
+        if (!isAuto) alert('🎉 ممتاز! جميع طلاب المجموعة قاموا بتسليم هذا الواجب بالفعل.');
+        return;
+      }
+      if (!isAuto && !confirm(`سيتم إرسال تذكير خاص عبر واتساب لعدد (${pending.length}) طالب لم يكملوا تسليم "${asg.title}" بعد. هل تريد المتابعة؟`)) {
+        return;
+      }
+      const dlLine = asg.deadline ? `\n⏰ *الموعد النهائي:* ${formatDeadlineAr(asg.deadline)}` : '';
+      const privateMsgs = pending.map(st => {
+        const sub = db.submissions[`${st.username}__${asg.id}`];
+        const allQs = getSolverQuestions(asg, sub);
+        let answeredCnt = 0;
+        if (sub && sub.answers) {
+          allQs.forEach(q => {
+            const ans = sub.answers[q.id] || {};
+            if (q.type === 'mcq' ? (ans.selectedIndex !== undefined) : (ans.code && ans.code.trim())) answeredCnt++;
+          });
+        }
+        const statusTxt = answeredCnt > 0
+          ? `أنت حلّيت حتى الآن *${answeredCnt} من ${allQs.length}* سؤال ولسه مكمّلتش التسليم.`
+          : `لم تبدأ في حل الواجب بعد (${allQs.length} سؤال).`;
+        return {
+          name: st.name,
+          phone: st.phone,
+          message: `⏰ *تذكير بحل الواجب — Genie Tech*\nأهلاً يا ${st.name} 👋\nنذكرك بحل واجب *${asg.sessionName}*: ${asg.title}\n📌 ${statusTxt}${dlLine}\n🔗 *رابط المنصة:* ${PUBLIC_APP_URL}\n👤 *Username:* ${st.username}\n🔑 *Password:* ${st.password}`
+        };
+      });
+
+      asg.reminderSentAt = new Date().toISOString();
+      pushInstructorState();
+      renderAssignmentsList();
+      dispatchWhatsAppCampaign('', '', privateMsgs);
+    }
+
+    function checkDeadlineReminders() {
+      const now = Date.now();
+      const oneDayMs = 24 * 60 * 60 * 1000;
+      db.assignments.forEach(a => {
+        if (!a.deadline || a.reminderSentAt) return;
+        const dlMs = new Date(a.deadline).getTime();
+        if (isNaN(dlMs)) return;
+        const diff = dlMs - now;
+        if (diff > 0 && diff <= oneDayMs) {
+          const pending = getPendingStudentsForAssignment(a);
+          if (!pending.length) return;
+          if (waBridgeConnected) {
+            sendAssignmentReminder(a.id, true);
+          }
+        }
+      });
     }
 
     function deleteAssignment(asgId) {
@@ -1455,6 +1543,8 @@
         const div = document.createElement('div');
         div.className = 'item-card';
         const gLabel = a.groupId === 'all' ? 'كل المجموعات' : getGroupName(a.groupId);
+        const pendingCount = getPendingStudentsForAssignment(a).length;
+        const dlBadge = a.deadline ? `<div style="font-size:12px; font-weight:800; color:var(--red); margin-top:4px;">⏰ الموعد النهائي: ${formatDeadlineAr(a.deadline)}${a.reminderSentAt ? ' (✔ تم إرسال التذكير)' : ''}</div>` : '';
         div.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
             <div>
@@ -1462,10 +1552,12 @@
               <span class="pill pill-gold">${gLabel}</span>
               <h4 style="font-size:16px; font-weight:900; color:var(--purple); margin-top:6px;">${a.title}</h4>
               <p style="font-size:13px; color:var(--text-muted);">${a.desc || ''}</p>
-              <div style="font-size:12px; font-weight:800; margin-top:6px;">عدد الأسئلة: ${a.questions.length}</div>
+              <div style="font-size:12px; font-weight:800; margin-top:6px;">عدد الأسئلة: ${a.questions.length} | لم يسلموا بعد: ${pendingCount}</div>
+              ${dlBadge}
             </div>
             <div style="display:flex; flex-direction:column; gap:6px;">
               <button class="btn btn-green btn-sm" onclick="triggerAssignmentWhatsApp(db.assignments.find(x=>x.id==='${a.id}'))">📲 إرسال واتساب</button>
+              <button class="btn btn-gold btn-sm" onclick="sendAssignmentReminder('${a.id}', false)">⏰ تذكير غير المسّلمين (${pendingCount})</button>
               <button class="btn btn-purple btn-sm" onclick="editAssignment('${a.id}')">✏️ تعديل / تحديث بملف</button>
               <button class="btn btn-red btn-sm" onclick="deleteAssignment('${a.id}')">🗑️</button>
             </div>
@@ -1865,6 +1957,7 @@
           <h3 style="font-size:17px; font-weight:900; color:var(--purple);">${a.title}</h3>
           <p style="font-size:13px; color:var(--text-muted); margin-bottom:8px;">${a.desc || ''}</p>
           <div style="font-size:12px; font-weight:800; color:var(--text-muted); margin-bottom:10px;">عدد الأسئلة: ${a.questions.length}</div>
+          ${a.deadline ? `<div style="font-size:12px; font-weight:800; color:var(--red); margin-bottom:10px;">⏰ آخر موعد للتسليم: ${formatDeadlineAr(a.deadline)}</div>` : ''}
           ${sub && sub.grade ? `<div class="pill pill-green" style="margin-bottom:10px;">🏆 الدرجة: ${sub.grade}</div>` : ''}
           ${sub && sub.feedback ? `<div style="font-size:13px; background:var(--purple-light); padding:8px 12px; border-radius:8px; margin-bottom:10px;">💬 <strong>ملاحظة المعلم:</strong> ${sub.feedback}</div>` : ''}
           <button class="btn btn-purple" style="width:100%;" onclick="openStudentSolver('${a.id}')">${isSubmitted ? '👁️ مراجعة / تعديل إجاباتي' : 'ابدأ الحل الآن 🎯'}</button>
