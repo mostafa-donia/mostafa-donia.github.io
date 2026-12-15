@@ -513,9 +513,9 @@
 
   <div class="modal-overlay" id="grade-modal">
     <div class="modal-box">
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;">
+      <div style="position: sticky; top: -24px; background: #fff; z-index: 20; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border); padding: 14px 0 12px; margin: -14px 0 16px;">
         <h3 style="font-size: 18px; font-weight: 900; color: var(--purple);" id="grade-modal-title">تصحيح التسليم</h3>
-        <button class="btn btn-outline btn-sm" onclick="document.getElementById('grade-modal').style.display='none'">✕</button>
+        <button class="btn btn-red btn-sm" onclick="document.getElementById('grade-modal').style.display='none'">✕ إغلاق</button>
       </div>
       <div id="grade-modal-body"></div>
     </div>
@@ -1511,6 +1511,13 @@
       subs.forEach(s => {
         const st = db.students[s.username] || { name: s.username, groupId: '' };
         const asg = db.assignments.find(a => a.id === s.asgId);
+        const allQs = getSolverQuestions(asg, s);
+        let answeredCnt = 0, wrongCnt = 0;
+        allQs.forEach(q => {
+          const ans = (s.answers && s.answers[q.id]) || {};
+          wrongCnt += (ans.wrongAttempts || 0);
+          if (q.type === 'mcq' ? (ans.selectedIndex !== undefined) : (ans.code && ans.code.trim())) answeredCnt++;
+        });
         const div = document.createElement('div');
         div.className = 'item-card'; div.style.marginBottom = '12px';
         div.innerHTML = `
@@ -1520,8 +1527,10 @@
               <span class="pill pill-purple">${getGroupName(st.groupId)}</span>
               <div style="font-size:13px; color:var(--text-muted);">الواجب: <strong>${asg ? `${asg.sessionName} — ${asg.title}` : s.asgId}</strong></div>
             </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              ${s.grade ? `<span class="pill pill-green">الدرجة: ${s.grade}</span>` : '<span class="pill pill-gold">بانتظار التصحيح</span>'}
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="pill pill-purple">📝 ${answeredCnt} / ${allQs.length}</span>
+              <span class="pill ${wrongCnt > 0 ? 'pill-red' : 'pill-green'}">❌ أخطاء: ${wrongCnt}</span>
+              ${s.grade ? `<span class="pill pill-green">تقييم: ${s.grade}</span>` : ''}
               <button class="btn btn-purple btn-sm" onclick="openGradeModal('${s.username}__${s.asgId}')">🔍 مراجعة وتصحيح</button>
             </div>
           </div>
@@ -1568,20 +1577,33 @@
       const allQs = getSolverQuestions(asg, sub);
       let totalWrong = 0;
       let totalTime = 0;
+      let answeredCount = 0;
+      let correctCount = 0;
+      let questionsWithMistakes = 0;
       allQs.forEach(q => {
         const ans = (sub.answers && sub.answers[q.id]) || {};
-        totalWrong += (ans.wrongAttempts || 0);
+        const qw = (ans.wrongAttempts || 0);
+        totalWrong += qw;
+        if (qw > 0) questionsWithMistakes++;
         totalTime += (ans.timeSpentSec || 0);
+        if (q.type === 'mcq') {
+          if (ans.selectedIndex !== undefined) answeredCount++;
+          if (ans.selectedIndex === q.correctIndex) correctCount++;
+        } else {
+          if (ans.code && ans.code.trim()) { answeredCount++; correctCount++; }
+        }
       });
       const extraCount = (sub.extraQuestions || []).length;
 
       const summaryBar = document.createElement('div');
       summaryBar.className = 'item-card';
-      summaryBar.style.cssText = 'margin-bottom:14px; background:#F4ECF7; border-color:var(--purple); display:flex; gap:12px; flex-wrap:wrap; align-items:center;';
+      summaryBar.style.cssText = 'margin-bottom:14px; background:#F4ECF7; border-color:var(--purple); display:flex; gap:10px; flex-wrap:wrap; align-items:center;';
       summaryBar.innerHTML = `
-        <span class="pill pill-purple">⏱️ إجمالي الوقت: ${fmtSec(sub.totalTimeSec || totalTime)} (${sub.totalTimeSec || totalTime} ث)</span>
-        <span class="pill ${totalWrong > 0 ? 'pill-red' : 'pill-green'}">❌ إجمالي المحاولات الخاطئة: ${totalWrong}</span>
-        ${extraCount ? `<span class="pill pill-gold">💡 أسئلة تدريبية مضافة عند الخطأ: ${extraCount}</span>` : ''}
+        <span class="pill pill-purple">📝 تم حل: ${answeredCount} / ${allQs.length}</span>
+        <span class="pill pill-green">✅ صحيح: ${correctCount} / ${allQs.length}</span>
+        <span class="pill ${totalWrong > 0 ? 'pill-red' : 'pill-green'}">❌ الأخطاء: ${totalWrong} (في ${questionsWithMistakes} / ${allQs.length} سؤال)</span>
+        <span class="pill pill-purple">⏱️ الوقت: ${fmtSec(sub.totalTimeSec || totalTime)} (${sub.totalTimeSec || totalTime} ث)</span>
+        ${extraCount ? `<span class="pill pill-gold">💡 إضافي عند الخطأ: +${extraCount}</span>` : ''}
       `;
       body.appendChild(summaryBar);
 
@@ -1655,8 +1677,8 @@
       const asg = db.assignments.find(a => a.id === sub.asgId);
       const allQs = getSolverQuestions(asg, sub);
 
-      let mcqTotal = 0, mcqCorrectNow = 0, firstTryOk = 0, codeTotal = 0, codeAnswered = 0;
-      let totalWrong = 0, totalTime = 0;
+      let mcqTotal = 0, mcqCorrectNow = 0, mcqAnswered = 0, firstTryOk = 0, codeTotal = 0, codeAnswered = 0;
+      let totalWrong = 0, totalTime = 0, questionsWithMistakes = 0;
       const mistakeLines = [];
 
       allQs.forEach((q, idx) => {
@@ -1664,16 +1686,18 @@
         const qWrong = ans.wrongAttempts || 0;
         const qTime = ans.timeSpentSec || 0;
         totalWrong += qWrong;
+        if (qWrong > 0) questionsWithMistakes++;
         totalTime += qTime;
 
         if (q.type === 'mcq') {
           mcqTotal++;
+          if (ans.selectedIndex !== undefined) mcqAnswered++;
           const isOk = ans.selectedIndex === q.correctIndex;
           if (isOk) {
             mcqCorrectNow++;
             if (qWrong === 0) firstTryOk++;
           }
-          if (qWrong > 0 || !isOk) {
+          if (qWrong > 0 || (ans.selectedIndex !== undefined && !isOk)) {
             const shortPrompt = (q.prompt || '').replace(/\s+/g, ' ').slice(0, 45);
             mistakeLines.push(`• س${idx + 1}: "${shortPrompt}..." — أخطاء: ${qWrong} | وقت: ${qTime}ث | ${isOk ? 'صححها ✔' : 'غير صحيحة ❌'}`);
           }
@@ -1683,24 +1707,28 @@
         }
       });
 
+      const totalQuestions = allQs.length;
+      const totalAnswered = mcqAnswered + codeAnswered;
+      const totalCorrect = mcqCorrectNow + codeAnswered;
       const effTime = sub.totalTimeSec || totalTime;
       const gradeVal = (gradeOverride !== undefined ? gradeOverride : (sub.grade || '')).trim();
       const fbVal = (fbOverride !== undefined ? fbOverride : (sub.feedback || '')).trim();
       const extraCount = (sub.extraQuestions || []).length;
+      const baseCount = asg && asg.questions ? asg.questions.length : totalQuestions;
 
       let lines = [
         `📊 *تقرير أداء الطالب — Genie Tech*`,
         `👤 *الطالب:* ${st.name}`,
         `👥 *المجموعة:* ${getGroupName(st.groupId)}`,
         `📘 *الواجب:* ${asg ? `${asg.sessionName || ''} — ${asg.title}` : sub.asgId}`,
-        `🏆 *الدرجة:* ${gradeVal || 'تم التصحيح'}`,
+        `📝 *تم حل:* ${totalAnswered} / ${totalQuestions} سؤال${extraCount ? ` (أساسي: ${baseCount} + إضافي عند الخطأ: ${extraCount})` : ''}`,
+        `🏆 *الدرجة:* ${totalCorrect} / ${totalQuestions}` + (gradeVal ? ` (تقييم المعلم: ${gradeVal})` : ''),
         ``,
         `📈 *ملخص الأداء:*`,
         `• أسئلة الاختيار (MCQ): ${mcqCorrectNow} / ${mcqTotal} صحيحة (${firstTryOk} من أول محاولة)`,
         ...(codeTotal ? [`• تاسكات الكود: ${codeAnswered} / ${codeTotal} مكتوبة`] : []),
-        `• إجمالي المحاولات الخاطئة: ${totalWrong}`,
+        `• عدد الأخطاء: ${totalWrong} خطأ في ${questionsWithMistakes} سؤال من أصل ${totalQuestions}`,
         `• إجمالي الوقت المستغرق: ${fmtSec(effTime)} (${effTime} ثانية)`,
-        ...(extraCount ? [`• أسئلة تدريبية إضافية عند الخطأ: ${extraCount}`] : []),
       ];
 
       if (fbVal) {
