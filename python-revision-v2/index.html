@@ -329,7 +329,7 @@
                 <button type="button" class="btn btn-purple btn-sm" onclick="document.getElementById('q-import-file').click()">📥 رفع ملف أسئلة</button>
               </div>
             </div>
-            <div style="display:flex; gap:16px; flex-wrap:wrap; margin-top:10px;">
+            <div style="display:flex; gap:16px; flex-wrap:wrap; margin-top:10px; align-items:center;">
               <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; cursor: pointer;">
                 <input type="checkbox" id="chk-import-adaptive" style="width: 16px; height: 16px;">
                 إضافة الأسئلة الإضافية (adaptive_bank) لقائمة الواجب مباشرة (اختياري — وإلا تُضاف تلقائياً عند الخطأ)
@@ -338,18 +338,26 @@
                 <input type="checkbox" id="chk-import-replace" style="width: 16px; height: 16px;">
                 🔄 استبدال الأسئلة الحالية بالملف الجديد
               </label>
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800;">
+                ⏱️ الوقت الافتراضي للسؤال بالملف (ثانية، 0=مفتوح):
+                <input type="number" id="q-import-default-time" class="input-field ltr-input" value="90" min="0" style="width:90px; margin-bottom:0; padding:6px 10px;">
+              </label>
             </div>
             <div id="q-import-status" style="font-size: 12px; font-weight: 800; color: var(--green); margin-top: 6px; display: none;"></div>
           </div>
 
           <h4 style="font-size: 16px; font-weight: 900; color: var(--purple); margin-bottom: 12px;">🧩 إضافة سؤال أو تاسك للواجب:</h4>
-          <div class="grid-2">
+          <div class="grid-3">
             <div>
               <label style="font-size: 13px; font-weight: 800;">نوع السؤال:</label>
               <select id="q-builder-type" class="select-field" onchange="toggleQuestionBuilderType()">
                 <option value="mcq">اختيار من متعدد (MCQ)</option>
                 <option value="code">تاسك كتابة كود (Code Writing Task)</option>
               </select>
+            </div>
+            <div>
+              <label style="font-size: 13px; font-weight: 800;">⏱️ وقت السؤال (ثانية، 0=مفتوح):</label>
+              <input type="number" id="q-builder-time" class="input-field ltr-input" value="90" min="0">
             </div>
             <div>
               <label style="font-size: 13px; font-weight: 800;">إرفاق صورة للسؤال (اختياري):</label>
@@ -1226,7 +1234,8 @@
       const codeTxt = document.getElementById('q-builder-code').value;
       if (!promptTxt) return alert('اكتب نص السؤال أو المطلوب أولاً!');
 
-      const qObj = { id: 'q_' + Date.now() + '_' + Math.floor(Math.random() * 1000), type: qtype, prompt: promptTxt, code: codeTxt, image: draftBuilderImg || '' };
+      const tLim = parseInt(document.getElementById('q-builder-time').value, 10);
+      const qObj = { id: 'q_' + Date.now() + '_' + Math.floor(Math.random() * 1000), type: qtype, prompt: promptTxt, code: codeTxt, image: draftBuilderImg || '', timeLimit: (!isNaN(tLim) && tLim >= 0) ? tLim : 0 };
       if (qtype === 'mcq') {
         const opts = [0,1,2,3].map(i => document.getElementById(`q-opt-${i}`).value.trim());
         if (opts.some(o => !o)) return alert('اكتب الأربعة اختيارات للـ MCQ!');
@@ -1242,10 +1251,12 @@
       renderDraftQuestions();
     }
 
-    function normalizeImportedQuestion(raw, idx, isAdaptiveFlag) {
+    function normalizeImportedQuestion(raw, idx, isAdaptiveFlag, defaultTime) {
       const qtype = (raw.type === 'code') ? 'code' : 'mcq';
       const promptTxt = (raw.prompt || raw.question || '').trim();
       if (!promptTxt) return null;
+      const rawTime = raw.time_limit !== undefined ? raw.time_limit : (raw.timeLimit !== undefined ? raw.timeLimit : (raw.timer !== undefined ? raw.timer : defaultTime));
+      const parsedTime = parseInt(rawTime, 10);
       const qObj = {
         id: raw.id || ('q_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000)),
         type: qtype,
@@ -1253,7 +1264,8 @@
         code: raw.code || '',
         image: raw.image || '',
         conceptId: raw.concept_id || raw.conceptId || '',
-        isAdaptive: Boolean(isAdaptiveFlag || raw.isAdaptive)
+        isAdaptive: Boolean(isAdaptiveFlag || raw.isAdaptive),
+        timeLimit: (!isNaN(parsedTime) && parsedTime >= 0) ? parsedTime : 0
       };
       if (qtype === 'mcq') {
         const opts = Array.isArray(raw.options) ? raw.options.map(o => String(o)) : [];
@@ -1286,6 +1298,8 @@
           const parsed = parseRevisionFileText(e.target.result);
           const includeAdaptive = document.getElementById('chk-import-adaptive').checked;
           const replaceExisting = document.getElementById('chk-import-replace').checked;
+          const uiDefTime = parseInt(document.getElementById('q-import-default-time').value, 10);
+          const fileDefTime = (parsed && parsed.default_time_limit !== undefined) ? parseInt(parsed.default_time_limit, 10) : ((parsed && parsed.time_limit !== undefined) ? parseInt(parsed.time_limit, 10) : (!isNaN(uiDefTime) && uiDefTime >= 0 ? uiDefTime : 90));
           let rawList = [];
           let newBank = {};
 
@@ -1296,7 +1310,7 @@
             if (parsed.adaptive_bank && typeof parsed.adaptive_bank === 'object') {
               Object.entries(parsed.adaptive_bank).forEach(([cid, arr]) => {
                 if (Array.isArray(arr)) {
-                  const normArr = arr.map((r, i) => normalizeImportedQuestion(r, i, true)).filter(Boolean);
+                  const normArr = arr.map((r, i) => normalizeImportedQuestion(r, i, true, fileDefTime)).filter(Boolean);
                   if (normArr.length) newBank[cid] = normArr;
                   if (includeAdaptive) rawList = rawList.concat(arr);
                 }
@@ -1311,7 +1325,7 @@
             return alert('صيغة الملف غير مدعومة! تأكد إنه يحتوي على essential_questions أو questions أو مصفوفة أسئلة.');
           }
 
-          const imported = rawList.map((r, i) => normalizeImportedQuestion(r, i, false)).filter(Boolean);
+          const imported = rawList.map((r, i) => normalizeImportedQuestion(r, i, false, fileDefTime)).filter(Boolean);
           if (!imported.length) return alert('لم يتم العثور على أسئلة صالحة داخل الملف!');
 
           if (replaceExisting) {
@@ -1543,6 +1557,45 @@
       });
     }
 
+    function toggleCloseAssignment(asgId, shouldClose) {
+      const asg = db.assignments.find(a => a.id === asgId);
+      if (!asg) return;
+      if (shouldClose) {
+        const targetStudents = Object.values(db.students).filter(s => asg.groupId === 'all' || s.groupId === asg.groupId);
+        if (!confirm(`هل تريد إغلاق الواجب "${asg.title}" نهائياً ومنع الطلاب من الحل، وإرسال النتائج الكاملة لجميع الطلاب (${targetStudents.length} طالب + أولياء أمورهم)؟`)) return;
+        asg.closed = true;
+        asg.closedAt = new Date().toISOString();
+        renderAssignmentsList(); renderSubmissionsDropdowns(); pushInstructorState();
+
+        const pms = [];
+        targetStudents.forEach(st => {
+          const subKey = `${st.username}__${asg.id}`;
+          if (!db.submissions[subKey]) {
+            db.submissions[subKey] = { username: st.username, asgId: asg.id, answers: {}, extraQuestions: [], injectedConcepts: {}, totalTimeSec: 0, submitted: false, submittedAt: '' };
+          }
+          const reportText = buildStudentFullReport(subKey);
+          if (st.phone) pms.push({ name: st.name, phone: st.phone, message: reportText });
+          if (st.parentPhone && st.parentPhone !== st.phone) {
+            pms.push({
+              name: `ولي أمر ${st.name}`,
+              phone: st.parentPhone,
+              message: `السلام عليكم ولي أمر الطالب/ة *${st.name}* المحترم 👋\nتم إغلاق واجب *${asg.sessionName}*: ${asg.title}\nإليكم النتيجة النهائية:\n\n${reportText}`
+            });
+          }
+        });
+        if (pms.length) {
+          dispatchWhatsAppCampaign('', '', pms);
+        } else {
+          alert('🔒 تم إغلاق الواجب!');
+        }
+      } else {
+        asg.closed = false;
+        asg.closedAt = null;
+        renderAssignmentsList(); pushInstructorState();
+        alert('🔓 تم إعادة فتح الواجب للطلاب.');
+      }
+    }
+
     function deleteAssignment(asgId) {
       if (!confirm('هل تريد حذف هذا الواجب؟')) return;
       db.assignments = db.assignments.filter(a => a.id !== asgId);
@@ -1564,6 +1617,7 @@
             <div>
               <span class="pill pill-purple">${a.sessionName || 'Session'}</span>
               <span class="pill pill-gold">${gLabel}</span>
+              ${a.closed ? '<span class="pill pill-red">🔒 مغلق</span>' : ''}
               <h4 style="font-size:16px; font-weight:900; color:var(--purple); margin-top:6px;">${a.title}</h4>
               <p style="font-size:13px; color:var(--text-muted);">${a.desc || ''}</p>
               <div style="font-size:12px; font-weight:800; margin-top:6px;">عدد الأسئلة: ${a.questions.length} | لم يسلموا بعد: ${pendingCount}</div>
@@ -1572,6 +1626,9 @@
             <div style="display:flex; flex-direction:column; gap:6px;">
               <button class="btn btn-green btn-sm" onclick="triggerAssignmentWhatsApp(db.assignments.find(x=>x.id==='${a.id}'))">📲 إرسال واتساب</button>
               <button class="btn btn-gold btn-sm" onclick="sendAssignmentReminder('${a.id}', false)">⏰ تذكير غير المسّلمين (${pendingCount})</button>
+              ${a.closed
+                ? `<button class="btn btn-outline btn-sm" onclick="toggleCloseAssignment('${a.id}', false)">🔓 إعادة فتح الواجب</button>`
+                : `<button class="btn btn-red btn-sm" onclick="toggleCloseAssignment('${a.id}', true)">🔒 إغلاق الواجب وإرسال النتائج</button>`}
               <button class="btn btn-purple btn-sm" onclick="editAssignment('${a.id}')">✏️ تعديل / تحديث بملف</button>
               <button class="btn btn-red btn-sm" onclick="deleteAssignment('${a.id}')">🗑️</button>
             </div>
@@ -1724,6 +1781,7 @@
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin:6px 0;">
             <span class="pill pill-purple">⏱️ ${qTime} ثانية</span>
             <span class="pill ${qWrong > 0 ? 'pill-red' : 'pill-green'}">❌ محاولات خاطئة: ${qWrong}</span>
+            ${ans.timedOut ? '<span class="pill pill-red">⏰ انتهى الوقت</span>' : ''}
             ${q.isAdaptive ? '<span class="pill pill-gold">💡 سؤال تدريبي إضافي</span>' : ''}
           </div>
         `;
@@ -1966,7 +2024,7 @@
         card.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <span class="pill pill-purple">${a.sessionName || 'Session'}</span>
-            <span class="pill ${isSubmitted ? 'pill-green' : 'pill-gold'}">${isSubmitted ? '✔ تم التسليم' : '⏳ متاح للحل'}</span>
+            <span class="pill ${a.closed ? 'pill-red' : (isSubmitted ? 'pill-green' : 'pill-gold')}">${a.closed ? '🔒 مغلق' : (isSubmitted ? '✔ تم التسليم' : '⏳ متاح للحل')}</span>
           </div>
           <h3 style="font-size:17px; font-weight:900; color:var(--purple);">${a.title}</h3>
           <p style="font-size:13px; color:var(--text-muted); margin-bottom:8px;">${a.desc || ''}</p>
@@ -1974,7 +2032,7 @@
           ${a.deadline ? `<div style="font-size:12px; font-weight:800; color:var(--red); margin-bottom:10px;">⏰ آخر موعد للتسليم: ${formatDeadlineAr(a.deadline)}</div>` : ''}
           ${sub && sub.grade ? `<div class="pill pill-green" style="margin-bottom:10px;">🏆 الدرجة: ${sub.grade}</div>` : ''}
           ${sub && sub.feedback ? `<div style="font-size:13px; background:var(--purple-light); padding:8px 12px; border-radius:8px; margin-bottom:10px;">💬 <strong>ملاحظة المعلم:</strong> ${sub.feedback}</div>` : ''}
-          <button class="btn btn-purple" style="width:100%;" onclick="openStudentSolver('${a.id}')">${isSubmitted ? '👁️ مراجعة / تعديل إجاباتي' : 'ابدأ الحل الآن 🎯'}</button>
+          <button class="btn btn-purple" style="width:100%;" onclick="openStudentSolver('${a.id}')">${a.closed ? '👁️ عرض إجاباتي (الواجب مغلق)' : (isSubmitted ? '👁️ مراجعة / تعديل إجاباتي' : 'ابدأ الحل الآن 🎯')}</button>
         `;
         grid.appendChild(card);
       });
@@ -1997,22 +2055,79 @@
       prev.timeSpentSec = (prev.timeSpentSec || 0) + elapsed;
       sub.answers[solverCurrentQId] = prev;
       sub.totalTimeSec = Object.values(sub.answers).reduce((acc, a) => acc + (a.timeSpentSec || 0), 0);
+      saveLocalDB();
     }
 
-    function startQuestionTimer(qid) {
-      stopQuestionTimer();
-      solverCurrentQId = qid;
-      solverQuestionStartMs = Date.now();
-      const updateBadge = () => {
-        const sub = getOrCreateSubmission(activeSolverAsg.id);
-        const baseSec = (sub.answers[qid] && sub.answers[qid].timeSpentSec) || 0;
-        const liveSec = baseSec + Math.floor((Date.now() - solverQuestionStartMs) / 1000);
-        const el = document.getElementById('solver-q-timer');
-        if (el) el.innerText = `⏱️ ${fmtSec(liveSec)}`;
-      };
-      updateBadge();
-      solverTimerInterval = setInterval(updateBadge, 1000);
+    function triggerAdaptiveOnWrong(sub, q) {
+      if (!q.isAdaptive && q.conceptId && activeSolverAsg && activeSolverAsg.adaptiveBank && Array.isArray(activeSolverAsg.adaptiveBank[q.conceptId])) {
+        sub.injectedConcepts = sub.injectedConcepts || {};
+        if (!sub.injectedConcepts[q.id]) {
+          sub.injectedConcepts[q.id] = true;
+          sub.extraQuestions = sub.extraQuestions || [];
+          activeSolverAsg.adaptiveBank[q.conceptId].forEach((aq, aIdx) => {
+            sub.extraQuestions.push({
+              ...aq,
+              id: aq.id || (`${q.id}_alt_${aIdx + 1}`),
+              isAdaptive: true,
+              triggeredBy: q.id
+            });
+          });
+        }
+      }
     }
+
+    function startQuestionTimer(q) {
+      stopQuestionTimer();
+      solverCurrentQId = q.id;
+      solverQuestionStartMs = Date.now();
+      const timeLimit = q.timeLimit || 0;
+
+      const tick = (persistNow) => {
+        if (!activeSolverAsg || !solverCurrentQId) return;
+        const sub = getOrCreateSubmission(activeSolverAsg.id);
+        const cur = sub.answers[q.id] || { wrongAttempts: 0, attempts: 0, timeSpentSec: 0 };
+        if (persistNow) {
+          const elapsed = Math.floor((Date.now() - solverQuestionStartMs) / 1000);
+          if (elapsed > 0) {
+            solverQuestionStartMs = Date.now();
+            cur.timeSpentSec = (cur.timeSpentSec || 0) + elapsed;
+            sub.answers[q.id] = cur;
+            sub.totalTimeSec = Object.values(sub.answers).reduce((acc, a) => acc + (a.timeSpentSec || 0), 0);
+            saveLocalDB();
+          }
+        }
+        const liveSec = cur.timeSpentSec || 0;
+        const el = document.getElementById('solver-q-timer');
+        if (el) {
+          if (timeLimit > 0) {
+            const rem = Math.max(0, timeLimit - liveSec);
+            el.className = `pill ${rem <= 15 ? 'pill-red' : 'pill-gold'}`;
+            el.innerText = `⏳ المتبقي: ${fmtSec(rem)} (من ${fmtSec(timeLimit)})`;
+          } else {
+            el.className = 'pill pill-gold';
+            el.innerText = `⏱️ ${fmtSec(liveSec)}`;
+          }
+        }
+        if (timeLimit > 0 && liveSec >= timeLimit && !cur.timedOut && cur.correct !== true) {
+          cur.timedOut = true;
+          cur.correct = false;
+          cur.wrongAttempts = Math.max(1, cur.wrongAttempts || 0);
+          sub.answers[q.id] = cur;
+          triggerAdaptiveOnWrong(sub, q);
+          sub.submittedAt = new Date().toISOString();
+          stopQuestionTimer();
+          pushStudentAction('submit_assignment', sub);
+          renderSolverQuestion();
+        }
+      };
+      tick(false);
+      solverTimerInterval = setInterval(() => tick(true), 1000);
+    }
+
+    window.addEventListener('beforeunload', () => { flushQuestionTimer(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushQuestionTimer();
+    });
 
     function openStudentSolver(asgId) {
       activeSolverAsg = db.assignments.find(a => a.id === asgId);
@@ -2053,15 +2168,41 @@
       document.getElementById('solver-asg-title').innerText = activeSolverAsg.title;
       document.getElementById('solver-q-counter').innerText = `سؤال ${activeSolverIdx + 1} من ${total}` + (q.isAdaptive ? ' 💡 (سؤال تدريبي إضافي)' : '');
 
+      const isClosed = Boolean(activeSolverAsg.closed);
+      const savedAns = sub.answers[q.id] || {};
+      const isTimedOut = Boolean(savedAns.timedOut);
+      const isLocked = isClosed || isTimedOut;
+
       document.getElementById('btn-solver-prev').style.visibility = activeSolverIdx > 0 ? 'visible' : 'hidden';
       document.getElementById('btn-solver-next').style.display = activeSolverIdx < total - 1 ? 'inline-flex' : 'none';
-      document.getElementById('btn-solver-finish').style.display = activeSolverIdx === total - 1 ? 'inline-flex' : 'none';
+      document.getElementById('btn-solver-finish').style.display = (!isClosed && activeSolverIdx === total - 1) ? 'inline-flex' : 'none';
 
-      startQuestionTimer(q.id);
+      if (!isLocked && savedAns.correct !== true) {
+        startQuestionTimer(q);
+      } else {
+        stopQuestionTimer();
+        const el = document.getElementById('solver-q-timer');
+        if (el) {
+          if (isTimedOut) { el.className = 'pill pill-red'; el.innerText = '⏰ انتهى الوقت'; }
+          else { el.className = 'pill pill-gold'; el.innerText = `⏱️ ${fmtSec(savedAns.timeSpentSec || 0)}`; }
+        }
+      }
 
-      const savedAns = sub.answers[q.id] || {};
       const box = document.getElementById('solver-q-container');
       box.innerHTML = '';
+
+      if (isClosed) {
+        const closedBanner = document.createElement('div');
+        closedBanner.style.cssText = 'background:var(--red-light); color:#78281F; padding:12px 14px; border-radius:10px; font-weight:800; font-size:13px; margin-bottom:12px;';
+        closedBanner.textContent = '🔒 تم إغلاق هذا الواجب من قِبل المعلم — العرض للقراءة فقط.';
+        box.appendChild(closedBanner);
+      }
+      if (isTimedOut) {
+        const toBanner = document.createElement('div');
+        toBanner.style.cssText = 'background:var(--red-light); color:#78281F; padding:12px 14px; border-radius:10px; font-weight:800; font-size:13px; margin-bottom:12px;';
+        toBanner.textContent = '⏰ انتهى الوقت المخصص لهذا السؤال! تم احتسابه كإجابة خاطئة.';
+        box.appendChild(toBanner);
+      }
 
       if (q.isAdaptive) {
         const badge = document.createElement('div');
@@ -2094,31 +2235,19 @@
         q.options.forEach((opt, idx) => {
           const btn = document.createElement('button');
           btn.className = 'option-btn';
+          if (isLocked) btn.disabled = true;
           if (savedAns.selectedIndex === idx) btn.classList.add(idx === q.correctIndex ? 'selected-correct' : 'selected-wrong');
           btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span style="white-space:pre-wrap;"></span>`;
           btn.querySelector('span:last-child').textContent = opt;
           btn.onclick = () => {
+            if (isLocked) return;
             flushQuestionTimer();
             const cur = sub.answers[q.id] || { wrongAttempts: 0, attempts: 0, timeSpentSec: 0 };
             cur.attempts = (cur.attempts || 0) + 1;
             const isCorrect = (idx === q.correctIndex);
             if (!isCorrect) {
               cur.wrongAttempts = (cur.wrongAttempts || 0) + 1;
-              if (!q.isAdaptive && q.conceptId && activeSolverAsg.adaptiveBank && Array.isArray(activeSolverAsg.adaptiveBank[q.conceptId])) {
-                sub.injectedConcepts = sub.injectedConcepts || {};
-                if (!sub.injectedConcepts[q.id]) {
-                  sub.injectedConcepts[q.id] = true;
-                  sub.extraQuestions = sub.extraQuestions || [];
-                  activeSolverAsg.adaptiveBank[q.conceptId].forEach((aq, aIdx) => {
-                    sub.extraQuestions.push({
-                      ...aq,
-                      id: aq.id || (`${q.id}_alt_${aIdx + 1}`),
-                      isAdaptive: true,
-                      triggeredBy: q.id
-                    });
-                  });
-                }
-              }
+              triggerAdaptiveOnWrong(sub, q);
             }
             cur.selectedIndex = idx;
             cur.correct = isCorrect;
@@ -2150,6 +2279,7 @@
 
         const ta = document.createElement('textarea');
         ta.className = 'code-editor'; ta.value = savedAns.code || ''; ta.placeholder = '# Write your Python code here...';
+        if (isLocked) ta.disabled = true;
         ta.onkeydown = e => {
           if (e.key === 'Tab') {
             e.preventDefault();
@@ -2160,19 +2290,21 @@
         };
         box.appendChild(ta);
 
-        const saveBtn = document.createElement('button');
-        saveBtn.className = 'btn btn-purple'; saveBtn.style.marginTop = '10px';
-        saveBtn.textContent = '💾 حفظ الكود';
-        saveBtn.onclick = () => {
-          flushQuestionTimer();
-          const cur = sub.answers[q.id] || { wrongAttempts: 0, attempts: 0, timeSpentSec: 0 };
-          cur.code = ta.value;
-          sub.answers[q.id] = cur;
-          sub.submittedAt = new Date().toISOString();
-          pushStudentAction('submit_assignment', sub);
-          alert('✔ تم حفظ الكود وإرساله للمعلم!');
-        };
-        box.appendChild(saveBtn);
+        if (!isLocked) {
+          const saveBtn = document.createElement('button');
+          saveBtn.className = 'btn btn-purple'; saveBtn.style.marginTop = '10px';
+          saveBtn.textContent = '💾 حفظ الكود';
+          saveBtn.onclick = () => {
+            flushQuestionTimer();
+            const cur = sub.answers[q.id] || { wrongAttempts: 0, attempts: 0, timeSpentSec: 0 };
+            cur.code = ta.value;
+            sub.answers[q.id] = cur;
+            sub.submittedAt = new Date().toISOString();
+            pushStudentAction('submit_assignment', sub);
+            alert('✔ تم حفظ الكود وإرساله للمعلم!');
+          };
+          box.appendChild(saveBtn);
+        }
       }
     }
 
