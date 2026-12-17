@@ -898,14 +898,17 @@
     // ==============================================================
     function publishToTopic(topic, titleAscii, payloadObj) {
       const pill = document.getElementById('sync-status-pill');
-      if (pill) { pill.className = 'pill pill-gold'; pill.innerText = '🟡 جاري المزامنة...'; }
-      fetch(`https://ntfy.sh/${topic}`, {
-        method: 'POST', keepalive: true,
+      if (pill) { pill.className = 'pill pill-gold'; pill.innerText = 'جاري المزامنة...'; }
+      return fetch(`https://ntfy.sh/${topic}`, {
+        method: 'POST',
         headers: { 'Title': titleAscii.replace(/[^\x20-\x7E]/g, '_') },
         body: JSON.stringify(payloadObj)
       })
-      .then(() => { if (pill) { pill.className = 'pill pill-green'; pill.innerText = '🟢 متصل بالسحابة'; } })
-      .catch(() => { if (pill) { pill.className = 'pill pill-red'; pill.innerText = '⚪ محفوظ محلياً'; } });
+      .then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        if (pill) { pill.className = 'pill pill-green'; pill.innerText = 'متصل بالسحابة'; }
+      })
+      .catch(() => { if (pill) { pill.className = 'pill pill-red'; pill.innerText = 'محفوظ محلياً'; } });
     }
 
     function pushInstructorState() {
