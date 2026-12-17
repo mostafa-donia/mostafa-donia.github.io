@@ -896,41 +896,47 @@
     // ==============================================================
     // CLOUD SYNC ENGINE
     // ==============================================================
-    function publishToTopic(topic, titleAscii, payloadObj) {
+    function publishToTopic(topic, titleAscii, payloadObj, showAlertOnFail) {
       const pill = document.getElementById('sync-status-pill');
       if (pill) { pill.className = 'pill pill-gold'; pill.innerText = 'جاري المزامنة...'; }
+      const bodyStr = JSON.stringify(payloadObj);
       return fetch(`https://ntfy.sh/${topic}`, {
         method: 'POST',
         headers: { 'Title': titleAscii.replace(/[^\x20-\x7E]/g, '_') },
-        body: JSON.stringify(payloadObj)
+        body: bodyStr
       })
       .then(r => {
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        if (pill) { pill.className = 'pill pill-green'; pill.innerText = 'متصل بالسحابة'; }
+        if (pill) { pill.className = 'pill pill-green'; pill.innerText = 'متصل بالسحابة ✔'; }
+        return { ok: true, bytes: bodyStr.length };
       })
       .catch(err => {
         console.error('Cloud publish error:', err);
+        const msg = err && err.message ? err.message : String(err);
         if (pill) {
           pill.className = 'pill pill-red';
           pill.innerText = 'محفوظ محلياً';
-          pill.title = 'فشل الرفع للسحابة: ' + (err && err.message ? err.message : err);
+          pill.title = 'فشل الرفع للسحابة: ' + msg;
         }
+        if (showAlertOnFail) alert('⚠️ تعذر رفع البيانات للسحابة (' + msg + ') — الحجم: ' + Math.round(bodyStr.length/1024) + ' KB');
+        return { ok: false, error: msg };
       });
     }
 
-    function pushInstructorState() {
+    function pushInstructorState(showAlertOnFail) {
       saveLocalDB();
-      publishToTopic(TOPIC_INSTRUCTOR, 'GT_V2_InstState', {
+      const activeOnlyAssignments = (db.assignments || []).filter(a => !a.closed);
+      return publishToTopic(TOPIC_INSTRUCTOR, 'GT_V2_InstState', {
         v: 2, type: 'inst_state',
         instructorPass: db.instructorPass,
         settings: db.settings,
         groups: db.groups,
         students: db.students,
-        assignments: db.assignments,
+        assignments: activeOnlyAssignments,
         grades: Object.fromEntries(Object.entries(db.submissions).map(([k, s]) => [k, { grade: s.grade, feedback: s.feedback }])),
         deletedStudents: db.deletedStudents,
         ts: Date.now()
-      });
+      }, showAlertOnFail);
     }
 
     function pushStudentAction(type, data) {
@@ -958,6 +964,9 @@
       let changed = false;
 
       if (payload.type === 'inst_state') {
+        const msgTs = payload.ts || serverTs || 0;
+        if (window._lastInstStateTs && msgTs < window._lastInstStateTs) return;
+        window._lastInstStateTs = msgTs;
         if (payload.instructorPass) db.instructorPass = payload.instructorPass;
         if (payload.settings) {
           db.settings = Object.assign({}, db.settings, payload.settings);
@@ -974,7 +983,15 @@
             if (db.students[u] && new Date(db.students[u].createdAt || 0).getTime() <= db.deletedStudents[u]) delete db.students[u];
           });
         }
-        if (Array.isArray(payload.assignments)) db.assignments = payload.assignments;
+        if (Array.isArray(payload.assignments)) {
+          if (currentSession && currentSession.role === 'instructor') {
+            const closedLocal = (db.assignments || []).filter(a => a.closed);
+            const activeIds = new Set(payload.assignments.map(a => a.id));
+            db.assignments = payload.assignments.concat(closedLocal.filter(a => !activeIds.has(a.id)));
+          } else {
+            db.assignments = payload.assignments;
+          }
+        }
         if (payload.grades) {
           Object.entries(payload.grades).forEach(([k, g]) => {
             if (db.submissions[k]) {
@@ -1036,7 +1053,7 @@
       if (btn) btn.disabled = true;
       await pollCloudNow();
       if (currentSession && currentSession.role === 'instructor' && (Object.keys(db.students).length || db.assignments.length)) {
-        pushInstructorState();
+        await pushInstructorState(true);
       }
       refreshActiveView();
       if (btn) btn.disabled = false;
