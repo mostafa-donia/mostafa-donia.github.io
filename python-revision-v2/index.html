@@ -161,6 +161,23 @@
     .item-card { border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: var(--card-bg); transition: border-color 0.15s; }
     .item-card:hover { border-color: var(--purple); }
 
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat-card {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .stat-val { font-size: 22px; font-weight: 900; color: var(--purple); }
+
+    .notice-box {
+      padding: 12px 14px; border-radius: 8px; font-size: 13px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    }
+    .notice-purple { background: var(--purple-light); border-color: var(--purple); color: var(--text); }
+    .notice-gold { background: var(--gold-light); border-color: var(--gold); color: var(--text); }
+    .notice-green { background: var(--green-light); border-color: var(--green); color: var(--green); }
+    .notice-red { background: var(--red-light); border-color: var(--red); color: var(--red); }
+
     .wa-log-box {
       background: var(--code-bg); color: #E5E7EB; font-family: 'JetBrains Mono', monospace;
       font-size: 12px; border-radius: 8px; padding: 14px; max-height: 240px;
@@ -187,7 +204,8 @@
 
     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
       <span class="pill pill-gold" id="wa-bridge-pill" style="display:none;">WhatsApp غير متصل</span>
-      <span class="pill pill-green" id="sync-status-pill">متصل بالسحابة</span>
+      <span class="pill pill-green" id="sync-status-pill" title="حالة المزامنة السحابية">متصل بالسحابة</span>
+      <button class="btn btn-outline btn-sm" id="btn-refresh-db" onclick="refreshDatabaseNow()" title="تحديث قاعدة البيانات من السحابة">🔄 تحديث البيانات</button>
       <span class="pill pill-purple" id="user-badge" style="display: none;"></span>
       <button class="btn btn-outline btn-sm" id="btn-theme-toggle" onclick="toggleTheme()" title="تبديل المظهر">🌙 داكن</button>
       <button class="btn btn-outline btn-sm" id="btn-logout" style="display: none;" onclick="logout()">خروج</button>
@@ -223,65 +241,83 @@
     <!-- INSTRUCTOR DASHBOARD -->
     <!-- ============================================================ -->
     <section id="screen-instructor" style="display: none;">
+      <div class="stat-grid">
+        <div class="stat-card"><span class="stat-label">المجموعات</span><span class="stat-val" id="stat-groups-cnt">0</span></div>
+        <div class="stat-card"><span class="stat-label">الطلاب المسجلون</span><span class="stat-val" id="stat-students-cnt">0</span></div>
+        <div class="stat-card"><span class="stat-label">الواجبات المنشورة</span><span class="stat-val" id="stat-asgs-cnt">0</span></div>
+        <div class="stat-card"><span class="stat-label">التسليمات الواردة</span><span class="stat-val" id="stat-subs-cnt">0</span></div>
+      </div>
+
       <div class="tabs-bar">
-        <button class="tab-btn active" id="inst-tab-groups" onclick="switchInstTab('groups')">👥 المجموعات وقاعدة بيانات الطلاب</button>
-        <button class="tab-btn" id="inst-tab-assignments" onclick="switchInstTab('assignments')">📝 واجبات السيشنات</button>
-        <button class="tab-btn" id="inst-tab-submissions" onclick="switchInstTab('submissions')">✅ مراجعة وتصحيح التسليمات</button>
-        <button class="tab-btn" id="inst-tab-whatsapp" onclick="switchInstTab('whatsapp')">📲 حالة إرسال واتساب</button>
-        <button class="tab-btn" id="inst-tab-settings" onclick="switchInstTab('settings')">⚙️ الإعدادات</button>
+        <button class="tab-btn active" id="inst-tab-groups" onclick="switchInstTab('groups')">المجموعات والطلاب</button>
+        <button class="tab-btn" id="inst-tab-assignments" onclick="switchInstTab('assignments')">الواجبات</button>
+        <button class="tab-btn" id="inst-tab-submissions" onclick="switchInstTab('submissions')">التسليمات والتصحيح</button>
+        <button class="tab-btn" id="inst-tab-whatsapp" onclick="switchInstTab('whatsapp')">حالة واتساب</button>
+        <button class="tab-btn" id="inst-tab-settings" onclick="switchInstTab('settings')">الإعدادات</button>
       </div>
 
       <!-- TAB 1: GROUPS & STUDENT DATABASE -->
       <div id="inst-panel-groups">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+          <button class="btn btn-purple" onclick="toggleSectionBox('group-form-box')">+ مجموعة جديدة</button>
+          <button class="btn btn-gold" onclick="toggleSectionBox('student-form-box')">+ إضافة طالب جديد</button>
+        </div>
+
         <div class="grid-2">
           <!-- Group Form -->
-          <div class="card">
-            <h3 style="font-size: 17px; font-weight: 900; color: var(--purple); margin-bottom: 12px;">➕ إضافة / تعديل مجموعة</h3>
-            <label style="font-size: 13px; font-weight: 800;">اسم المجموعة (داخل المنصة): *</label>
+          <div class="card" id="group-form-box" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <h3 style="font-size: 16px; font-weight: 800; color: var(--purple);">إضافة / تعديل مجموعة</h3>
+              <button class="btn btn-outline btn-sm" onclick="toggleSectionBox('group-form-box')">✕</button>
+            </div>
+            <label style="font-size: 13px; font-weight: 700;">اسم المجموعة (داخل المنصة): *</label>
             <input type="text" id="new-group-name" class="input-field" placeholder="مثال: Python 102 - الأربعاء">
-            <label style="font-size: 13px; font-weight: 800;">اسم جروب الواتساب للبحث التلقائي: *</label>
-            <input type="text" id="new-group-wa-search" class="input-field" placeholder="مثال: Python 102 GenieTech (كما هو في WhatsApp)">
-            <label style="font-size: 13px; font-weight: 800;">وصف / ميعاد (اختياري):</label>
+            <label style="font-size: 13px; font-weight: 700;">اسم جروب الواتساب للبحث التلقائي: *</label>
+            <input type="text" id="new-group-wa-search" class="input-field" placeholder="مثال: Python 102 GenieTech">
+            <label style="font-size: 13px; font-weight: 700;">وصف / ميعاد (اختياري):</label>
             <input type="text" id="new-group-desc" class="input-field" placeholder="مثال: الساعة 6 مساءً">
-            <button class="btn btn-purple" onclick="createGroup()">حفظ المجموعة ✔</button>
+            <button class="btn btn-purple" onclick="createGroup()">حفظ المجموعة</button>
           </div>
 
-          <!-- Student Database Form (Instructor sets Phone, Username, Password!) -->
-          <div class="card">
-            <h3 style="font-size: 17px; font-weight: 900; color: var(--purple); margin-bottom: 12px;">👤 إضافة طالب لقاعدة البيانات</h3>
+          <!-- Student Database Form -->
+          <div class="card" id="student-form-box" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <h3 style="font-size: 16px; font-weight: 800; color: var(--purple);">إضافة طالب لقاعدة البيانات</h3>
+              <button class="btn btn-outline btn-sm" onclick="toggleSectionBox('student-form-box')">✕</button>
+            </div>
             <input type="text" id="inst-add-st-name" class="input-field" placeholder="اسم الطالب ثلاثي *">
             <div class="grid-2" style="gap: 10px;">
               <input type="tel" id="inst-add-st-phone" class="input-field ltr-input" placeholder="تليفون الطالب (11 رقم) *">
               <input type="tel" id="inst-add-st-parent" class="input-field ltr-input" placeholder="تليفون ولي الأمر (اختياري)">
             </div>
             <div class="grid-2" style="gap: 10px;">
-              <input type="text" id="inst-add-st-user" class="input-field ltr-input" placeholder="Username (يحدده المعلم) *">
-              <input type="text" id="inst-add-st-pass" class="input-field ltr-input" placeholder="Password (يحدده المعلم) *">
+              <input type="text" id="inst-add-st-user" class="input-field ltr-input" placeholder="Username *">
+              <input type="text" id="inst-add-st-pass" class="input-field ltr-input" placeholder="Password *">
             </div>
             <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap;">
-              <button class="btn btn-outline btn-sm" onclick="fillRandomCreds()">🎲 توليد Username & Password تلقائي</button>
+              <button class="btn btn-outline btn-sm" onclick="fillRandomCreds()">توليد Username & Password</button>
             </div>
             <select id="inst-add-st-group" class="select-field"></select>
-            <button class="btn btn-gold" style="width: 100%;" onclick="instructorAddStudent()">💾 حفظ الطالب في قاعدة البيانات</button>
+            <button class="btn btn-gold" style="width: 100%;" onclick="instructorAddStudent()">حفظ الطالب</button>
           </div>
         </div>
 
         <!-- Groups List -->
         <div class="card">
-          <h3 style="font-size: 16px; font-weight: 900; color: var(--purple); margin-bottom: 12px;">📂 المجموعات (اسم الجروب للبحث في واتساب)</h3>
+          <h3 style="font-size: 16px; font-weight: 800; color: var(--purple); margin-bottom: 12px;">المجموعات المسجلة</h3>
           <div id="groups-list-container" class="grid-3"></div>
         </div>
 
         <!-- Students Table -->
         <div class="card">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
-            <h3 style="font-size: 17px; font-weight: 900; color: var(--purple);">👨‍🎓 قاعدة بيانات الطلاب</h3>
+            <h3 style="font-size: 16px; font-weight: 800; color: var(--purple);">قاعدة بيانات الطلاب</h3>
             <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
               <select id="filter-students-group" class="select-field" style="width: auto; margin: 0;" onchange="renderStudentsTable()">
                 <option value="all">كل المجموعات</option>
               </select>
-              <input type="text" id="search-students" class="input-field" style="width: 200px; margin: 0;" placeholder="🔍 بحث بالاسم أو التليفون..." oninput="renderStudentsTable()">
-              <button class="btn btn-green btn-sm" onclick="sendCredentialsToFilteredGroup()">📲 إرسال بيانات الدخول لكل طلاب المجموعة واتساب</button>
+              <input type="text" id="search-students" class="input-field" style="width: 210px; margin: 0;" placeholder="بحث بالاسم أو التليفون..." oninput="renderStudentsTable()">
+              <button class="btn btn-green btn-sm" onclick="sendCredentialsToFilteredGroup()">إرسال بيانات الدخول للمجموعة</button>
             </div>
           </div>
           <div style="overflow-x: auto;">
@@ -305,98 +341,106 @@
 
       <!-- TAB 2: ASSIGNMENTS PER SESSION + AUTO WHATSAPP -->
       <div id="inst-panel-assignments" style="display: none;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h3 style="font-size: 16px; font-weight: 800; color: var(--purple);">الواجبات المنشورة حسب السيشن</h3>
+            <button class="btn btn-purple" onclick="openNewAssignmentBuilder()">+ إنشاء واجب جديد</button>
+          </div>
+          <div id="inst-assignments-list" class="grid-2"></div>
+        </div>
+
         <div class="card" id="asg-builder-card">
-          <h3 id="asg-builder-heading" style="font-size: 18px; font-weight: 900; color: var(--purple); margin-bottom: 14px;">➕ إنشاء واجب لسيشن جديدة</h3>
-          <div id="asg-edit-banner" style="display:none; background:#FEF9E7; border:2px solid var(--gold); border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:13px; font-weight:800; color:#7D6608;">
-            ✏️ وضع تعديل واجب موجود: يمكنك تعديل البيانات أو رفع ملف أسئلة جديد ثم الضغط على حفظ التعديلات.
+          <h3 id="asg-builder-heading" style="font-size: 17px; font-weight: 800; color: var(--purple); margin-bottom: 14px;">إنشاء واجب لسيشن جديدة</h3>
+          <div id="asg-edit-banner" class="notice-box notice-gold" style="display:none; margin-bottom:14px;">
+            وضع تعديل واجب موجود: يمكنك تعديل البيانات أو رفع ملف أسئلة جديد ثم الضغط على حفظ التعديلات.
           </div>
           <div class="grid-3">
             <div>
-              <label style="font-size: 13px; font-weight: 800;">السيشن (Session): *</label>
+              <label style="font-size: 13px; font-weight: 700;">السيشن (Session): *</label>
               <input type="text" id="asg-session" class="input-field" placeholder="مثال: Session 6">
             </div>
             <div>
-              <label style="font-size: 13px; font-weight: 800;">عنوان الواجب: *</label>
+              <label style="font-size: 13px; font-weight: 700;">عنوان الواجب: *</label>
               <input type="text" id="asg-title" class="input-field" placeholder="مثال: واجب القوائم والـ For Loop">
             </div>
             <div>
-              <label style="font-size: 13px; font-weight: 800;">المجموعة المستهدفة:</label>
+              <label style="font-size: 13px; font-weight: 700;">المجموعة المستهدفة:</label>
               <select id="asg-group" class="select-field"></select>
             </div>
           </div>
           <div class="grid-2">
             <div>
-              <label style="font-size: 13px; font-weight: 800;">تعليمات / ملاحظات (اختياري):</label>
+              <label style="font-size: 13px; font-weight: 700;">تعليمات / ملاحظات (اختياري):</label>
               <input type="text" id="asg-desc" class="input-field" placeholder="حل الأسئلة واكتب الكود المطلوب بدقة">
             </div>
             <div>
-              <label style="font-size: 13px; font-weight: 800;">⏰ الموعد النهائي للتسليم Deadline (اختياري — للتذكير قبلها بيوم):</label>
+              <label style="font-size: 13px; font-weight: 700;">الموعد النهائي للتسليم Deadline (اختياري):</label>
               <input type="datetime-local" id="asg-deadline" class="input-field ltr-input">
             </div>
           </div>
 
-          <hr style="border: none; border-top: 2px dashed var(--border); margin: 18px 0;">
+          <hr style="border: none; border-top: 1px dashed var(--border); margin: 16px 0;">
 
-          <div style="background: #F4ECF7; border: 2px dashed var(--purple); border-radius: 12px; padding: 14px; margin-bottom: 18px;">
+          <div class="notice-box notice-purple" style="border-style: dashed; margin-bottom: 16px;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
               <div>
-                <h4 style="font-size: 15px; font-weight: 900; color: var(--purple); margin-bottom: 4px;">📂 استيراد أسئلة جاهزة من ملف (REVISION_DATA / JSON)</h4>
-                <div style="font-size: 12px; color: var(--text-muted); font-weight: 700;">يدعم ملفات <code>.js</code> (مثل <code>const REVISION_DATA = ...</code>) أو ملفات <code>.json</code></div>
+                <h4 style="font-size: 14.5px; font-weight: 800; color: var(--purple); margin-bottom: 2px;">استيراد أسئلة جاهزة من ملف (REVISION_DATA / JSON)</h4>
+                <div style="font-size: 12px; color: var(--text-muted);">يدعم ملفات <code>.js</code> أو <code>.json</code></div>
               </div>
               <div>
                 <input type="file" id="q-import-file" accept=".js,.json,.txt" style="display:none;" onchange="importQuestionsFromFile(event)">
-                <button type="button" class="btn btn-purple btn-sm" onclick="document.getElementById('q-import-file').click()">📥 رفع ملف أسئلة</button>
+                <button type="button" class="btn btn-purple btn-sm" onclick="document.getElementById('q-import-file').click()">رفع ملف أسئلة</button>
               </div>
             </div>
             <div style="display:flex; gap:16px; flex-wrap:wrap; margin-top:10px; align-items:center;">
-              <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; cursor: pointer;">
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
                 <input type="checkbox" id="chk-import-adaptive" style="width: 16px; height: 16px;">
-                إضافة الأسئلة الإضافية (adaptive_bank) لقائمة الواجب مباشرة (اختياري — وإلا تُضاف تلقائياً عند الخطأ)
+                إضافة الأسئلة الإضافية (adaptive_bank) لقائمة الواجب مباشرة
               </label>
-              <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; cursor: pointer;">
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
                 <input type="checkbox" id="chk-import-replace" style="width: 16px; height: 16px;">
-                🔄 استبدال الأسئلة الحالية بالملف الجديد
+                استبدال الأسئلة الحالية بالملف الجديد
               </label>
-              <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800;">
-                ⏱️ الوقت الافتراضي للسؤال بالملف (ثانية، 0=مفتوح):
-                <input type="number" id="q-import-default-time" class="input-field ltr-input" value="90" min="0" style="width:90px; margin-bottom:0; padding:6px 10px;">
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700;">
+                الوقت الافتراضي للسؤال (ثانية):
+                <input type="number" id="q-import-default-time" class="input-field ltr-input" value="60" min="0" style="width:84px; margin:0; padding:5px 8px;">
               </label>
             </div>
             <div id="q-import-status" style="font-size: 12px; font-weight: 800; color: var(--green); margin-top: 6px; display: none;"></div>
           </div>
 
-          <h4 style="font-size: 16px; font-weight: 900; color: var(--purple); margin-bottom: 12px;">🧩 إضافة سؤال أو تاسك للواجب:</h4>
+          <h4 style="font-size: 15px; font-weight: 800; color: var(--purple); margin-bottom: 10px;">إضافة سؤال أو تاسك يدوياً:</h4>
           <div class="grid-3">
             <div>
-              <label style="font-size: 13px; font-weight: 800;">نوع السؤال:</label>
+              <label style="font-size: 13px; font-weight: 700;">نوع السؤال:</label>
               <select id="q-builder-type" class="select-field" onchange="toggleQuestionBuilderType()">
                 <option value="mcq">اختيار من متعدد (MCQ)</option>
                 <option value="code">تاسك كتابة كود (Code Writing Task)</option>
               </select>
             </div>
             <div>
-              <label style="font-size: 13px; font-weight: 800;">⏱️ وقت السؤال (ثانية، 0=مفتوح):</label>
-              <input type="number" id="q-builder-time" class="input-field ltr-input" value="90" min="0">
+              <label style="font-size: 13px; font-weight: 700;">وقت السؤال (ثانية، 0=مفتوح):</label>
+              <input type="number" id="q-builder-time" class="input-field ltr-input" value="60" min="0">
             </div>
             <div>
-              <label style="font-size: 13px; font-weight: 800;">إرفاق صورة للسؤال (اختياري):</label>
+              <label style="font-size: 13px; font-weight: 700;">إرفاق صورة (اختياري):</label>
               <input type="file" id="q-builder-image-file" class="input-field" accept="image/*" onchange="handleQuestionImageUpload(event)">
             </div>
           </div>
 
           <div id="q-builder-image-preview-wrap" style="display: none; margin-bottom: 12px;">
             <img id="q-builder-image-preview" class="q-image-preview" src="">
-            <button class="btn btn-red btn-sm" onclick="clearBuilderImage()">🗑️ إزالة الصورة</button>
+            <button class="btn btn-red btn-sm" onclick="clearBuilderImage()">إزالة الصورة</button>
           </div>
 
-          <label style="font-size: 13px; font-weight: 800;">نص السؤال أو المطلوب من الطالب: *</label>
+          <label style="font-size: 13px; font-weight: 700;">نص السؤال أو المطلوب من الطالب: *</label>
           <textarea id="q-builder-prompt" class="textarea-field" rows="2" placeholder="اكتب السؤال أو وصف التاسك هنا..."></textarea>
 
-          <label style="font-size: 13px; font-weight: 800;">كود توضيحي / Starter Code (اختياري):</label>
+          <label style="font-size: 13px; font-weight: 700;">كود توضيحي / Starter Code (اختياري):</label>
           <textarea id="q-builder-code" class="textarea-field ltr-input" rows="3" placeholder="# Optional Python code snippet..."></textarea>
 
           <div id="q-builder-mcq-fields">
-            <label style="font-size: 13px; font-weight: 800;">الاختيارات الأربعة:</label>
+            <label style="font-size: 13px; font-weight: 700;">الاختيارات الأربعة:</label>
             <div class="grid-2">
               <input type="text" id="q-opt-0" class="input-field" placeholder="خيار أ">
               <input type="text" id="q-opt-1" class="input-field" placeholder="خيار ب">
@@ -405,37 +449,36 @@
             </div>
             <div class="grid-2">
               <div>
-                <label style="font-size: 13px; font-weight: 800;">الإجابة الصحيحة:</label>
+                <label style="font-size: 13px; font-weight: 700;">الإجابة الصحيحة:</label>
                 <select id="q-opt-correct" class="select-field">
                   <option value="0">خيار أ</option><option value="1">خيار ب</option><option value="2">خيار ج</option><option value="3">خيار د</option>
                 </select>
               </div>
               <div>
-                <label style="font-size: 13px; font-weight: 800;">توضيح / شرح الإجابة (اختياري):</label>
+                <label style="font-size: 13px; font-weight: 700;">توضيح / شرح الإجابة (اختياري):</label>
                 <input type="text" id="q-builder-expl" class="input-field" placeholder="سبب الإجابة الصحيحة">
               </div>
             </div>
           </div>
 
-          <button class="btn btn-gold" onclick="addQuestionToDraft()">➕ أضف السؤال للواجب</button>
-          <div id="draft-questions-list" style="margin-top: 18px;"></div>
+          <button class="btn btn-gold" onclick="addQuestionToDraft()">+ أضف السؤال للواجب</button>
+          <div id="draft-questions-list" style="margin-top: 16px;"></div>
 
-          <div style="margin-top: 18px; background: var(--green-light); border: 2px solid var(--green); border-radius: 12px; padding: 14px;">
-            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 800; color: #145A32;">
-              <input type="checkbox" id="chk-auto-whatsapp" checked style="width: 18px; height: 18px;">
-              📲 إرسال تلقائي عبر WhatsApp_Bulk_Pro عند النشر (الرابط لجروب الواتساب + Username و Password لكل طالب خاص)
+          <div class="notice-box notice-green" style="margin-top: 16px; display:flex; flex-direction:column; gap:10px;">
+            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+              <input type="checkbox" id="chk-auto-whatsapp" checked style="width: 17px; height: 17px;">
+              إرسال تلقائي عبر WhatsApp_Bulk_Pro عند النشر (الرابط للجروب + بيانات الدخول لكل طالب)
+            </label>
+            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--text);">
+              <input type="checkbox" id="chk-auto-deadline-reminder" checked style="width: 17px; height: 17px;">
+              إرسال تذكير تلقائي قبل الموعد النهائي بـ 24 ساعة (للطالب غير المسّلم وولي الأمر)
             </label>
           </div>
 
           <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
-            <button class="btn btn-green" id="btn-save-asg" onclick="saveAssignment()">🚀 حفظ ونشر الواجب (+ إرسال واتساب)</button>
+            <button class="btn btn-green" id="btn-save-asg" onclick="saveAssignment()">حفظ ونشر الواجب</button>
             <button class="btn btn-outline" onclick="resetAssignmentBuilder()">مسح المسودة / إلغاء التعديل</button>
           </div>
-        </div>
-
-        <div class="card">
-          <h3 style="font-size: 17px; font-weight: 900; color: var(--purple); margin-bottom: 14px;">📚 الواجبات المنشورة حسب السيشن</h3>
-          <div id="inst-assignments-list" class="grid-2"></div>
         </div>
       </div>
 
@@ -443,7 +486,7 @@
       <div id="inst-panel-submissions" style="display: none;">
         <div class="card">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
-            <h3 style="font-size: 18px; font-weight: 900; color: var(--purple);">✅ تسليمات الطلاب وتصحيح الكود</h3>
+            <h3 style="font-size: 16px; font-weight: 800; color: var(--purple);">تسليمات الطلاب والتصحيح</h3>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <select id="sub-filter-group" class="select-field" style="width: auto; margin: 0;" onchange="renderSubmissionsList()">
                 <option value="all">كل المجموعات</option>
@@ -451,7 +494,7 @@
               <select id="sub-filter-asg" class="select-field" style="width: auto; margin: 0;" onchange="renderSubmissionsList()">
                 <option value="all">كل الواجبات</option>
               </select>
-              <button class="btn btn-purple btn-sm" onclick="pollCloudNow()">🔄 تحديث</button>
+              <button class="btn btn-purple btn-sm" onclick="refreshDatabaseNow()">تحديث التسليمات</button>
             </div>
           </div>
           <div id="inst-submissions-container"></div>
@@ -463,17 +506,17 @@
         <div class="card">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
             <div>
-              <h3 style="font-size: 18px; font-weight: 900; color: var(--purple);">📲 متابعة إرسال WhatsApp_Bulk_Pro المباشر</h3>
+              <h3 style="font-size: 16px; font-weight: 800; color: var(--purple);">متابعة إرسال WhatsApp_Bulk_Pro المباشر</h3>
               <p style="font-size: 13px; color: var(--text-muted);">يتصل بالسيرفر المحلي <code>http://127.0.0.1:5077</code> لإرسال الرسائل تلقائياً عبر WhatsApp Desktop.</p>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <a href="http://127.0.0.1:5077" target="_blank" class="btn btn-outline btn-sm">⚙️ فتح واجهة WhatsApp_Bulk_Pro (للمعايرة)</a>
-              <button class="btn btn-purple btn-sm" onclick="checkWaBridgeStatus()">🔄 فحص الاتصال</button>
-              <button class="btn btn-red btn-sm" onclick="stopWhatsAppDispatch()">⛔ إيقاف فوري (Ctrl+K)</button>
+              <a href="http://127.0.0.1:5077" target="_blank" class="btn btn-outline btn-sm">فتح واجهة WhatsApp_Bulk_Pro</a>
+              <button class="btn btn-purple btn-sm" onclick="checkWaBridgeStatus()">فحص الاتصال</button>
+              <button class="btn btn-red btn-sm" onclick="stopWhatsAppDispatch()">إيقاف فوري (Ctrl+K)</button>
             </div>
           </div>
 
-          <div id="wa-dispatch-summary" style="font-size: 14px; font-weight: 800; margin-bottom: 10px;">الحالة: جاهز</div>
+          <div id="wa-dispatch-summary" style="font-size: 14px; font-weight: 700; margin-bottom: 10px;">الحالة: جاهز</div>
           <div id="wa-dispatch-logs" class="wa-log-box">سجل الإرسال سيظهر هنا...</div>
         </div>
       </div>
@@ -947,9 +990,10 @@
     }
 
     function pollCloudNow() {
+      let anySuccess = false;
       const tasks = [TOPIC_INSTRUCTOR, TOPIC_STUDENTS].map(topic =>
         fetch(`https://ntfy.sh/${topic}/json?poll=1&since=all`)
-          .then(r => r.text())
+          .then(r => { if (r.ok) anySuccess = true; return r.text(); })
           .then(txt => {
             const subTasks = [];
             txt.trim().split('\n').forEach(l => {
@@ -961,7 +1005,43 @@
           })
           .catch(() => {})
       );
-      return Promise.all(tasks);
+      return Promise.all(tasks).then(() => {
+        const pill = document.getElementById('sync-status-pill');
+        if (pill) {
+          if (anySuccess) {
+            pill.className = 'pill pill-green';
+            pill.innerText = 'متصل بالسحابة';
+          } else {
+            pill.className = 'pill pill-red';
+            pill.innerText = 'محفوظ محلياً';
+          }
+        }
+      });
+    }
+
+    async function refreshDatabaseNow() {
+      const pill = document.getElementById('sync-status-pill');
+      const btn = document.getElementById('btn-refresh-db');
+      if (pill) { pill.className = 'pill pill-gold'; pill.innerText = 'جاري التحديث...'; }
+      if (btn) btn.disabled = true;
+      await pollCloudNow();
+      if (currentSession && currentSession.role === 'instructor' && (Object.keys(db.students).length || db.assignments.length)) {
+        pushInstructorState();
+      }
+      refreshActiveView();
+      if (btn) btn.disabled = false;
+    }
+
+    function toggleSectionBox(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
+    }
+
+    function openNewAssignmentBuilder() {
+      resetAssignmentBuilder();
+      const el = document.getElementById('asg-builder-card');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
     }
 
     function initLiveStreams() {
@@ -1120,6 +1200,15 @@
     function refreshActiveView() {
       if (!currentSession) return;
       if (currentSession.role === 'instructor') {
+        const gEl = document.getElementById('stat-groups-cnt');
+        const sEl = document.getElementById('stat-students-cnt');
+        const aEl = document.getElementById('stat-asgs-cnt');
+        const subEl = document.getElementById('stat-subs-cnt');
+        if (gEl) gEl.innerText = (db.groups || []).length;
+        if (sEl) sEl.innerText = Object.keys(db.students || {}).length;
+        if (aEl) aEl.innerText = (db.assignments || []).length;
+        if (subEl) subEl.innerText = Object.keys(db.submissions || {}).length;
+
         renderGroupsList(); renderStudentsTable(); renderAssignmentsList();
         renderSubmissionsDropdowns(); renderSubmissionsList();
         populateSettingsInputs();
@@ -1538,6 +1627,8 @@
       document.getElementById('asg-desc').value = a.desc || '';
       document.getElementById('asg-deadline').value = a.deadline || '';
       document.getElementById('asg-group').value = a.groupId || 'all';
+      const chkRem = document.getElementById('chk-auto-deadline-reminder');
+      if (chkRem) chkRem.checked = (a.autoRemind !== false);
       draftQuestions = (a.questions || []).slice();
       draftAdaptiveBank = a.adaptiveBank ? JSON.parse(JSON.stringify(a.adaptiveBank)) : {};
 
@@ -1555,6 +1646,8 @@
       const desc  = document.getElementById('asg-desc').value.trim();
       const deadline = document.getElementById('asg-deadline').value || '';
       const groupId = document.getElementById('asg-group').value;
+      const autoRemindEl = document.getElementById('chk-auto-deadline-reminder');
+      const autoRemind = autoRemindEl ? autoRemindEl.checked : true;
       if (!title) return alert('اكتب عنوان الواجب!');
       if (!draftQuestions.length) return alert('أضف سؤالاً واحداً على الأقل للواجب!');
 
@@ -1565,7 +1658,7 @@
         if (idx !== -1) {
           db.assignments[idx] = {
             ...db.assignments[idx],
-            sessionName, title, desc, deadline, groupId,
+            sessionName, title, desc, deadline, groupId, autoRemind,
             questions: draftQuestions.slice(),
             adaptiveBank: draftAdaptiveBank,
             updatedAt: new Date().toISOString()
@@ -1576,7 +1669,7 @@
       if (!savedAsg) {
         savedAsg = {
           id: 'asg_' + Date.now(),
-          sessionName, title, desc, deadline, groupId,
+          sessionName, title, desc, deadline, groupId, autoRemind,
           questions: draftQuestions.slice(),
           adaptiveBank: draftAdaptiveBank,
           createdAt: new Date().toISOString()
@@ -1688,7 +1781,7 @@
       const now = Date.now();
       const oneDayMs = 24 * 60 * 60 * 1000;
       db.assignments.forEach(a => {
-        if (!a.deadline || a.reminderSentAt) return;
+        if (!a.deadline || a.reminderSentAt || a.autoRemind === false || a.closed) return;
         const dlMs = new Date(a.deadline).getTime();
         if (isNaN(dlMs)) return;
         const diff = dlMs - now;
@@ -1904,8 +1997,8 @@
       const extraCount = (sub.extraQuestions || []).length;
 
       const summaryBar = document.createElement('div');
-      summaryBar.className = 'item-card';
-      summaryBar.style.cssText = 'margin-bottom:14px; background:#F4ECF7; border-color:var(--purple); display:flex; gap:10px; flex-wrap:wrap; align-items:center;';
+      summaryBar.className = 'notice-box notice-purple';
+      summaryBar.style.cssText = 'margin-bottom:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;';
       summaryBar.innerHTML = `
         <span class="pill pill-purple">📝 تم حل: ${answeredCount} / ${allQs.length}</span>
         <span class="pill pill-green">✅ صحيح: ${correctCount} / ${allQs.length}</span>
@@ -1947,7 +2040,7 @@
       });
 
       const gradeBox = document.createElement('div');
-      gradeBox.className = 'card'; gradeBox.style.background = '#FAF7F2';
+      gradeBox.className = 'card'; gradeBox.style.background = 'var(--surface-2)';
       const sendTargetsTxt = st.phone
         ? (`الطالب (${st.phone})` + (st.parentPhone ? ` + ولي الأمر (${st.parentPhone})` : ''))
         : (st.parentPhone ? `ولي الأمر (${st.parentPhone})` : 'لا يوجد رقم مسجل');
@@ -1965,7 +2058,7 @@
           <textarea id="grade-report-preview" class="textarea-field" rows="8" style="font-size:12px; line-height:1.6;"></textarea>
         </div>
 
-        <label style="display:flex; align-items:center; gap:8px; margin-bottom:12px; font-size:13px; font-weight:800; color:#145A32; cursor:pointer;">
+        <label style="display:flex; align-items:center; gap:8px; margin-bottom:12px; font-size:13px; font-weight:800; color:var(--green); cursor:pointer;">
           <input type="checkbox" id="chk-send-grade-wa" ${ (st.phone || st.parentPhone) ? 'checked' : '' } style="width:17px; height:17px;">
           📲 إرسال التقرير تلقائياً على واتساب إلى: ${sendTargetsTxt}
         </label>
@@ -2338,13 +2431,15 @@
 
       if (isClosed) {
         const closedBanner = document.createElement('div');
-        closedBanner.style.cssText = 'background:var(--red-light); color:#78281F; padding:12px 14px; border-radius:10px; font-weight:800; font-size:13px; margin-bottom:12px;';
+        closedBanner.className = 'notice-box notice-red';
+        closedBanner.style.marginBottom = '12px';
         closedBanner.textContent = '🔒 تم إغلاق هذا الواجب من قِبل المعلم — العرض للقراءة فقط.';
         box.appendChild(closedBanner);
       }
       if (isTimedOut) {
         const toBanner = document.createElement('div');
-        toBanner.style.cssText = 'background:var(--red-light); color:#78281F; padding:12px 14px; border-radius:10px; font-weight:800; font-size:13px; margin-bottom:12px;';
+        toBanner.className = 'notice-box notice-red';
+        toBanner.style.marginBottom = '12px';
         toBanner.textContent = '⏰ انتهى الوقت المخصص لهذا السؤال! تم احتسابه كإجابة خاطئة.';
         box.appendChild(toBanner);
       }
@@ -2407,7 +2502,8 @@
         if (savedAns.selectedIndex !== undefined) {
           const fb = document.createElement('div');
           const ok = savedAns.selectedIndex === q.correctIndex;
-          fb.style.cssText = `margin-top:12px; padding:12px 14px; border-radius:10px; font-weight:800; font-size:13px; background:${ok ? 'var(--green-light)' : 'var(--red-light)'}; color:${ok ? '#145A32' : '#78281F'};`;
+          fb.className = `notice-box ${ok ? 'notice-green' : 'notice-red'}`;
+          fb.style.marginTop = '12px';
           let fbTxt = ok ? `✅ إجابة صحيحة!${q.explanation ? ' — ' + q.explanation : ''}` : '❌ إجابة خاطئة! حاول مرة أخرى.';
           if (!ok && sub.injectedConcepts && sub.injectedConcepts[q.id]) {
             fbTxt += '\n💡 تم إضافة أسئلة تدريبية إضافية على نفس الفكرة بعد هذا السؤال!';
