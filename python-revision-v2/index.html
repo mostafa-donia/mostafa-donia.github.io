@@ -197,7 +197,7 @@
     <div class="header-brand">
       <img src="logo.png" alt="Genie Tech" class="header-logo" onerror="this.style.display='none'">
       <div>
-        <h1 style="font-size: 16px; font-weight: 900; color: var(--purple);"><span id="brand-title-el">Genie Tech LMS</span> <span style="font-size:11px; color:var(--text-muted); font-weight:700;">v2.5</span></h1>
+        <h1 style="font-size: 16px; font-weight: 900; color: var(--purple);"><span id="brand-title-el">Genie Tech LMS</span> <span style="font-size:11px; color:var(--text-muted); font-weight:700;">v2.6</span></h1>
         <p id="brand-sub-el" style="font-size: 11px; color: var(--text-muted); font-weight: 700;">منصة الواجبات والمجموعات</p>
       </div>
     </div>
@@ -539,6 +539,8 @@
 
           <div class="card">
             <h3 style="font-size: 16px; font-weight: 800; color: var(--purple); margin-bottom: 12px;">إعدادات السحابة والوقت الافتراضي</h3>
+            <label style="font-size: 13px; font-weight: 700;">سيرفر السحابة (ntfy Server):</label>
+            <input type="url" id="set-cloud-server" class="input-field ltr-input" placeholder="https://ntfy.envs.net">
             <label style="font-size: 13px; font-weight: 700;">قناة المدرس السحابية (ntfy Topic):</label>
             <input type="text" id="set-topic-inst" class="input-field ltr-input">
             <label style="font-size: 13px; font-weight: 700;">قناة تسليمات الطلاب (ntfy Topic):</label>
@@ -659,6 +661,7 @@
   <script>
     let TOPIC_INSTRUCTOR = 'genietech_lms_v2_state_7731';
     let TOPIC_STUDENTS   = 'genietech_lms_v2_sub_7731';
+    let CLOUD_SERVER     = 'https://ntfy.envs.net';
     const LOCAL_DB_KEY     = 'gt_lms_v2_db_cache';
     const SESSION_KEY      = 'gt_lms_v2_session';
     const THEME_KEY        = 'gt_lms_v2_theme';
@@ -672,6 +675,7 @@
         platformSubtitle: 'منصة الواجبات والمجموعات',
         publicAppUrl: 'https://mostafa-donia.github.io/python-revision-v2/',
         waBridgeUrl: 'http://127.0.0.1:5077',
+        cloudServer: 'https://ntfy.envs.net',
         topicInstructor: 'genietech_lms_v2_state_7731',
         topicStudents: 'genietech_lms_v2_sub_7731',
         defaultTimeLimit: 60
@@ -702,6 +706,7 @@
       const s = db.settings || {};
       if (s.publicAppUrl) PUBLIC_APP_URL = s.publicAppUrl;
       if (s.waBridgeUrl) WA_BRIDGE_URL = s.waBridgeUrl;
+      if (s.cloudServer) CLOUD_SERVER = s.cloudServer.replace(/\/+$/, '');
       if (s.topicInstructor) TOPIC_INSTRUCTOR = s.topicInstructor;
       if (s.topicStudents) TOPIC_STUDENTS = s.topicStudents;
 
@@ -725,6 +730,7 @@
         'set-platform-sub': s.platformSubtitle || 'منصة الواجبات والمجموعات',
         'set-public-url': s.publicAppUrl || PUBLIC_APP_URL,
         'set-wa-url': s.waBridgeUrl || WA_BRIDGE_URL,
+        'set-cloud-server': s.cloudServer || CLOUD_SERVER,
         'set-topic-inst': s.topicInstructor || TOPIC_INSTRUCTOR,
         'set-topic-stud': s.topicStudents || TOPIC_STUDENTS,
         'set-default-time': (s.defaultTimeLimit !== undefined) ? s.defaultTimeLimit : 60
@@ -749,6 +755,8 @@
 
     function saveCloudAndTimerSettings() {
       db.settings = db.settings || {};
+      const cs = document.getElementById('set-cloud-server').value.trim().replace(/\/+$/, '');
+      if (cs) db.settings.cloudServer = cs;
       db.settings.topicInstructor = document.getElementById('set-topic-inst').value.trim() || TOPIC_INSTRUCTOR;
       db.settings.topicStudents = document.getElementById('set-topic-stud').value.trim() || TOPIC_STUDENTS;
       const dt = parseInt(document.getElementById('set-default-time').value, 10);
@@ -900,7 +908,7 @@
       const pill = document.getElementById('sync-status-pill');
       if (pill) { pill.className = 'pill pill-gold'; pill.innerText = 'جاري المزامنة...'; }
       const bodyStr = JSON.stringify(payloadObj);
-      return fetch(`https://ntfy.sh/${topic}`, {
+      return fetch(`${CLOUD_SERVER}/${topic}`, {
         method: 'POST',
         headers: { 'Title': titleAscii.replace(/[^\x20-\x7E]/g, '_') },
         body: bodyStr
@@ -1020,7 +1028,7 @@
     function pollCloudNow() {
       let anySuccess = false;
       const tasks = [TOPIC_INSTRUCTOR, TOPIC_STUDENTS].map(topic =>
-        fetch(`https://ntfy.sh/${topic}/json?poll=1&since=all`)
+        fetch(`${CLOUD_SERVER}/${topic}/json?poll=1&since=all`)
           .then(r => { if (r.ok) anySuccess = true; return r.text(); })
           .then(txt => {
             const subTasks = [];
@@ -1075,7 +1083,7 @@
     function initLiveStreams() {
       [TOPIC_INSTRUCTOR, TOPIC_STUDENTS].forEach(topic => {
         try {
-          const sse = new EventSource(`https://ntfy.sh/${topic}/sse`);
+          const sse = new EventSource(`${CLOUD_SERVER}/${topic}/sse`);
           sse.onmessage = ev => { try { processCloudMessage(JSON.parse(ev.data)); } catch(e) {} };
         } catch(e) {}
       });
