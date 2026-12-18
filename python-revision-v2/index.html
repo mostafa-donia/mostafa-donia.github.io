@@ -197,7 +197,7 @@
     <div class="header-brand">
       <img src="logo.png" alt="Genie Tech" class="header-logo" onerror="this.style.display='none'">
       <div>
-        <h1 style="font-size: 16px; font-weight: 900; color: var(--purple);"><span id="brand-title-el">Genie Tech LMS</span> <span style="font-size:11px; color:var(--text-muted); font-weight:700;">v2.6</span></h1>
+        <h1 style="font-size: 16px; font-weight: 900; color: var(--purple);"><span id="brand-title-el">Genie Tech LMS</span> <span style="font-size:11px; color:var(--text-muted); font-weight:700;">v2.7</span></h1>
         <p id="brand-sub-el" style="font-size: 11px; color: var(--text-muted); font-weight: 700;">منصة الواجبات والمجموعات</p>
       </div>
     </div>
@@ -813,7 +813,7 @@
       restoreSession();
       pollCloudNow();
       initLiveStreams();
-      setInterval(pollCloudNow, 25000);
+      setInterval(pollCloudNow, 60000);
     });
 
     // ==============================================================
@@ -910,7 +910,6 @@
       const bodyStr = JSON.stringify(payloadObj);
       return fetch(`${CLOUD_SERVER}/${topic}`, {
         method: 'POST',
-        headers: { 'Title': titleAscii.replace(/[^\x20-\x7E]/g, '_') },
         body: bodyStr
       })
       .then(r => {
@@ -922,7 +921,7 @@
       .catch(err => {
         console.error('Cloud publish error:', err);
         const msg = err && err.message ? err.message : String(err);
-        if (pill) {
+        if (pill && !pill.innerText.includes('GitHub')) {
           pill.className = 'pill pill-red';
           pill.innerText = 'محفوظ محلياً';
           pill.title = 'فشل الرفع للسحابة: ' + msg;
@@ -932,10 +931,10 @@
       });
     }
 
-    function pushInstructorState(showAlertOnFail) {
+    async function pushInstructorState(showAlertOnFail) {
       saveLocalDB();
       const activeOnlyAssignments = (db.assignments || []).filter(a => !a.closed);
-      return publishToTopic(TOPIC_INSTRUCTOR, 'GT_V2_InstState', {
+      const statePayload = {
         v: 2, type: 'inst_state',
         instructorPass: db.instructorPass,
         settings: db.settings,
@@ -945,7 +944,30 @@
         grades: Object.fromEntries(Object.entries(db.submissions).map(([k, s]) => [k, { grade: s.grade, feedback: s.feedback }])),
         deletedStudents: db.deletedStudents,
         ts: Date.now()
-      }, showAlertOnFail);
+      };
+
+      let ghOk = false;
+      try {
+        const ghRes = await fetch(`${WA_BRIDGE_URL}/api/lms/sync-github`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(statePayload)
+        });
+        if (ghRes.ok) {
+          ghOk = true;
+          const pill = document.getElementById('sync-status-pill');
+          const t = new Date().toLocaleTimeString('en-GB', { hour12: false });
+          if (pill) { pill.className = 'pill pill-green'; pill.innerText = `متصل (GitHub) ✔ (${t})`; }
+        }
+      } catch(e) {}
+
+      const ntfyRes = await publishToTopic(TOPIC_INSTRUCTOR, 'GT_V2_InstState', statePayload, showAlertOnFail && !ghOk);
+      if (ghOk && (!ntfyRes || !ntfyRes.ok)) {
+        const pill = document.getElementById('sync-status-pill');
+        const t = new Date().toLocaleTimeString('en-GB', { hour12: false });
+        if (pill) { pill.className = 'pill pill-green'; pill.innerText = `متصل (GitHub) ✔ (${t})`; }
+      }
+      return { ok: ghOk || (ntfyRes && ntfyRes.ok) };
     }
 
     function pushStudentAction(type, data) {
@@ -1027,7 +1049,12 @@
 
     function pollCloudNow() {
       let anySuccess = false;
-      const tasks = [TOPIC_INSTRUCTOR, TOPIC_STUDENTS].map(topic =>
+      const ghSeedTask = fetch(`./db_state.json?t=${Date.now()}`, { cache: 'no-store' })
+        .then(r => { if (!r.ok) return null; anySuccess = true; return r.json(); })
+        .then(p => { if (p) applyCloudPayload(p, p.ts || Date.now()); })
+        .catch(() => {});
+
+      const tasks = [ghSeedTask].concat([TOPIC_INSTRUCTOR, TOPIC_STUDENTS].map(topic =>
         fetch(`${CLOUD_SERVER}/${topic}/json?poll=1&since=all`)
           .then(r => { if (r.ok) anySuccess = true; return r.text(); })
           .then(txt => {
@@ -1040,7 +1067,7 @@
             return Promise.all(subTasks);
           })
           .catch(() => {})
-      );
+      ));
       return Promise.all(tasks).then(() => {
         const pill = document.getElementById('sync-status-pill');
         if (pill) {
