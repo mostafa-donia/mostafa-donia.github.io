@@ -197,7 +197,7 @@
     <div class="header-brand">
       <img src="logo.png" alt="Genie Tech" class="header-logo" onerror="this.style.display='none'">
       <div>
-        <h1 id="brand-title-el" style="font-size: 16px; font-weight: 900; color: var(--purple);">Genie Tech LMS <span style="font-size:11px; color:var(--text-muted); font-weight:700;">v2.4</span></h1>
+        <h1 style="font-size: 16px; font-weight: 900; color: var(--purple);"><span id="brand-title-el">Genie Tech LMS</span> <span style="font-size:11px; color:var(--text-muted); font-weight:700;">v2.5</span></h1>
         <p id="brand-sub-el" style="font-size: 11px; color: var(--text-muted); font-weight: 700;">منصة الواجبات والمجموعات</p>
       </div>
     </div>
@@ -907,7 +907,8 @@
       })
       .then(r => {
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        if (pill) { pill.className = 'pill pill-green'; pill.innerText = 'متصل بالسحابة ✔'; }
+        const t = new Date().toLocaleTimeString('en-GB', { hour12: false });
+        if (pill) { pill.className = 'pill pill-green'; pill.innerText = `متصل بالسحابة ✔ (${t})`; }
         return { ok: true, bytes: bodyStr.length };
       })
       .catch(err => {
