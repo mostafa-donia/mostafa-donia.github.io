@@ -197,7 +197,7 @@
     <div class="header-brand">
       <img src="logo.png" alt="Genie Tech" class="header-logo" onerror="this.style.display='none'">
       <div>
-        <h1 style="font-size: 16px; font-weight: 900; color: var(--purple);"><span id="brand-title-el">Genie Tech LMS</span> <span style="font-size:11px; color:var(--text-muted); font-weight:700;">v2.7</span></h1>
+        <h1 style="font-size: 16px; font-weight: 900; color: var(--purple);"><span id="brand-title-el">Genie Tech LMS</span> <span style="font-size:11px; color:var(--text-muted); font-weight:700;">v2.8</span></h1>
         <p id="brand-sub-el" style="font-size: 11px; color: var(--text-muted); font-weight: 700;">منصة الواجبات والمجموعات</p>
       </div>
     </div>
@@ -958,16 +958,15 @@
           const pill = document.getElementById('sync-status-pill');
           const t = new Date().toLocaleTimeString('en-GB', { hour12: false });
           if (pill) { pill.className = 'pill pill-green'; pill.innerText = `متصل (GitHub) ✔ (${t})`; }
+          return { ok: true };
         }
       } catch(e) {}
 
-      const ntfyRes = await publishToTopic(TOPIC_INSTRUCTOR, 'GT_V2_InstState', statePayload, showAlertOnFail && !ghOk);
-      if (ghOk && (!ntfyRes || !ntfyRes.ok)) {
-        const pill = document.getElementById('sync-status-pill');
-        const t = new Date().toLocaleTimeString('en-GB', { hour12: false });
-        if (pill) { pill.className = 'pill pill-green'; pill.innerText = `متصل (GitHub) ✔ (${t})`; }
+      const ntfyRes = await publishToTopic(TOPIC_INSTRUCTOR, 'GT_V2_InstState', statePayload, false);
+      if (showAlertOnFail && (!ntfyRes || !ntfyRes.ok)) {
+        alert('⚠️ تعذر المزامنة مع السحابة:\n1) تأكد أن برنامج WhatsApp_Bulk_Pro يعمل على جهازك (عبر GenieTech_LMS_Full.bat) للمزامنة الدائمة مع GitHub.\n2) السيرفر البديل (ntfy) أرجع: ' + (ntfyRes && ntfyRes.error ? ntfyRes.error : 'خطأ اتصال'));
       }
-      return { ok: ghOk || (ntfyRes && ntfyRes.ok) };
+      return { ok: Boolean(ntfyRes && ntfyRes.ok) };
     }
 
     function pushStudentAction(type, data) {
